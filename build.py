@@ -91,10 +91,10 @@ CTA = """<section class="cta"><div class="wrap">
 PLANS = [
     ("planLite", "Mathified Lite", 105, 2, False,
      "Steady, consistent support for homework help, skill review and weekly check-ins.",
-     ["2 total hours every month", "Flexible 30- or 55-minute sessions", "Live, 1:1 online tutoring", "Personalized lesson plans", "Parent progress updates"]),
+     ["2 total hours every month", "Two 55-minute sessions a month", "Live, 1:1 online tutoring", "Personalized lesson plans", "Parent progress updates"]),
     ("planStandard", "Mathified Standard", 155, 3, True,
      "Regular weekly math help for deeper support and steady progress.",
-     ["3 total hours every month", "Flexible 30/55-minute scheduling", "Live, 1:1 online tutoring", "Skill-building and homework help", "Google Meet sessions"]),
+     ["3 total hours every month", "Flexible scheduling", "Live, 1:1 online tutoring", "Skill-building and homework help", "Google Meet sessions"]),
     ("planCore", "Mathified Core", 210, 4, False,
      "Consistent weekly 55-minute support with personalized instruction.",
      ["4 total hours every month", "Weekly 55-minute session most common", "Personalized instruction", "Google Meet with screen sharing and iPad"]),
@@ -147,7 +147,7 @@ PAGES["index.html"] = ("Mathified", f"""
 </div></section>
 <section class="alt"><div class="wrap center">
   <h2>Monthly tutoring plans</h2>
-  <p class="sub">A set number of 1:1 hours every month, used in 30- or 55-minute sessions. Upgrade, downgrade or cancel anytime.</p>
+  <p class="sub">A set number of 55-minute 1:1 sessions every month. Upgrade, downgrade or cancel anytime.</p>
   <div class="grid g4" style="text-align:left">{plan_cards()}</div>
   <p style="margin-top:28px">Prefer to pay as you go? <a href="plans.html#single">Single sessions</a> from $35, a <a href="plans.html#single">5-session pack</a> at $50 a session, or <a href="plans.html#group">small groups</a> at $30 per student.</p>
 </div></section>
@@ -165,7 +165,7 @@ PAGES["plans.html"] = ("Tutoring Plans", f"""
 {page_head("Tutoring Plans", "Monthly memberships, single sessions, packs and small groups. All tutoring is live on Google Meet.")}
 <section><div class="wrap">
   <h2 class="center">Mathified Plus+ monthly plans</h2>
-  <p class="sub center">Hours reset on your monthly billing date. Use them for 30- or 55-minute sessions, or a mix. A tutoring hour is a 55-minute session. Sibling discounts available; <a href="contact.html">contact us</a> for details.</p>
+  <p class="sub center">Hours reset on your monthly billing date. Each plan hour is one 55-minute session. Sibling discounts available; <a href="contact.html">contact us</a> for details.</p>
   <div class="grid g4">{plan_cards()}</div>
   <p class="center" style="margin-top:24px">Already a subscriber? <a data-link="bookSubscriber" href="contact.html">Book your included session</a> or <a data-link="customerPortal" href="contact.html">manage your plan</a>.</p>
 </div></section>
@@ -254,7 +254,7 @@ FAQ = [
  ("What ages and grade levels does Mathified support?", "<p>Grades K-12. Sessions are tailored to each student's current math level, classwork, and goals.</p>"),
  ("How does the 15-minute free assessment work?", "<p>You meet your tutor on Google Meet for a quick diagnostic. We review:</p><ul><li>Current math classwork</li><li>Areas of strength</li><li>Any challenges</li><li>Your goals for support</li></ul>"),
  ("Do I get to choose my tutor?", "<p>Mathified pairs your student with the best available tutor based on grade level, schedule, and teaching style. Requests are accommodated when possible.</p>"),
- ("How do monthly subscriptions work?", "<p>Each subscription includes a set number of tutoring hours per month. Use them for 30-minute or 55-minute sessions, or a mix. A tutoring hour is a 55-minute session. Hours reset monthly.</p>"),
+ ("How do monthly subscriptions work?", "<p>Each subscription includes a set number of tutoring hours per month. Each hour is one 55-minute session. Hours reset monthly. 30-minute sessions are available separately as single sessions.</p>"),
  ("How do I schedule sessions?", "<p>After signing up you get access to the booking calendar and can choose any available time slot that fits your schedule.</p>"),
  ("What platform do sessions use?", "<p>All tutoring takes place on Google Meet. Your booking confirmation and reminders include your session link.</p>"),
  ("Is homework support included?", "<p>Yes. Students can bring homework, test prep, class assignments, and skill-building questions to any session.</p>"),
@@ -308,7 +308,7 @@ PAGES["terms.html"] = ("Terms of Service", page_head("Terms of Service") + """
 <p>If a student misses a session or arrives more than 10 minutes late, the session may be considered completed. Missed sessions are not refundable and do not roll over.</p>
 <h2>5. Monthly Hours</h2>
 <p>Each subscription plan includes a fixed number of tutoring hours per month.</p>
-<ul><li>Hours do not roll over to the next month</li><li>Hours reset on the billing date</li><li>Hours may be used for 30-minute or 55-minute sessions. A tutoring hour is a 55-minute session.</li></ul>
+<ul><li>Hours do not roll over to the next month</li><li>Hours reset on the billing date</li><li>Each plan hour is one 55-minute session. 30-minute sessions are sold only as single sessions and are not part of any plan.</li></ul>
 <h2>6. Technology Requirements</h2>
 <p>Students are responsible for having a stable internet connection, a working camera and microphone, access to Google Meet, and any schoolwork or materials needed for the session. Mathified is not responsible for technical issues on the customer's side.</p>
 <h2>7. Student Safety &amp; Conduct</h2>
