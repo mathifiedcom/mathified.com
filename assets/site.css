@@ -19,7 +19,7 @@ p{margin:0 0 1em} a{color:var(--navy)}
 header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line)}
 header.site .wrap{display:flex;align-items:center;justify-content:space-between;min-height:72px;gap:16px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:Poppins,sans-serif;font-weight:700;font-size:1.5rem;color:var(--navy)}
-.brand-mark svg{height:46px;width:auto;display:block}
+.brand-mark{display:block;width:37px;height:46px;flex:0 0 37px}.brand-mark svg{width:37px;height:46px;display:block}
 nav.main ul{list-style:none;display:flex;gap:22px;margin:0;padding:0;align-items:center}
 nav.main a{text-decoration:none;color:var(--ink);font-weight:600;font-size:.95rem}
 nav.main a:hover,nav.main a[aria-current=page]{color:var(--navy);text-decoration:underline;text-underline-offset:6px}
