@@ -113,7 +113,7 @@ def plan_cards():
         out.append(f"""<div class="{cls}">{badge}
 <h3>{name}</h3>
 <p class="price">${price}<small> / month</small></p>
-<p class="per">{hrs} hours per month (${price/hrs:.2f}/hr)</p>
+<p class="per">{hrs} hours per month</p>
 <p>{blurb}</p>
 <ul class="checks">{lis}</ul>
 <a class="btn {btn}" data-link="{key}" href="contact.html">Choose {name.split()[1]}</a>
