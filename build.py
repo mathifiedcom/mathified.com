@@ -1,0 +1,420 @@
+#!/usr/bin/env python3
+"""Builds the Mathified.com static site.
+Edit page content below, then run:  python3 build.py
+Output: one .html file per page in this folder (served by GitHub Pages).
+Booking and payment URLs live in assets/links.js, not here."""
+import pathlib
+
+ROOT = pathlib.Path(__file__).parent
+SITE = "Mathified"
+DESC = "Personalized one-on-one online K-12 math tutoring with experienced teachers. Free 15-minute math assessment."
+
+NAV = [("index.html", "Home"), ("plans.html", "Tutoring Plans"), ("how-it-works.html", "How It Works"),
+       ("about.html", "About"), ("faq.html", "FAQ"), ("contact.html", "Contact")]
+
+def layout(fname, title, body, desc=DESC):
+    nav = "".join(
+        f'<li><a href="{h}"{" aria-current=page" if h == fname else ""}>{t}</a></li>' for h, t in NAV)
+    nav += '<li><a class="btn btn-gold" style="padding:10px 18px" data-link="assessment" href="contact.html">Free Assessment</a></li>'
+    full = f"{title} | {SITE}" if title != SITE else f"{SITE} | Online Math Tutoring K-12"
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{full}</title>
+<meta name="description" content="{desc}">
+<meta property="og:title" content="{full}">
+<meta property="og:description" content="{desc}">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="announce"><a data-link="assessment" href="contact.html">Get a FREE 15-Minute Math Assessment &rarr;</a></div>
+<header class="site"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="37" height="46">Mathified</a>
+  <button class="menu-btn" aria-label="Menu" aria-expanded="false">&#9776;</button>
+  <nav class="main" aria-label="Main"><ul>{nav}</ul></nav>
+</div></header>
+<main id="main">
+{body}
+</main>
+<footer class="site"><div class="wrap">
+  <div class="cols">
+    <div>
+      <h4>Mathified</h4>
+      <p>Personalized one-on-one online math tutoring for grades K-12. Sessions on Google Meet.</p>
+      <p><a href="mailto:support@mathified.com">support@mathified.com</a></p>
+      <div class="social">
+        <a href="https://www.facebook.com/mathified" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://www.instagram.com/getmathified/" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.youtube.com/@GetMathified" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.tiktok.com/@getmathified" target="_blank" rel="noopener">TikTok</a>
+        <a href="https://x.com/mathified" target="_blank" rel="noopener">X</a>
+      </div>
+    </div>
+    <div><h4>Tutoring</h4><ul>
+      <li><a href="plans.html">Tutoring Plans</a></li>
+      <li><a href="plans.html#single">Single Sessions</a></li>
+      <li><a data-link="assessment" href="contact.html">Free Assessment</a></li>
+      <li><a data-link="customerPortal" href="contact.html">Manage My Plan</a></li>
+    </ul></div>
+    <div><h4>Company</h4><ul>
+      <li><a href="about.html">About Us</a></li><li><a href="how-it-works.html">How It Works</a></li>
+      <li><a href="faq.html">FAQ</a></li><li><a href="contact.html">Contact</a></li>
+      <li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms of Service</a></li>
+      <li><a href="refund.html">Refund Policy</a></li><li><a href="data-deletion.html">Data Deletion</a></li>
+    </ul></div>
+  </div>
+  <div class="legal">&copy; <span id="year">2026</span> Mathified Co. All rights reserved.</div>
+</div></footer>
+<script src="assets/links.js"></script>
+</body>
+</html>
+"""
+
+def page_head(h1, sub=""):
+    s = f'<p class="sub" style="margin:0 auto">{sub}</p>' if sub else ""
+    return f'<section class="page-head"><div class="wrap center"><h1>{h1}</h1>{s}</div></section>'
+
+CTA = """<section class="cta"><div class="wrap">
+<h2>Not sure where to start?</h2>
+<p>Book a free 15-minute assessment. We review current schoolwork, find the gaps, and recommend next steps. No commitment.</p>
+<a class="btn btn-gold" data-link="assessment" href="contact.html">Book a Free 15-Minute Assessment</a>
+</div></section>"""
+
+PLANS = [
+    ("planLite", "Mathified Lite", 105, 2, False,
+     "Steady, consistent support for homework help, skill review and weekly check-ins.",
+     ["2 total hours every month", "Flexible 30- or 55-minute sessions", "Live, 1:1 online tutoring", "Personalized lesson plans", "Parent progress updates"]),
+    ("planStandard", "Mathified Standard", 155, 3, True,
+     "Regular weekly math help for deeper support and steady progress.",
+     ["3 total hours every month", "Flexible 30/55-minute scheduling", "Live, 1:1 online tutoring", "Skill-building and homework help", "Google Meet sessions"]),
+    ("planCore", "Mathified Core", 210, 4, False,
+     "Consistent weekly 55-minute support with personalized instruction.",
+     ["4 total hours every month", "Weekly 55-minute session most common", "Personalized instruction", "Google Meet with screen sharing and iPad"]),
+    ("planIntensive", "Mathified Intensive", 315, 6, False,
+     "Strong, consistent support for struggling learners, test prep or accelerated growth.",
+     ["6 total hours every month", "55-minute sessions recommended", "Weekly progress reviews", "Google Meet sessions"]),
+]
+
+def plan_cards():
+    out = []
+    for key, name, price, hrs, feat, blurb, items in PLANS:
+        badge = '<span class="badge">Most popular</span>' if feat else ""
+        lis = "".join(f"<li>{i}</li>" for i in items)
+        cls = "card featured" if feat else "card"
+        btn = "btn-gold" if feat else "btn-navy"
+        out.append(f"""<div class="{cls}">{badge}
+<h3>{name}</h3>
+<p class="price">${price}<small> / month</small></p>
+<p class="per">{hrs} hours per month (${price/hrs:.2f}/hr)</p>
+<p>{blurb}</p>
+<ul class="checks">{lis}</ul>
+<a class="btn {btn}" data-link="{key}" href="contact.html">Choose {name.split()[1]}</a>
+</div>""")
+    return "\n".join(out)
+
+HOW_STEPS = """<div class="grid g3">
+<div class="card"><div class="num">1</div><h3>Book a Free Assessment</h3><p>We start with a friendly 15-minute session to get to know your student, identify challenges, and understand what they need.</p></div>
+<div class="card"><div class="num">2</div><h3>Start One-on-One Sessions</h3><p>Your student meets online with their tutor. No commute, no stress, just clear and patient support.</p></div>
+<div class="card"><div class="num">3</div><h3>Track Progress and Build Confidence</h3><p>We regularly assess improvement and help your student feel more capable and confident with math.</p></div>
+</div>"""
+
+PAGES = {}
+
+PAGES["index.html"] = ("Mathified", f"""
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>Personalized Online Math Tutoring That Builds Confidence</h1>
+    <p class="lead">Math doesn't have to feel stressful. With personalized one-on-one online tutoring, your student gets the clarity and confidence they deserve.</p>
+    <div class="btn-row">
+      <a class="btn btn-gold" data-link="assessment" href="contact.html">Book a Free 15-Minute Assessment</a>
+      <a class="btn btn-outline" href="plans.html">View Tutoring Plans</a>
+    </div>
+  </div>
+  <img src="assets/logo-mark.svg" alt="Mathified lightbulb logo" width="260" height="325">
+</div></section>
+<section><div class="wrap center">
+  <h2>How it works</h2>
+  <p class="sub">Three simple steps from first call to real confidence.</p>
+  {HOW_STEPS}
+</div></section>
+<section class="alt"><div class="wrap center">
+  <h2>Monthly tutoring plans</h2>
+  <p class="sub">A set number of 1:1 hours every month, used in 30- or 55-minute sessions. Upgrade, downgrade or cancel anytime.</p>
+  <div class="grid g4" style="text-align:left">{plan_cards()}</div>
+  <p style="margin-top:28px">Prefer to pay as you go? <a href="plans.html#single">Single sessions</a> from $35, a <a href="plans.html#single">5-session pack</a> at $50 a session, or <a href="plans.html#group">small groups</a> at $30 per student.</p>
+</div></section>
+<section><div class="wrap">
+  <div class="grid g3">
+    <div><h3>Grades K-12</h3><p>Sessions are tailored to each student's current level, classwork and goals.</p></div>
+    <div><h3>Live on Google Meet</h3><p>Screen sharing and iPad writing tools for clear, step-by-step explanations.</p></div>
+    <div><h3>Bring any homework</h3><p>Homework, test prep, class assignments and skill-building are all welcome in every session.</p></div>
+  </div>
+</div></section>
+{CTA}
+""")
+
+PAGES["plans.html"] = ("Tutoring Plans", f"""
+{page_head("Tutoring Plans", "Monthly memberships, single sessions, packs and small groups. All tutoring is live on Google Meet.")}
+<section><div class="wrap">
+  <h2 class="center">Mathified Plus+ monthly plans</h2>
+  <p class="sub center">Hours reset on your monthly billing date. Use them for 30- or 55-minute sessions, or a mix. A tutoring hour is a 55-minute session. Sibling discounts available; <a href="contact.html">contact us</a> for details.</p>
+  <div class="grid g4">{plan_cards()}</div>
+  <p class="center" style="margin-top:24px">Already a subscriber? <a data-link="bookSubscriber" href="contact.html">Book your included session</a> or <a data-link="customerPortal" href="contact.html">manage your plan</a>.</p>
+</div></section>
+<section class="alt" id="single"><div class="wrap">
+  <h2 class="center">Single sessions</h2>
+  <p class="sub center">No subscription needed.</p>
+  <div class="grid g4">
+    <div class="card">
+      <h3>Free Math Assessment</h3><p class="price">$0<small> / 15 min</small></p>
+      <p>A quick, friendly way to understand exactly where your student is in math and what support they may need.</p>
+      <ul class="checks"><li>Review of recent homework, quizzes or classwork</li><li>Quick skill check to identify gaps</li><li>Short- and long-term learning goals</li><li>Personalized next-step recommendations</li><li>No commitment</li></ul>
+      <a class="btn btn-gold" data-link="assessment" href="contact.html">Book Free Assessment</a>
+    </div>
+    <div class="card">
+      <h3>30-Minute Session</h3><p class="price">$35<small> / session</small></p>
+      <p>Quick support, targeted problem review and efficient practice. Ideal for busy schedules.</p>
+      <ul class="checks"><li>Focused help on homework or upcoming tests</li><li>Screen sharing and iPad writing tools</li><li>Tailored to the student's goals</li><li>Parent feedback on request</li></ul>
+      <a class="btn btn-navy" data-link="single30" href="contact.html">Book 30 Minutes</a>
+    </div>
+    <div class="card">
+      <h3>55-Minute Session</h3><p class="price">$55<small> / session</small></p>
+      <p>Full, deep support with time for thorough explanations, guided practice and meaningful progress.</p>
+      <ul class="checks"><li>Homework, concepts, quizzes and test prep</li><li>Practice problems with immediate feedback</li><li>Great for weekly routines</li><li>Optional parent updates</li></ul>
+      <a class="btn btn-navy" data-link="single60" href="contact.html">Book 55 Minutes</a>
+    </div>
+    <div class="card featured"><span class="badge">Best value</span>
+      <h3>5-Session Pack</h3><p class="price">$250<small> / 5 sessions</small></p>
+      <p class="per">$50 per 55-minute session (save $25)</p>
+      <p>Five 55-minute 1:1 sessions to use on your schedule. No monthly commitment.</p>
+      <ul class="checks"><li>Five 55-minute live sessions</li><li>Book each session when it suits you</li><li>Homework, concepts and test prep</li><li>Optional parent updates</li></ul>
+      <a class="btn btn-gold" data-link="pack5" href="contact.html">Buy 5-Pack</a>
+    </div>
+  </div>
+</div></section>
+<section id="group"><div class="wrap">
+  <h2 class="center">Small-group sessions</h2>
+  <p class="sub center">Learn together with siblings, friends or classmates.</p>
+  <div class="grid g3" style="max-width:420px;margin:0 auto">
+    <div class="card">
+      <h3>Group Session</h3><p class="price">$30<small> / student</small></p>
+      <p class="per">Per 55-minute session, 2 to 4 students</p>
+      <ul class="checks"><li>Live on Google Meet</li><li>Shared topic, test prep or homework</li><li>Lower cost per student</li><li>Groups of 2 to 4</li></ul>
+      <a class="btn btn-navy" data-link="group" href="contact.html">Book a Group Session</a>
+    </div>
+  </div>
+</div></section>
+{CTA}
+""")
+
+PAGES["how-it-works.html"] = ("How It Works", f"""
+{page_head("How It Works")}
+<section><div class="wrap">{HOW_STEPS}
+<div class="prose" style="margin-top:40px">
+<h2>What to expect</h2>
+<ul>
+<li>All sessions are live on Google Meet: private 1:1, or small groups of 2 to 4 students. Your booking confirmation includes the session link.</li>
+<li>Have a stable internet connection, a working camera and microphone, and the schoolwork you want to cover.</li>
+<li>Reschedule or cancel at least 24 hours before a session starts.</li>
+</ul>
+</div></div></section>
+{CTA}
+""")
+
+PAGES["about.html"] = ("About Us", f"""
+{page_head("About Us", "Every student learns best when they feel supported, understood and encouraged.")}
+<section><div class="wrap">
+<p class="prose" style="font-size:1.1rem">At Mathified, our team combines years of classroom experience, real-world leadership, and a passion for helping kids build confidence in math, one session at a time.</p>
+<div class="team" style="margin-top:32px">
+<div class="card">
+<h3>Grace, Lead Math Educator</h3>
+<p>Grace is a lifelong "math nerd" with a Master's in Education, a Bachelor's degree in Biochemistry, and several years of classroom teaching experience. She homeschooled her children during the pandemic and understands how to break down difficult concepts into simple, supportive steps.</p>
+<p>Before becoming a teacher, Grace spent over a decade in leadership roles for national brands like Gap and Starbucks, and later served as General Manager for a regional restaurant chain. She ran her own restaurant business for 15 years, bringing the same commitment, discipline, and heart to Mathified that she brought to her teams.</p>
+<p>Her mix of academic expertise, teaching experience, and real-world leadership makes her an exceptional mentor for students who need clarity, confidence, and consistency in math.</p>
+</div>
+<div class="card">
+<h3>Lucia, Math &amp; ELA Tutor</h3>
+<p>Lucia brings a fresh, student-centered approach to tutoring. She holds an Associate of Arts in Social Science, is pursuing her Bachelor's in Education at UNLV, and excels in advanced math.</p>
+<p>For the past four summers, she has worked with the Wahine Project, helping K-12 students build confidence through surf lessons, teamwork, and mentorship. Students see her not just as a tutor, but as someone close to their world who genuinely understands them.</p>
+<p>Still a young student herself, Lucia brings energy, relatability, and a natural teaching talent that helps students feel comfortable, motivated, and engaged.</p>
+</div>
+</div></div></section>
+{CTA}
+""")
+
+FAQ = [
+ ("What ages and grade levels does Mathified support?", "<p>Grades K-12. Sessions are tailored to each student's current math level, classwork, and goals.</p>"),
+ ("How does the 15-minute free assessment work?", "<p>You meet your tutor on Google Meet for a quick diagnostic. We review:</p><ul><li>Current math classwork</li><li>Areas of strength</li><li>Any challenges</li><li>Your goals for support</li></ul>"),
+ ("Do I get to choose my tutor?", "<p>Mathified pairs your student with the best available tutor based on grade level, schedule, and teaching style. Requests are accommodated when possible.</p>"),
+ ("How do monthly subscriptions work?", "<p>Each subscription includes a set number of tutoring hours per month. Use them for 30-minute or 55-minute sessions, or a mix. A tutoring hour is a 55-minute session. Hours reset monthly.</p>"),
+ ("How do I schedule sessions?", "<p>After signing up you get access to the booking calendar and can choose any available time slot that fits your schedule.</p>"),
+ ("What platform do sessions use?", "<p>All tutoring takes place on Google Meet. Your booking confirmation and reminders include your session link.</p>"),
+ ("Is homework support included?", "<p>Yes. Students can bring homework, test prep, class assignments, and skill-building questions to any session.</p>"),
+ ("Can I cancel or reschedule a session?", "<p>Yes. You may cancel or reschedule up to 24 hours before the session start time. Cancellations with less than 24 hours' notice count as a used session.</p>"),
+ ("Do unused tutoring hours roll over?", "<p>Not at this time. Hours renew on your monthly billing date.</p>"),
+ ("Are group sessions available?", "<p>Yes. Small-group sessions for 2 to 4 students are $30 per student per 55-minute session. Great for siblings, friends or study groups. <a href=\"plans.html#group\">See group sessions</a>.</p>"),
+ ("Can I change my subscription plan later?", "<p>Yes. Upgrade or downgrade anytime through your account or by contacting support.</p>"),
+ ("Do you offer sibling discounts?", "<p>Yes. Additional students receive discounted monthly subscriptions. <a href=\"contact.html\">Contact us</a> for details.</p>"),
+ ("Can I book a single session instead of a subscription?", "<p>Yes. Single 30-minute and 55-minute sessions, and a 5-session pack, are available without a subscription. See <a href=\"plans.html#single\">single sessions</a>.</p>"),
+]
+PAGES["faq.html"] = ("FAQ", page_head("Frequently Asked Questions") +
+    '<section><div class="wrap prose faq">' +
+    "".join(f"<details><summary>{q}</summary>{a}</details>" for q, a in FAQ) +
+    "</div></section>" + CTA)
+
+PAGES["contact.html"] = ("Contact", f"""
+{page_head("Contact Us", "Questions about plans, scheduling or your account? We're here to help.")}
+<section><div class="wrap"><div class="grid g3">
+<div class="card"><h3>Email</h3><p>The fastest way to reach us. We reply within one business day.</p><a class="btn btn-navy" href="mailto:support@mathified.com">support@mathified.com</a></div>
+<div class="card"><h3>Free assessment</h3><p>Pick a time for a free 15-minute session on Google Meet.</p><a class="btn btn-gold" data-link="assessment" href="contact.html">Book Free Assessment</a></div>
+<div class="card"><h3>Current subscribers</h3><p>Book an included session, or update payment details, change or cancel your plan.</p>
+<a class="btn btn-outline" data-link="bookSubscriber" href="contact.html" style="margin-bottom:10px">Book a Session</a>
+<a class="btn btn-outline" data-link="customerPortal" href="contact.html">Manage My Plan</a></div>
+</div></div></section>
+""")
+
+PAGES["terms.html"] = ("Terms of Service", page_head("Terms of Service") + """
+<section><div class="wrap prose">
+<p>Welcome to Mathified.com. By using our website, booking services, or purchasing a subscription, you agree to the following Terms of Service. Please read them carefully.</p>
+<h2>1. Overview</h2>
+<p>Mathified.com ("Mathified," "we," "our," "us") provides online math tutoring services for K-12 students. All tutoring sessions are delivered virtually using Google Meet.</p>
+<p>By accessing or using our services, you confirm that you are at least 18 years old or are using the services under the supervision of a parent or guardian.</p>
+<h2>2. Tutoring Services</h2>
+<p>Mathified provides:</p>
+<ul><li>1-on-1 online tutoring sessions</li><li>Small-group online sessions (2 to 4 students)</li><li>Multi-session packs</li><li>Free 15-minute assessments</li><li>Monthly subscription plans with a set number of tutoring hours</li><li>Single-session bookings</li></ul>
+<p>Tutoring results may vary depending on student engagement, attendance, and participation.</p>
+<h2>3. Payments &amp; Subscriptions</h2>
+<h3>3.1 Subscription Billing</h3>
+<p>Subscription plans are billed monthly on a recurring basis through our secure payment processor, Stripe.</p>
+<p>By subscribing, you authorize Mathified to automatically charge your payment method on your billing date unless the subscription is canceled in advance.</p>
+<h3>3.2 Non-Renewal / Cancellation</h3>
+<p>You may cancel your subscription at any time. Cancellation prevents future charges but does not refund already-paid months.</p>
+<h3>3.3 Refunds</h3>
+<p>See our <a href="refund.html">Refund Policy</a>.</p>
+<h2>4. Session Scheduling &amp; Rescheduling</h2>
+<h3>4.1 Booking Sessions</h3>
+<p>All tutoring sessions must be booked online through the Mathified booking system.</p>
+<h3>4.2 Rescheduling</h3>
+<p>Sessions may be canceled or rescheduled up to 24 hours before the session start time, subject to tutor availability. Sessions canceled with less than 24 hours' notice are non-refundable and count as used.</p>
+<h3>4.3 Missed Sessions / No-Shows</h3>
+<p>If a student misses a session or arrives more than 10 minutes late, the session may be considered completed. Missed sessions are not refundable and do not roll over.</p>
+<h2>5. Monthly Hours</h2>
+<p>Each subscription plan includes a fixed number of tutoring hours per month.</p>
+<ul><li>Hours do not roll over to the next month</li><li>Hours reset on the billing date</li><li>Hours may be used for 30-minute or 55-minute sessions. A tutoring hour is a 55-minute session.</li></ul>
+<h2>6. Technology Requirements</h2>
+<p>Students are responsible for having a stable internet connection, a working camera and microphone, access to Google Meet, and any schoolwork or materials needed for the session. Mathified is not responsible for technical issues on the customer's side.</p>
+<h2>7. Student Safety &amp; Conduct</h2>
+<p>Mathified tutors maintain a professional learning environment. We reserve the right to pause or discontinue services if a student or parent behaves inappropriately, disrupts sessions, or violates safety policies.</p>
+<h2>8. Content Ownership</h2>
+<p>All materials, branding, videos, graphics, and written content on Mathified.com remain the intellectual property of Mathified and may not be copied, shared, or reproduced without permission.</p>
+<h2>9. Privacy</h2>
+<p>Personal information is used solely to provide tutoring services and manage your account. See our <a href="privacy.html">Privacy Policy</a>.</p>
+<h2>10. Changes to These Terms</h2>
+<p>We may update these Terms of Service at any time. Updates will be posted on this page. Continued use of our website or services after changes indicates acceptance of the updated terms.</p>
+<h2>11. Contact Us</h2>
+<p><a href="mailto:support@mathified.com">support@mathified.com</a></p>
+</div></section>""")
+
+PAGES["refund.html"] = ("Refund Policy", page_head("Refund &amp; Cancellation Policy") + """
+<section><div class="wrap prose">
+<p>At Mathified, your child's success matters to us. We keep our refund and cancellation process simple and fair.</p>
+<h2>Single Tutoring Sessions</h2>
+<p>Cancellations must be made at least 24 hours before the scheduled session for a full refund. Sessions canceled with less than 24 hours' notice are non-refundable.</p>
+<p>If a tutor must cancel for any reason, you will receive either a full refund or the session rescheduled at no cost.</p>
+<h2>Monthly Subscription Plans</h2>
+<p>Payments already processed are non-refundable. Your subscription remains active until the end of the current billing cycle. Subscriptions can be canceled any time, but unused tutoring hours do not roll over to the next month.</p>
+<h2>Missed Sessions / No-Shows</h2>
+<p>If your student does not attend a scheduled session and no notice is given, the session is counted as used.</p>
+<h2>Technical Issues</h2>
+<p>If a session is affected by technical problems on Mathified's side (our systems, tutor connectivity, or platform issues), we will reschedule at no charge or credit the time back to your account.</p>
+<h2>Questions?</h2>
+<p>Contact us anytime at <a href="mailto:support@mathified.com">support@mathified.com</a>.</p>
+</div></section>""")
+
+PAGES["privacy.html"] = ("Privacy Policy", page_head("Privacy Policy", "Last updated: December 8, 2026") + """
+<section><div class="wrap prose">
+<p>Mathified Co ("Mathified," "we," "us") provides online K-12 math tutoring at mathified.com. This policy explains what personal information we collect, how we use it, and your choices.</p>
+<h2>Information we collect</h2>
+<ul>
+<li><strong>Contact details:</strong> parent or guardian name, email address, and phone number.</li>
+<li><strong>Student details:</strong> student first name, grade level, and the schoolwork or goals you share with us for tutoring.</li>
+<li><strong>Booking details:</strong> session dates, times and notes you provide when scheduling.</li>
+<li><strong>Payment details:</strong> payments are processed by Stripe. We do not see or store your full card number.</li>
+<li><strong>Communications:</strong> messages you send us by email or through our booking tools.</li>
+<li><strong>Basic site data:</strong> standard technical information such as browser type and pages visited, collected by our hosting provider.</li>
+</ul>
+<h2>How we use it</h2>
+<ul>
+<li>To schedule and deliver tutoring sessions and send confirmations and reminders.</li>
+<li>To process payments and manage subscriptions.</li>
+<li>To share progress updates with parents and guardians.</li>
+<li>To answer questions and provide support.</li>
+<li>To meet legal, tax and accounting obligations.</li>
+</ul>
+<p>We do not sell personal information, and we do not use it for targeted advertising.</p>
+<h2>Service providers</h2>
+<p>We share information only with the providers that help us run the service: Stripe (payments), Cal.com (scheduling), Google Workspace and Google Meet (email and video sessions), and GitHub Pages (website hosting). Each processes data under its own privacy terms.</p>
+<h2>Children's information</h2>
+<p>Accounts are created and managed by parents or guardians. We collect only the student information needed to tutor effectively, and a parent or guardian may review or delete it at any time by contacting us.</p>
+<h2>Retention and security</h2>
+<p>We keep information only as long as needed to provide services and meet legal obligations, and we use reasonable safeguards to protect it. No method of transmission or storage is completely secure.</p>
+<h2>Your rights</h2>
+<p>You may ask to access, correct, or delete your personal information, or to stop receiving non-essential emails. See our <a href="data-deletion.html">Data Deletion</a> page or email us. We will not discriminate against you for exercising these rights.</p>
+<h2>International visitors</h2>
+<p>We are based in the United States and serve families in the U.S. and abroad. Information may be processed in the United States.</p>
+<h2>Changes</h2>
+<p>We may update this policy and will post the new version here with a new date.</p>
+<h2>Contact</h2>
+<p>Mathified Co, Las Vegas, Nevada. <a href="mailto:support@mathified.com">support@mathified.com</a></p>
+</div></section>""")
+
+PAGES["data-deletion.html"] = ("Data Deletion Policy", page_head("Data Deletion Policy") + """
+<section><div class="wrap prose">
+<p>To request deletion of your personal data from Mathified, email <a href="mailto:support@mathified.com?subject=Data%20deletion%20request">support@mathified.com</a> with the subject "Data deletion request" and the email address on your account.</p>
+<p>We will confirm and delete your information from our systems, including data received through Facebook or Instagram (Meta) login or messaging, except records we must keep for legal, tax or accounting purposes.</p>
+</div></section>""")
+
+PAGES["404.html"] = ("Page Not Found", page_head("Page not found", "That page moved when we rebuilt the site.") +
+    '<section><div class="wrap center"><div class="btn-row" style="justify-content:center"><a class="btn btn-navy" href="index.html">Go to Home</a><a class="btn btn-outline" href="plans.html">See Tutoring Plans</a></div></div></section>')
+
+if __name__ == "__main__":
+    for fname, (title, body) in PAGES.items():
+        (ROOT / fname).write_text(layout(fname, title, body), encoding="utf-8")
+        print("built", fname)
+
+# Old Shopify URLs -> new pages (keeps Google results and bookmarks working after cutover)
+REDIRECTS = {
+    "pages/about-us": "about.html", "pages/how-it-works": "how-it-works.html",
+    "pages/contact": "contact.html", "pages/faq": "faq.html",
+    "pages/data-deletion-policy": "data-deletion.html",
+    "policies/privacy-policy": "privacy.html", "policies/terms-of-service": "terms.html",
+    "policies/refund-policy": "refund.html",
+    "collections": "plans.html", "collections/all": "plans.html",
+    "collections/tutoring-plans": "plans.html", "collections/mathified-single-sessions": "plans.html#single",
+    "products/free-15-minute-math-assessment": "plans.html#single",
+    "products/30-minute-online-tutoring-session-single-1": "plans.html#single",
+    "products/60-min-online-tutoring-session-single-1": "plans.html#single",
+    "products/mathified-light-2-hours-per-month": "plans.html",
+    "products/mathified-standard-plan-3-hours-per-month": "plans.html",
+    "products/mathified-core-plan-4-hours-per-month": "plans.html",
+    "products/mathified-intensive-plan-6-hours-per-month": "plans.html",
+    "products/book-your-30-minute-tutoring-session-subscribers-only": "contact.html",
+    "products/book-your-60-minute-tutoring-session-subscribers-only": "contact.html",
+    "cart": "plans.html", "account": "contact.html",
+}
+if __name__ == "__main__":
+    for old, new in REDIRECTS.items():
+        up = "../" * (old.count("/") + 1)
+        d = ROOT / old; d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(
+            f'<!doctype html><meta charset="utf-8"><title>Moved</title>'
+            f'<link rel="canonical" href="{up}{new}"><meta http-equiv="refresh" content="0; url={up}{new}">'
+            f'<a href="{up}{new}">This page moved.</a>', encoding="utf-8")
+    print("redirects", len(REDIRECTS))
