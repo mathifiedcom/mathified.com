@@ -6,6 +6,7 @@ Booking and payment URLs live in assets/links.js, not here."""
 import pathlib
 
 ROOT = pathlib.Path(__file__).parent
+LOGO = (ROOT / "assets" / "logo-mark.svg").read_text().replace('<svg ', '<svg class="logo-svg" ', 1)
 SITE = "Mathified"
 DESC = "Personalized one-on-one online K-12 math tutoring with experienced teachers. Free 15-minute math assessment."
 
@@ -36,7 +37,7 @@ def layout(fname, title, body, desc=DESC):
 <a class="skip" href="#main">Skip to content</a>
 <div class="announce"><a data-link="assessment" href="contact.html">Get a FREE 15-Minute Math Assessment &rarr;</a></div>
 <header class="site"><div class="wrap">
-  <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="37" height="46">Mathified</a>
+  <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">{LOGO}</span>Mathified</a>
   <button class="menu-btn" aria-label="Menu" aria-expanded="false">&#9776;</button>
   <nav class="main" aria-label="Main"><ul>{nav}</ul></nav>
 </div></header>
@@ -137,7 +138,7 @@ PAGES["index.html"] = ("Mathified", f"""
       <a class="btn btn-outline" href="plans.html">View Tutoring Plans</a>
     </div>
   </div>
-  <img src="assets/logo-mark.svg" alt="Mathified lightbulb logo" width="260" height="325">
+  <div class="hero-mark">{LOGO}</div>
 </div></section>
 <section><div class="wrap center">
   <h2>How it works</h2>
