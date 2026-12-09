@@ -32,7 +32,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=6">{robots}
+<link rel="stylesheet" href="assets/site.css?v=7">{robots}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -411,6 +411,7 @@ PAGES["my-mathified.html"] = ("My Mathified", page_head("My Mathified", "Sign in
 
   <div class="card">
     <h3>Your students</h3>
+    <div id="mm-msg" role="status" aria-live="polite"></div>
     <ul id="mm-students"></ul>
     <form id="mm-add" style="display:grid;gap:10px;margin-top:12px">
       <label>Student name <input name="name" required></label>
@@ -419,12 +420,11 @@ PAGES["my-mathified.html"] = ("My Mathified", page_head("My Mathified", "Sign in
       <label>Student's personal Google email (for Google Classroom) <input name="google_email" type="email" placeholder="student@gmail.com"></label>
       <p class="small">No Google account? <a href="https://accounts.google.com/signup" target="_blank" rel="noopener">Create one</a>. Students under 13 need a parent-managed account through <a href="https://families.google/familylink/" target="_blank" rel="noopener">Google Family Link</a>.</p>
       <button class="btn btn-navy" type="submit">Add Student</button>
-      <p id="mm-msg" class="small" role="status"></p>
     </form>
   </div>
 </div>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=9"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=10"></script>')
 
 PAGES["admin.html"] = ("Admin", """
 <section style="padding-top:36px"><div class="wrap admin-wrap">

@@ -48,6 +48,13 @@
     }
   }
   var tried = {};
+  // Big, colored feedback banner at the top of the students card. kind: wait | ok | err
+  function say(text, kind) {
+    var m = $("mm-msg");
+    m.textContent = text || "";
+    m.className = text ? "msg-box msg-" + (kind || "ok") : "";
+    if (text) m.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
   document.addEventListener("click", async function (e) {
     var a = e.target.getAttribute && e.target.getAttribute("data-chmail");
     var b = e.target.getAttribute && e.target.getAttribute("data-rmstu");
@@ -63,18 +70,19 @@
       if (!confirm("Remove this student? Their Google Classroom class and session room will be deleted.")) return;
       body = { action: "remove_student", student_id: b };
     }
-    $("mm-msg").textContent = "Updating…";
+    say("Updating… one moment.", "wait");
     var r = await sb.functions.invoke("classroom", { body: body });
     var d = r.data || {};
-    $("mm-msg").textContent = d.result === "ok" ? (a ? "Email changed. A new Classroom invite is on its way." : "Student removed.") :
-      d.result === "not_paid" ? "Email changed. The class and room are created once you have a plan or pack." :
-      d.result === "bad_email" ? "That email doesn't look right." : "Could not finish: " + (d.error || d.result || "try again");
+    if (d.result === "ok") say(a ? "\u2705 Email changed. A new Google Classroom invite is on its way." : "\u2705 Student removed.", "ok");
+    else if (d.result === "not_paid") say("\u2705 Email changed. The class and session room are created once you have a plan or pack.", "ok");
+    else if (d.result === "bad_email") say("\u26a0\ufe0f That email doesn't look right. Please check it and try again.", "err");
+    else say("\u26a0\ufe0f Could not finish: " + (d.error || d.result || "please try again") + (/domain/i.test(String(d.error || "")) ? " This looks like a school-managed account. Please use a personal Google account instead." : ""), "err");
     load(u);
   });
   async function setup(id) {
     var r = await sb.functions.invoke("classroom", { body: { action: "provision", student_id: id } });
     var d = r.data || {};
-    if (d.result === "error") $("mm-msg").textContent = "We couldn't set up Google Classroom yet. Grace will finish it for you.";
+    if (d.result === "error") say("\u26a0\ufe0f We couldn't set up Google Classroom for this student yet. " + (/domain/i.test(String(d.error || "")) ? "This looks like a school-managed account, which blocks outside invitations. Please use a personal Google account: choose Change Google email below." : "Grace will finish it for you."), "err");
     return d;
   }
 
@@ -101,8 +109,8 @@
       family_id: u.id, name: f.name.value.trim(), grade: f.grade.value.trim() || null,
       google_email: f.google_email.value.trim() || null
     });
-    $("mm-msg").textContent = r.error ? "Could not save: " + r.error.message :
-      "Student added." + (f.google_email.value.trim() ? " If you have a plan or pack, their Google Classroom invite and private session room are being set up now." : "");
+    if (r.error) say("\u26a0\ufe0f Could not save: " + r.error.message, "err");
+    else say("\u2705 Student added." + (f.google_email.value.trim() ? " If you have a plan or pack, their Google Classroom invite and private session room are being set up now." : ""), "ok");
     if (!r.error) { f.reset(); load(u); }
   });
 

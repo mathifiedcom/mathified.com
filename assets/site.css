@@ -129,3 +129,9 @@ dialog::backdrop{background:rgba(21,43,77,.45)}
 .warn-note{background:#fff1c2;border:2px solid #c9a227;border-left:8px solid #c9a227;border-radius:10px;padding:16px 18px;margin:10px 0 4px;font-size:1rem;line-height:1.5;color:#1b2a4a}
 .warn-note strong{display:block;font-size:1.1rem;margin-bottom:6px}
 .warn-note .warn-icon{font-size:1.3rem;margin-right:6px}
+
+.msg-box{font-size:1.15rem;font-weight:700;line-height:1.45;padding:16px 18px;border-radius:10px;margin:12px 0;border:2px solid}
+.msg-ok{background:#e3f6e8;border-color:#2e8b57;color:#14502f}
+.msg-err{background:#fde8e8;border-color:#c0392b;color:#7a1c12}
+.msg-wait{background:#e8f0fb;border-color:#2f5fa8;color:#1b3a6b}
+#ad-msg:not(:empty){font-size:1.1rem;font-weight:700;padding:14px 16px;border-radius:10px;margin:12px 0;border:2px solid #2f5fa8;background:#e8f0fb;color:#1b3a6b}
