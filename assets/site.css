@@ -135,3 +135,4 @@ dialog::backdrop{background:rgba(21,43,77,.45)}
 .msg-err{background:#fde8e8;border-color:#c0392b;color:#7a1c12}
 .msg-wait{background:#e8f0fb;border-color:#2f5fa8;color:#1b3a6b}
 #ad-msg:not(:empty){font-size:1.1rem;font-weight:700;padding:14px 16px;border-radius:10px;margin:12px 0;border:2px solid #2f5fa8;background:#e8f0fb;color:#1b3a6b}
+.grid>.card+.card{margin-top:0}
