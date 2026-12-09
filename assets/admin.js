@@ -257,6 +257,51 @@
   $("ad-refresh").addEventListener("click", load);
   $("ad-signout").addEventListener("click", async function () { await sb.auth.signOut(); show("ad-signed-out"); });
 
+
+  // ---- Blocked dates (Cal.com date overrides through the "blackout" Edge Function) ----
+  function prettyDay(d) {
+    return new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  }
+  function drawBlocked(dates) {
+    $("ad-bl-list").innerHTML = dates.length ? dates.map(function (d) {
+      return '<span style="background:var(--gold-soft);border-radius:999px;padding:4px 6px 4px 12px;font-size:.9rem">' + prettyDay(d) +
+        ' <button type="button" data-unblock="' + d + '" title="Unblock" aria-label="Unblock ' + d + '" style="border:0;background:transparent;cursor:pointer;font-size:1rem">&times;</button></span>';
+    }).join("") : '<span class="small">No blocked dates.</span>';
+  }
+  async function blackout(body) {
+    var r = await sb.functions.invoke("blackout", { body: body });
+    var d = r.data || {};
+    if (d.result === "not_configured") { $("ad-bl-msg").textContent = "Not connected to Cal.com yet. The Cal.com API key still needs to be added."; return null; }
+    if (r.error || d.result !== "ok") { $("ad-bl-msg").textContent = "Could not do that: " + (d.error || (r.error && r.error.message) || "unknown error"); return null; }
+    return d;
+  }
+  async function loadBlocked() {
+    var d = await blackout({ action: "list" });
+    if (d) { $("ad-bl-msg").textContent = ""; drawBlocked(d.dates); }
+  }
+  $("ad-bl-add").addEventListener("click", async function () {
+    var from = $("ad-bl-from").value, to = $("ad-bl-to").value || from;
+    if (!from) { $("ad-bl-msg").textContent = "Pick the first day."; return; }
+    $("ad-bl-msg").textContent = "Blocking…";
+    var d = await blackout({ action: "add", from: from, to: to });
+    if (!d) return;
+    drawBlocked(d.dates);
+    $("ad-bl-from").value = ""; $("ad-bl-to").value = "";
+    // Sessions already booked on those days stay booked: tell Grace.
+    var lo = new Date(from + "T00:00:00-08:00").toISOString(), hi = new Date(new Date(to + "T23:59:59-08:00").getTime() + 36e5).toISOString();
+    var bk = await sb.from("bookings").select("starts_at").eq("status", "booked").gte("starts_at", lo).lte("starts_at", hi);
+    var n = (bk.data || []).length;
+    $("ad-bl-msg").textContent = "Blocked " + d.added + (d.added === 1 ? " day." : " days.") +
+      (n ? " Note: " + n + " session" + (n === 1 ? " is" : "s are") + " already booked in that stretch. Those stay booked until you or the family cancel them." : "");
+  });
+  document.addEventListener("click", async function (e) {
+    var u = e.target.getAttribute && e.target.getAttribute("data-unblock");
+    if (!u) return;
+    $("ad-bl-msg").textContent = "Unblocking…";
+    var d = await blackout({ action: "remove", dates: [u] });
+    if (d) { drawBlocked(d.dates); $("ad-bl-msg").textContent = "Unblocked " + prettyDay(u) + "."; }
+  });
+
   sb.auth.onAuthStateChange(async function (_ev, session) {
     if (!(session && session.user)) return show("ad-signed-out");
     me = session.user;
@@ -265,5 +310,6 @@
     $("ad-me").textContent = me.email;
     show("ad-main");
     load();
+    loadBlocked();
   });
 })();
