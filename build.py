@@ -400,10 +400,11 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
       <p id="mm-email" class="small"></p>
       <div class="btn-row">
         <a class="btn btn-gold btn-sm2" data-link="bookSubscriber" href="contact.html">Book a Session</a>
-        <a class="btn btn-outline btn-sm2" data-link="customerPortal" href="contact.html">Manage My Plan</a>
+        <a class="btn btn-outline btn-sm2" id="mm-manage" data-link="customerPortal" href="contact.html">Manage My Plan</a>
         <a id="mm-admin" class="btn btn-navy btn-sm2" href="admin.html" hidden>Open Admin</a>
         <button id="mm-signout" class="btn btn-outline btn-sm2" type="button">Sign Out</button>
       </div>
+      <p id="mm-manage-msg" class="small" role="status" style="margin:6px 0 0"></p>
     </div>
     <div class="mm-count"><span id="mm-credits">0</span><small>sessions left</small></div>
   </div>
@@ -442,7 +443,7 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
   </div>
 </div>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=16"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=17"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
 
 PAGES["admin.html"] = ("Admin", """
 <section style="padding-top:36px"><div class="wrap admin-wrap">

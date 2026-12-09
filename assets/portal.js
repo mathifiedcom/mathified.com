@@ -148,6 +148,20 @@
     if (!r.error) { addOpen = false; f.reset(); load(u); }
   });
 
+  var manage = $("mm-manage");
+  if (manage) manage.addEventListener("click", async function (e) {
+    var fallback = manage.href, msg = $("mm-manage-msg");
+    e.preventDefault();
+    msg.textContent = "Opening your billing page...";
+    try {
+      var r = await sb.functions.invoke("portal", { body: {} });
+      var d = r.data || {};
+      if (d.result === "ok" && d.url) { location.href = d.url; return; }
+      if (d.result === "no_customer") { msg.textContent = "You don't have a plan or paid order yet, so there is nothing to manage."; return; }
+    } catch (err) {}
+    msg.textContent = "";
+    location.href = fallback;
+  });
   $("mm-profile-edit").addEventListener("click", function (e) { e.preventDefault(); $("mm-profile-view").hidden = true; $("mm-profile").hidden = false; });
   $("mm-add-toggle").addEventListener("click", function () { addOpen = true; addView(1); $("mm-add").scrollIntoView({ block: "nearest", behavior: "smooth" }); });
   $("mm-add-cancel").addEventListener("click", function () { addOpen = false; $("mm-add").reset(); addView(1); });
