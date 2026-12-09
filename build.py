@@ -32,18 +32,17 @@ def layout(fname, title, body, desc=DESC, scripts=""):
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=13">{robots}
+<link rel="stylesheet" href="assets/site.css?v=14">{robots}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="announce"><a data-link="assessment" href="contact.html">Get a FREE 15-Minute Math Assessment &rarr;</a></div>
 <header class="site"><div class="wrap">
   <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">{LOGO}</span>Mathified</a>
-  <div class="lang-pin"><button type="button" class="lang-btn" aria-expanded="false" aria-controls="lang-pop"><span class="full">English &middot; Espa&ntilde;ol</span><span class="short">EN &middot; ES</span></button>
-    <div class="lang-pop" id="lang-pop" role="note" hidden><strong>Bilingual tutor: English and Spanish.</strong> Families who prefer another language are always welcome.<span class="es">Tutor&iacute;a de matem&aacute;ticas en ingl&eacute;s y espa&ntilde;ol.</span></div></div>
   <button class="menu-btn" aria-label="Menu" aria-expanded="false">&#9776;</button>
   <nav class="main" aria-label="Main"><ul>{nav}</ul></nav>
-</div></header>
+</div>
+<div class="lang-strip"><div class="wrap"><strong>Bilingual tutor: English and Spanish</strong><span class="sep"> &middot; </span><span class="es">Tutor&iacute;a de matem&aacute;ticas en ingl&eacute;s y espa&ntilde;ol</span></div></div></header>
 <main id="main">
 {body}
 </main>
@@ -77,7 +76,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
   </div>
   <div class="legal">&copy; <span id="year">2026</span> Mathified Co. All rights reserved.</div>
 </div></footer>
-<script src="assets/links.js?v=7"></script>
+<script src="assets/links.js?v=8"></script>
 {scripts}
 </body>
 </html>
@@ -147,7 +146,6 @@ PAGES["index.html"] = ("Mathified", f"""
   </div>
   <div class="hero-mark">{LOGO}</div>
 </div></section>
-<section class="lang-banner"><div class="wrap center"><p><strong>Bilingual tutor: English and Spanish.</strong> Families who prefer another language are always welcome. <span class="es">Tutoría de matemáticas en inglés y español.</span></p></div></section>
 <section><div class="wrap center">
   <h2>How it works</h2>
   <p class="sub">Three simple steps from first call to real confidence.</p>
@@ -171,7 +169,6 @@ PAGES["index.html"] = ("Mathified", f"""
 
 PAGES["plans.html"] = ("Tutoring Plans", f"""
 {page_head("Tutoring Plans", "Monthly memberships, single sessions and packs. All tutoring is live and runs through Google Classroom.")}
-<section class="lang-banner"><div class="wrap center"><p><strong>Bilingual tutor: English and Spanish.</strong> Families who prefer another language are always welcome. <span class="es">Tutoría de matemáticas en inglés y español.</span></p></div></section>
 <section><div class="wrap">
   <h2 class="center">Mathified Plus+ monthly plans</h2>
   <p class="sub center">Hours reset on your monthly billing date. Each plan hour is one 55-minute session. Sibling discounts available; <a href="contact.html">contact us</a> for details.</p>

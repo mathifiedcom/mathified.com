@@ -149,11 +149,7 @@ dialog::backdrop{background:rgba(21,43,77,.45)}
 
 .lang-banner{background:var(--navy);color:#fff;padding:14px 0}.lang-banner p{margin:0;font-size:1.02rem;line-height:1.4}.lang-banner strong{color:var(--gold)}.lang-banner .es{display:block;font-size:.9rem;opacity:.85;margin-top:2px}
 
-.lang-pin{position:relative;order:2;margin-left:auto}
-nav.main{order:1}.menu-btn{order:3}
-.lang-btn{background:var(--gold-soft);color:var(--navy);border:1px solid var(--gold);border-radius:999px;padding:6px 14px;font:600 .85rem Poppins,sans-serif;cursor:pointer;white-space:nowrap}
-.lang-btn:hover{background:#F0E3B5}.lang-btn .short{display:none}
-.lang-pop{position:absolute;right:0;top:calc(100% + 10px);width:290px;background:var(--navy);color:#fff;border-radius:12px;padding:14px 16px;font-size:.92rem;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:60}
-.lang-pop[hidden]{display:none}.lang-pop strong{color:var(--gold)}.lang-pop .es{display:block;margin-top:6px;opacity:.85;font-size:.85rem}
-@media (min-width:861px){header.site .wrap{gap:20px}.lang-pin{margin-left:0}}
-@media (max-width:860px){.lang-btn .full{display:none}.lang-btn .short{display:inline}.lang-btn{padding:6px 10px}}
+.lang-strip{background:var(--navy);color:#fff;text-align:center;font-size:.8rem;line-height:1;padding:6px 12px}
+header.site .lang-strip .wrap{display:block;min-height:0}
+.lang-strip strong{color:var(--gold);font-weight:600}.lang-strip .es{opacity:.9}
+@media (max-width:560px){.lang-strip{font-size:.74rem}.lang-strip .sep,.lang-strip .es{display:none}}

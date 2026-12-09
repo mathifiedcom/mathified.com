@@ -29,11 +29,3 @@ window.MATHIFIED_LINKS = {
   var y = document.getElementById("year"); if (y) y.textContent = new Date().getFullYear();
 })();
 
-(function(){
-  var btn=document.querySelector(".lang-btn"),pop=document.getElementById("lang-pop");
-  if(!btn||!pop)return;
-  function set(o){pop.hidden=!o;btn.setAttribute("aria-expanded",o?"true":"false");}
-  btn.addEventListener("click",function(e){e.stopPropagation();set(pop.hidden);});
-  document.addEventListener("click",function(e){if(!pop.contains(e.target))set(false);});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false);});
-})();
