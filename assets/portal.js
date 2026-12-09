@@ -15,6 +15,7 @@
 
   async function load(user) {
     show("in");
+    try { localStorage.setItem("mm_email", user.email); } catch (e) {}
     var m = user.user_metadata || {};
     $("mm-name").textContent = m.full_name || m.name || user.email;
     $("mm-email").textContent = user.email;
@@ -101,7 +102,7 @@
     google.accounts.id.renderButton($("mm-google"), { theme: "filled_blue", size: "large", text: "signin_with", shape: "pill", width: 360 });
   }
   renderGoogle();
-  $("mm-signout").addEventListener("click", async function () { await sb.auth.signOut(); show("out"); });
+  $("mm-signout").addEventListener("click", async function () { await sb.auth.signOut(); try { localStorage.removeItem("mm_email"); } catch (e) {} show("out"); });
   $("mm-add").addEventListener("submit", async function (e) {
     e.preventDefault();
     var f = e.target, u = (await sb.auth.getUser()).data.user;

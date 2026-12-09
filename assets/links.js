@@ -19,7 +19,13 @@ window.MATHIFIED_LINKS = {
   var L = window.MATHIFIED_LINKS;
   document.querySelectorAll("[data-link]").forEach(function (a) {
     var url = L[a.getAttribute("data-link")];
-    if (url) { a.href = url; a.removeAttribute("target"); }
+    if (url) {
+      // Signed-in parents: prefill their email at Stripe so they do not retype it.
+      if (url.indexOf("https://buy.stripe.com/") === 0) {
+        try { var em = localStorage.getItem("mm_email"); if (em) url += "?prefilled_email=" + encodeURIComponent(em); } catch (e) {}
+      }
+      a.href = url; a.removeAttribute("target");
+    }
     else { a.href = "contact.html"; }
   });
   var btn = document.querySelector(".menu-btn"), nav = document.querySelector("nav.main");
