@@ -97,10 +97,16 @@
       try { sessionStorage.setItem("mm_pending", String(Date.now())); } catch (err) {}
       go();
     };
-    try {
-      Cal("on", { action: "bookingSuccessfulV2", callback: back });
-      Cal("on", { action: "bookingSuccessful", callback: back });
-    } catch (err) {}
+    // Paid sessions: Cal.com sends "booking successful" BEFORE the payment step, so leaving on it would
+    // pull the family away before they can pay. For those, only the database check below sends them back,
+    // and the database hears about the booking only after payment.
+    var needsPay = !resUid && (e === "session-30" || e === "session-55");
+    if (!needsPay) {
+      try {
+        Cal("on", { action: "bookingSuccessfulV2", callback: back });
+        Cal("on", { action: "bookingSuccessful", callback: back });
+      } catch (err) {}
+    }
     // Backup: our database records the booking within seconds of Cal.com confirming it.
     var t0 = new Date(Date.now() - 5000).toISOString(), n = 0;
     var poll = setInterval(async function () {
