@@ -26,7 +26,23 @@
     if (note) note.textContent = "Cancel your session. Cancelling 24 or more hours ahead returns your session to your balance.";
     box.style.minHeight = "560px";
     box.innerHTML = '<iframe title="Cancel session" src="https://app.cal.com/booking/' + cancelUid + '?cancel=true&embed=true" style="width:100%;height:640px;border:0;border-radius:12px"></iframe>' +
-      '<p class="center small" style="margin-top:12px"><a href="my-mathified.html">Back to My Mathified</a></p>';
+      '<p id="cal-cx" class="center small" style="margin-top:12px"><a href="my-mathified.html">Back to My Mathified</a></p>';
+    // Once Cal.com cancels it, our database updates within seconds (webhook). Watch for that, then go back.
+    if (window.supabase) {
+      var sbx = supabase.createClient("https://fijgmqeqgzhngewtsqhg.supabase.co", "sb_publishable_KZd7iG67eWt_nXC5EhZu1Q_M_N3wMdx");
+      var tries = 0, timer = setInterval(async function () {
+        if (++tries > 200) { clearInterval(timer); return; }
+        try {
+          var r = await sbx.from("bookings").select("status").eq("cal_uid", cancelUid).maybeSingle();
+          if (r.data && r.data.status !== "booked") {
+            clearInterval(timer);
+            var p = document.getElementById("cal-cx");
+            if (p) p.innerHTML = "<strong>Session cancelled.</strong> Taking you back to My Mathified&hellip;";
+            setTimeout(function () { location.href = "my-mathified.html"; }, 1500);
+          }
+        } catch (e) {}
+      }, 3000);
+    }
     return;
   }
   if (resUid && note) note.textContent = "Pick a new time. Your session stays the same, nothing extra is used.";
