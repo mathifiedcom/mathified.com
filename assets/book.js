@@ -29,7 +29,7 @@
   Cal("init", { origin: "https://app.cal.com" });
   var cfg = { layout: "month_view" };
   if (who && who.email) { cfg.email = who.email; if (who.name) cfg.name = who.name; }
-  if (who && who.guest) cfg.guests = [who.guest];
+  if (who && who.guest && who.guest.toLowerCase() !== (who.email || "").toLowerCase()) cfg.guests = [who.guest];
   Cal("inline", { elementOrSelector: "#cal-embed", calLink: "mathified/" + e, layout: "month_view", config: cfg });
   Cal("ui", { hideEventTypeDetails: false, layout: "month_view" });
   }

@@ -378,7 +378,7 @@ PAGES["book.html"] = ("Book a Session", page_head("Book a Session", "Pick a time
   <div id="cal-embed" style="width:100%;min-height:680px"></div>
   <p class="center small" style="margin-top:18px">Trouble with the calendar? <a href="contact.html">Contact us</a> and we will book it for you.</p>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="assets/book.js?v=4"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="assets/book.js?v=5"></script>')
 
 PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compact"><div class="wrap center"><h1>Parent Sign In</h1><p class="sub" style="margin:0 auto">Sign in to see your sessions left, add your students and book sessions.</p></div></section>
 <section><div class="wrap" style="max-width:760px">
@@ -410,8 +410,8 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
     <h3>Your details</h3>
     <p id="mm-profile-hint" class="small" hidden><strong>Please add your phone number</strong> so Grace can reach you if a session changes.</p>
     <form id="mm-profile" style="display:grid;gap:10px">
-      <label>Parent name <input name="name" required autocomplete="name"></label>
-      <label>Parent phone <input name="phone" type="tel" placeholder="(555) 555-5555" autocomplete="tel"></label>
+      <label>Your name (parent or adult student) <input name="name" required autocomplete="name"></label>
+      <label>Your phone <input name="phone" type="tel" placeholder="(555) 555-5555" autocomplete="tel"></label>
       <button class="btn btn-navy" type="submit">Save my details</button>
       <p id="mm-profile-msg" class="small" role="status"></p>
     </form>
@@ -422,6 +422,7 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
     <div id="mm-msg" role="status" aria-live="polite"></div>
     <ul id="mm-students"></ul>
     <form id="mm-add" style="display:grid;gap:10px;margin-top:12px">
+      <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="mm-self" style="width:auto"> This student is me (I'm signing up for myself)</label>
       <label>Student name <input name="name" required></label>
       <label>Grade <input name="grade" placeholder="e.g. 7"></label>
       <label>Student phone (optional) <input name="phone" type="tel" placeholder="(555) 555-5555"></label>
@@ -433,7 +434,7 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
   </div>
 </div>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=13"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=14"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
 
 PAGES["admin.html"] = ("Admin", """
 <section style="padding-top:36px"><div class="wrap admin-wrap">

@@ -111,6 +111,15 @@
   }
   renderGoogle();
   $("mm-signout").addEventListener("click", async function () { await sb.auth.signOut(); try { localStorage.removeItem("mm_email"); } catch (e) {} show("out"); });
+  var selfBox = $("mm-self");
+  if (selfBox) selfBox.addEventListener("change", async function () {
+    var f = $("mm-add"), u = (await sb.auth.getUser()).data.user, pf = $("mm-profile");
+    if (selfBox.checked) {
+      f.name.value = (pf && pf.name.value.trim()) || (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || "";
+      f.google_email.value = u.email;
+      f.phone.value = (pf && pf.phone.value.trim()) || "";
+    } else { f.name.value = ""; f.google_email.value = ""; f.phone.value = ""; }
+  });
   $("mm-add").addEventListener("submit", async function (e) {
     e.preventDefault();
     var f = e.target, u = (await sb.auth.getUser()).data.user;

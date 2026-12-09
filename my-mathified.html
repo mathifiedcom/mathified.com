@@ -67,8 +67,8 @@
     <h3>Your details</h3>
     <p id="mm-profile-hint" class="small" hidden><strong>Please add your phone number</strong> so Grace can reach you if a session changes.</p>
     <form id="mm-profile" style="display:grid;gap:10px">
-      <label>Parent name <input name="name" required autocomplete="name"></label>
-      <label>Parent phone <input name="phone" type="tel" placeholder="(555) 555-5555" autocomplete="tel"></label>
+      <label>Your name (parent or adult student) <input name="name" required autocomplete="name"></label>
+      <label>Your phone <input name="phone" type="tel" placeholder="(555) 555-5555" autocomplete="tel"></label>
       <button class="btn btn-navy" type="submit">Save my details</button>
       <p id="mm-profile-msg" class="small" role="status"></p>
     </form>
@@ -79,6 +79,7 @@
     <div id="mm-msg" role="status" aria-live="polite"></div>
     <ul id="mm-students"></ul>
     <form id="mm-add" style="display:grid;gap:10px;margin-top:12px">
+      <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="mm-self" style="width:auto"> This student is me (I'm signing up for myself)</label>
       <label>Student name <input name="name" required></label>
       <label>Grade <input name="grade" placeholder="e.g. 7"></label>
       <label>Student phone (optional) <input name="phone" type="tel" placeholder="(555) 555-5555"></label>
@@ -125,7 +126,7 @@
 <script src="assets/links.js?v=9"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
-<script src="assets/portal.js?v=13"></script>
+<script src="assets/portal.js?v=14"></script>
 <script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById("mm-paid");if(pd)pd.hidden=false}</script>
 </body>
 </html>
