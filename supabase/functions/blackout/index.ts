@@ -105,9 +105,41 @@ function range(from: string, to: string): string[] {
   return out;
 }
 
+// Public (no sign-in): which dates in the next ~93 days have at least one open time, Pacific time.
+// Used only to grey out days on the family calendar. Returns dates only, nothing private.
+let openCache: { at: number; dates: string[]; from: string; to: string } | null = null;
+async function openDays() {
+  if (openCache && Date.now() - openCache.at < 5 * 60_000) return json({ result: "ok", from: openCache.from, to: openCache.to, open: openCache.dates });
+  const er = await fetch(`${API}/event-types`, { headers: { ...calHeaders, "cal-api-version": "2024-06-14" } });
+  const ej = await er.json();
+  if (!er.ok || !Array.isArray(ej.data)) return json({ result: "error", error: "Cal.com event types unavailable" });
+  const ids: number[] = ej.data.filter((e: { hidden?: boolean }) => !e.hidden).map((e: { id: number }) => e.id);
+  const fmt = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+  const start = new Date();
+  const from = fmt(start), to = fmt(new Date(start.getTime() + 92 * 864e5));
+  const open = new Set<string>();
+  for (const id of ids) {
+    for (let i = 0; i < 3; i++) {
+      const a = fmt(new Date(start.getTime() + i * 31 * 864e5));
+      const b = fmt(new Date(start.getTime() + Math.min(i * 31 + 30, 92) * 864e5));
+      const r = await fetch(`${API}/slots?eventTypeId=${id}&start=${a}&end=${b}&timeZone=America/Los_Angeles`, { headers: { ...calHeaders, "cal-api-version": "2024-09-04" } });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.data) continue;
+      for (const [d, v] of Object.entries(j.data)) if (Array.isArray(v) && v.length) open.add(d.slice(0, 10));
+    }
+  }
+  openCache = { at: Date.now(), dates: [...open].sort(), from, to };
+  return json({ result: "ok", from, to, open: openCache.dates });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ result: "error", error: "POST only" }, 405);
+  const peek = await req.clone().json().catch(() => ({}));
+  if (peek.action === "open") {
+    if (!CAL_KEY) return json({ result: "not_configured" });
+    try { return await openDays(); } catch (e) { return json({ result: "error", error: String((e as Error).message ?? e) }); }
+  }
   if (!(await admin(req))) return json({ result: "error", error: "admin only" }, 403);
   if (!CAL_KEY) return json({ result: "not_configured" });
   try {

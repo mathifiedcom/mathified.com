@@ -39,6 +39,10 @@
         Array.prototype.forEach.call(document.querySelectorAll("#mm-up-list li"), function (li) { li.classList.toggle("hl", !!k && li.getAttribute("data-day") === k); });
       } });
       calw.setEvents(list.map(function (x) { return { start: x.starts_at }; }));
+      if (!calw.openLoaded) { calw.openLoaded = true;
+        sb.functions.invoke("blackout", { body: { action: "open" } }).then(function (r) {
+          if (r && r.data && r.data.result === "ok") calw.setOpen(r.data);
+        }).catch(function () {}); }
     }
     $("mm-up-list").innerHTML = list.map(function (x) {
       var when = new Date(x.starts_at);

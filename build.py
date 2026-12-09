@@ -32,7 +32,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=18">{robots}
+<link rel="stylesheet" href="assets/site.css?v=19">{robots}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -449,7 +449,7 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
   </div>
 </div>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=1"></script>\n<script src="assets/portal.js?v=19"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=2"></script>\n<script src="assets/portal.js?v=20"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
 
 PAGES["admin.html"] = ("Admin", """
 <section style="padding-top:36px"><div class="wrap admin-wrap">
@@ -469,8 +469,13 @@ PAGES["admin.html"] = ("Admin", """
   <p id="ad-msg" class="small" role="status"></p>
   <div class="tiles" id="ad-tiles"></div>
 
+  <div class="card"><h3>Upcoming sessions (next 3 weeks)</h3><div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>When (PT)</th><th>Session</th><th>Family</th><th>Booked by</th></tr></thead><tbody id="ad-upcoming"></tbody></table></div></div>
+
   <div class="card"><h3>Needs attention</h3><div class="tbl-wrap"><table class="tbl">
     <thead><tr><th>When (PT)</th><th>Session</th><th>Family</th><th>Issue</th></tr></thead><tbody id="ad-flags"></tbody></table></div></div>
+
+  <div class="card"><h3>Calendar</h3><div class="ad-cal-wrap"><div id="ad-cal"></div><p class="small" id="ad-cal-hint">Tap a day to highlight its sessions in the list below. The number is how many sessions that day.</p></div></div>
 
   <div class="card" id="ad-block-card"><h3>Days off and special hours</h3>
     <p class="small" style="margin:0 0 8px">Change your availability for specific dates. Families cannot book what you block. Pacific time.</p>
@@ -488,11 +493,6 @@ PAGES["admin.html"] = ("Admin", """
     </div>
     <p class="small" id="ad-bl-msg" role="status" style="margin:8px 0 6px"></p>
     <div id="ad-bl-list" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>
-  <div class="card"><h3>Calendar</h3><div class="ad-cal-wrap"><div id="ad-cal"></div><p class="small" id="ad-cal-hint">Tap a day to highlight its sessions in the list below. The number is how many sessions that day.</p></div></div>
-
-  <div class="card"><h3>Upcoming sessions (next 3 weeks)</h3><div class="tbl-wrap"><table class="tbl">
-    <thead><tr><th>When (PT)</th><th>Session</th><th>Family</th><th>Booked by</th></tr></thead><tbody id="ad-upcoming"></tbody></table></div></div>
-
   <div class="card"><h3>Families</h3><div class="tbl-wrap"><table class="tbl">
     <thead><tr><th>Parent</th><th>Students</th><th>Sessions left</th><th></th></tr></thead><tbody id="ad-families"></tbody></table></div></div>
   <div class="btn-row" style="margin:8px 0 24px"><button class="btn-sm" id="ad-newclass" type="button">Put ticked students in a shared class</button>
@@ -518,7 +518,7 @@ PAGES["admin.html"] = ("Admin", """
   <div class="btn-row"><button class="btn btn-navy" type="submit">Save</button><button class="btn btn-outline" type="button" id="adj-cancel">Cancel</button></div>
 </form></dialog>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=1"></script>\n<script src="assets/admin.js?v=10"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=2"></script>\n<script src="assets/admin.js?v=10"></script>')
 
 PAGES["404.html"] = ("Page Not Found", page_head("Page not found", "That page moved when we rebuilt the site.") +
     '<section><div class="wrap center"><div class="btn-row" style="justify-content:center"><a class="btn btn-navy" href="index.html">Go to Home</a><a class="btn btn-outline" href="plans.html">See Tutoring Plans</a></div></div></section>')

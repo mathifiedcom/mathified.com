@@ -8,7 +8,7 @@
     dayKey: function (ts, tz) { return key(new Date(ts), tz); },
     create: function (el, opts) {
       opts = opts || {};
-      var tz = opts.tz, events = {}, sel = null;
+      var tz = opts.tz, events = {}, sel = null, avail = null;
       var todayKey = key(new Date(), tz);
       var y = +todayKey.slice(0, 4), m = +todayKey.slice(5, 7) - 1;
       el.classList.add("mmcal");
@@ -21,8 +21,8 @@
         for (var i = 0; i < first; i++) h += "<span></span>";
         for (var d = 1; d <= days; d++) {
           var k = y + "-" + pad(m + 1) + "-" + pad(d), n = events[k] || 0;
-          h += '<button type="button" class="mmcal-day' + (n ? " has" : "") + (k === todayKey ? " today" : "") + (k === sel ? " sel" : "") +
-            '" data-k="' + k + '"' + (n ? ' aria-label="' + n + ' session' + (n > 1 ? "s" : "") + '"' : "") + ">" + d +
+          h += '<button type="button" class="mmcal-day' + (n ? " has" : "") + (k === todayKey ? " today" : "") + (avail && k >= avail.from && k <= avail.to && !avail.open[k] ? " off" : "") + (k === sel ? " sel" : "") +
+            '" data-k="' + k + '"' + (n ? ' aria-label="' + n + ' session' + (n > 1 ? "s" : "") + '"' : (avail && k >= avail.from && k <= avail.to && !avail.open[k] ? ' aria-label="Unavailable"' : "")) + ">" + d +
             (n ? '<i class="mmcal-n">' + (n > 1 ? n : "") + "</i>" : "") + "</button>";
         }
         el.innerHTML = h + "</div>";
@@ -39,6 +39,13 @@
       });
       draw();
       return {
+        setOpen: function (a) {
+          // a = {from, to, open:["YYYY-MM-DD", ...]}: days between from and to that are not in open are greyed out
+          if (!a || !a.open) return;
+          var o = {}; a.open.forEach(function (d) { o[d] = 1; });
+          avail = { from: a.from, to: a.to, open: o };
+          draw();
+        },
         setEvents: function (list) {
           events = {};
           list.forEach(function (x) { var k = key(new Date(x.start), tz); events[k] = (events[k] || 0) + 1; });

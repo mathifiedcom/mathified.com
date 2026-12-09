@@ -195,5 +195,5 @@ header.site .lang-strip .wrap{display:block;min-height:0}
 .mmcal-dow{font-size:.72rem;color:#6b7686;padding:2px 0}
 .mmcal-day{position:relative;border:0;background:transparent;border-radius:8px;padding:7px 0;font:600 .85rem "Open Sans",sans-serif;color:#1f2d3d;cursor:pointer}
 .mmcal-day.has{background:#e6f0ff;color:#1f3a6b}.mmcal-day.today{outline:2px solid #c9a227}.mmcal-day.sel{background:#1f3a6b;color:#fff}
-.mmcal-n{position:absolute;top:0;right:3px;font-size:.62rem;font-style:normal}
+.mmcal-day.off{color:#b4bcc8;font-weight:400}.mmcal-day.off.sel{background:#e9edf2;color:#8a94a3}.mmcal-n{position:absolute;top:0;right:3px;font-size:.62rem;font-style:normal}
 .ad-cal-wrap{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}.ad-cal-wrap #ad-cal{width:320px;max-width:100%}.ad-cal-wrap .small{flex:1 1 220px;margin:0}
