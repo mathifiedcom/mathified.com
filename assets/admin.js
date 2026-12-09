@@ -331,6 +331,31 @@
     if (d) { drawBlocked(d.items); $("ad-bl-msg").textContent = "Back to normal hours for " + prettyDay(u) + "."; }
   });
 
+  // ---- Unpaid holds: Cal.com bookings waiting for payment block the slot; Release frees it ----
+  function drawHolds(list) {
+    $("ad-holds-card").hidden = !list.length;
+    $("ad-holds").innerHTML = list.map(function (h) {
+      return "<tr><td>" + esc(when(h.start)) + "</td><td>" + esc(h.title) + "</td><td>" + esc(h.name) + (h.email ? '<br><span class="small">' + esc(h.email) + "</span>" : "") +
+        "</td><td>" + (h.created ? esc(when(h.created)) : "") + '</td><td><button class="btn-sm" type="button" data-release="' + esc(h.uid) + '">Release</button></td></tr>';
+    }).join("");
+  }
+  async function loadHolds() {
+    var r = await sb.functions.invoke("blackout", { body: { action: "holds" } });
+    var d = r.data || {};
+    if (d.result === "ok") { drawHolds(d.holds || []); $("ad-holds-msg").textContent = ""; }
+    else if (d.result !== "not_configured") { $("ad-holds-card").hidden = false; $("ad-holds").innerHTML = ""; $("ad-holds-msg").textContent = "Could not check unpaid holds: " + (d.error || (r.error && r.error.message) || "unknown error"); }
+  }
+  document.addEventListener("click", async function (e) {
+    var u = e.target.getAttribute && e.target.getAttribute("data-release");
+    if (!u) return;
+    if (!confirm("Release this unpaid hold? The time opens up again and nothing is charged.")) return;
+    e.target.disabled = true; $("ad-holds-msg").textContent = "Releasing…";
+    var r = await sb.functions.invoke("blackout", { body: { action: "release", uid: u } });
+    var d = r.data || {};
+    if (d.result === "ok") { drawHolds(d.holds || []); $("ad-holds-card").hidden = false; $("ad-holds-msg").textContent = "Released. The time is open again; tell the family to book again."; if (!(d.holds || []).length) setTimeout(function () { $("ad-holds-card").hidden = true; }, 6000); }
+    else { e.target.disabled = false; $("ad-holds-msg").textContent = "Could not release: " + (d.error || (r.error && r.error.message) || "unknown error"); }
+  });
+
   // ---- Tabs: one section at a time; the address remembers it (#families) so a refresh stays put ----
   function openTab(k) {
     var panels = document.querySelectorAll("[data-panel]");
@@ -356,5 +381,6 @@
     show("ad-main");
     load();
     loadBlocked();
+    loadHolds();
   });
 })();

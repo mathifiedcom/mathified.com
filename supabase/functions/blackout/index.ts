@@ -12,6 +12,8 @@
 // POST {action:"list"}  -> {result:"ok", items:[{date, ranges:[["HH:MM","HH:MM"],...]}]}   (ranges [["00:00","00:00"]] = all day off)
 // POST {action:"add", from, to?, mode:"off"|"only"|"block", start?, end?}   -> {result:"ok", added:n, items}
 // POST {action:"remove", dates:["YYYY-MM-DD", ...]}   -> {result:"ok", items}
+// POST {action:"holds"}   -> {result:"ok", holds:[{uid, title, start, created, name, email}]}   unpaid or unconfirmed future bookings that hold a slot
+// POST {action:"release", uid}   -> {result:"ok", how:"declined"|"cancelled", holds}   frees the slot (decline, else cancel)
 
 import postgres from "npm:postgres@3.4.5";
 
@@ -132,6 +134,45 @@ async function openDays() {
   return json({ result: "ok", from, to, open: openCache.dates });
 }
 
+// ---- Unpaid holds: Cal.com bookings still waiting for payment or confirmation (they block the slot) ----
+const BK_VERSIONS = ["2024-08-13", "2026-05-01"];
+async function calBk(path: string, init: RequestInit = {}) {
+  let last: { ok: boolean; status: number; j: any } = { ok: false, status: 0, j: {} };
+  for (const v of BK_VERSIONS) {
+    const r = await fetch(`${API}${path}`, { ...init, headers: { ...calHeaders, "cal-api-version": v } });
+    const j = await r.json().catch(() => ({}));
+    last = { ok: r.ok, status: r.status, j };
+    if (r.ok || (r.status !== 400 && r.status !== 404)) return last;
+  }
+  return last;
+}
+type Bk = { uid: string; title?: string; start: string; createdAt?: string; status?: string; attendees?: { name?: string; email?: string }[] };
+async function holds() {
+  const now = new Date().toISOString();
+  const seen = new Map<string, Bk>();
+  for (const st of ["unconfirmed", "upcoming"]) {
+    const r = await calBk(`/bookings?status=${st}&afterStart=${encodeURIComponent(now)}&limit=100&take=100`);
+    if (!r.ok) { if (st === "unconfirmed") throw new Error(r.j?.error?.message ?? r.j?.message ?? `Cal.com bookings error ${r.status}`); continue; }
+    const list: Bk[] = Array.isArray(r.j.data) ? r.j.data : (r.j.data?.bookings ?? []);
+    for (const b of list) {
+      const s = String(b.status ?? "").toLowerCase();
+      if (st === "unconfirmed" ? s !== "cancelled" && s !== "rejected" : s === "pending" || s === "unconfirmed") seen.set(b.uid, b);
+    }
+  }
+  return [...seen.values()].sort((a, b) => a.start.localeCompare(b.start)).map((b) => ({
+    uid: b.uid, title: b.title ?? "", start: b.start, created: b.createdAt ?? null,
+    name: b.attendees?.[0]?.name ?? "", email: b.attendees?.[0]?.email ?? "",
+  }));
+}
+async function release(uid: string) {
+  const reason = "Released by Mathified: unpaid hold. Please book again from mathified.com.";
+  const d = await calBk(`/bookings/${encodeURIComponent(uid)}/decline`, { method: "POST", body: JSON.stringify({ reason }) });
+  if (d.ok) return "declined";
+  const c = await calBk(`/bookings/${encodeURIComponent(uid)}/cancel`, { method: "POST", body: JSON.stringify({ cancellationReason: reason }) });
+  if (c.ok) return "cancelled";
+  throw new Error(c.j?.error?.message ?? c.j?.message ?? d.j?.error?.message ?? `Cal.com error ${c.status}`);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ result: "error", error: "POST only" }, 405);
@@ -145,6 +186,14 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => ({}));
     const action = body.action;
+    if (action === "holds") return json({ result: "ok", holds: await holds() });
+    if (action === "release") {
+      const uid = String(body.uid ?? "");
+      const cur = await holds();
+      if (!cur.some((h) => h.uid === uid)) return json({ result: "error", error: "That hold is gone already. Refresh the page." });
+      const how = await release(uid);
+      return json({ result: "ok", how, holds: await holds() });
+    }
     let all = await schedules();
 
     if (action === "list") return json({ result: "ok", items: items(all) });
