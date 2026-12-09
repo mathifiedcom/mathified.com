@@ -380,7 +380,7 @@ PAGES["book.html"] = ("Book a Session", page_head("Book a Session", "Pick a time
 </div></section>
 """, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/progress.js?v=2"></script>\n<script src="assets/book.js?v=21"></script>')
 
-PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compact"><div class="wrap center"><h1>Parent Sign In</h1><p class="sub" style="margin:0 auto">Sign in to see your sessions left, add your students and book sessions.</p></div></section>
+PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compact"><div class="wrap center"><h1>Parent Portal</h1><p class="sub" style="margin:0 auto">Sign in to see your sessions left, add your students and book sessions.</p></div></section>
 <section><div class="wrap" style="max-width:760px">
 <div id="mm-paid" class="card center signin-card" style="padding:26px 24px" hidden><h3 style="margin:0 0 6px">Thank you! Payment received.</h3><p style="margin:0">Your sessions appear below in a moment. Sign in with the same Google account you paid with. A receipt is on its way to your email.</p></div>
 <div id="mm-loading" class="card"><p>Loading&hellip;</p></div>
@@ -467,7 +467,7 @@ PAGES["admin.html"] = ("Admin", """
       <button class="btn-sm" id="ad-refresh" type="button">Refresh</button>
       <button class="btn-sm" id="ad-signout" type="button">Sign out</button></div></div>
   <p id="ad-msg" class="small" role="status"></p>
-  <nav class="ad-tabs" role="tablist" aria-label="Admin sections"><button type="button" role="tab" data-tab="home" aria-selected="true">Dashboard</button><button type="button" role="tab" data-tab="families" aria-selected="false">Families</button><button type="button" role="tab" data-tab="activity" aria-selected="false">Activity</button><button type="button" role="tab" data-tab="timeoff" aria-selected="false">Time off</button><button type="button" role="tab" data-tab="money" aria-selected="false">Money</button></nav>
+  <nav class="ad-tabs" role="tablist" aria-label="Admin sections"><button type="button" role="tab" data-tab="home" aria-selected="true">Dashboard</button><button type="button" role="tab" data-tab="families" aria-selected="false">Students</button><button type="button" role="tab" data-tab="activity" aria-selected="false">Activity</button><button type="button" role="tab" data-tab="timeoff" aria-selected="false">Time off</button><button type="button" role="tab" data-tab="money" aria-selected="false">Stripe</button></nav>
   <div data-panel="home" role="tabpanel">
   <div class="card"><h3 style="margin-bottom:10px">Upcoming sessions</h3><div class="ad-cal-wrap"><div id="ad-cal"></div><div class="ad-up-list"><div class="tbl-wrap"><table class="tbl">
     <thead><tr><th>When (PT)</th><th>Session</th><th>Family</th><th>Booked by</th></tr></thead><tbody id="ad-upcoming"></tbody></table></div><p class="small" id="ad-cal-hint" style="margin:6px 0 0">Tap a day on the calendar to highlight its sessions. The list shows the next 6 weeks.</p><p class="mmcal-legend"><i style="background:#fde4e4;border:1px solid #9b2c2c"></i>Off all day <i style="background:#fff;border-bottom:3px solid #d98a1f"></i>Special hours <i style="background:#fff;border:1px solid #c9ced6"></i>Grey: no open times</p></div></div></div>
