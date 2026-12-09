@@ -415,20 +415,6 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
     <p class="small" style="margin:6px 0 0">Cancel or reschedule at least 24 hours ahead and your session is returned or kept. Closer than that, the session is used.</p>
   </div>
 
-  <div class="card" id="mm-profile-card">
-    <h3>Your details</h3>
-    <div id="mm-profile-view" hidden><span class="mm-check" aria-hidden="true">&#10003;</span> <span id="mm-profile-line"></span> <a href="#" id="mm-profile-edit" class="small">Edit</a></div>
-    <p id="mm-profile-hint" class="small" hidden><strong>Please add your phone number</strong> so Grace can reach you if a session changes.</p>
-    <form id="mm-profile" class="mm-form">
-      <div class="mm-row">
-        <label>Your name (parent or adult student) <input name="name" required autocomplete="name"></label>
-        <label>Your phone <input name="phone" type="tel" placeholder="(555) 555-5555" autocomplete="tel"></label>
-      </div>
-      <label class="mm-terms"><input type="checkbox" name="terms" required> <span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a>. I am 18 or older, or a parent or guardian has given permission.</span></label>
-      <div class="mm-save"><button class="btn btn-navy btn-sm2" type="submit">Save my details</button> <span id="mm-profile-msg" class="small" role="status"></span></div>
-    </form>
-  </div>
-
   <div class="card">
     <h3>Your students</h3>
     <div id="mm-msg" role="status" aria-live="polite"></div>
@@ -447,9 +433,23 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
       <div class="mm-save"><button class="btn btn-navy btn-sm2" type="submit">Add Student</button> <button class="btn btn-outline btn-sm2" type="button" id="mm-add-cancel">Cancel</button></div>
     </form>
   </div>
+
+  <div class="card" id="mm-profile-card">
+    <h3>Your details</h3>
+    <div id="mm-profile-view" hidden><span class="mm-check" aria-hidden="true">&#10003;</span> <span id="mm-profile-line"></span> <a href="#" id="mm-profile-edit" class="small">Edit</a></div>
+    <p id="mm-profile-hint" class="small" hidden><strong>Please add your phone number</strong> so Grace can reach you if a session changes.</p>
+    <form id="mm-profile" class="mm-form">
+      <div class="mm-row">
+        <label>Your name (parent or adult student) <input name="name" required autocomplete="name"></label>
+        <label>Your phone <input name="phone" type="tel" placeholder="(555) 555-5555" autocomplete="tel"></label>
+      </div>
+      <label class="mm-terms"><input type="checkbox" name="terms" required> <span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a>. I am 18 or older, or a parent or guardian has given permission.</span></label>
+      <div class="mm-save"><button class="btn btn-navy btn-sm2" type="submit">Save my details</button> <span id="mm-profile-msg" class="small" role="status"></span></div>
+    </form>
+  </div>
 </div>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/portal.js?v=21"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/portal.js?v=22"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
 
 PAGES["admin.html"] = ("Admin", """
 <section style="padding-top:36px"><div class="wrap admin-wrap">
