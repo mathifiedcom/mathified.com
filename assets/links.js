@@ -1,19 +1,19 @@
 // ONE PLACE FOR ALL BOOKING AND PAYMENT LINKS.
-// Chat 3 (Payments and Booking) fills these in with the real Cal.com and Stripe URLs.
+// Filled 2026-12-08 (chat 3). Singles and groups pay inside Cal.com (Stripe app); plans and 5-pack use Stripe Payment Links.
 // Any link on the site with data-link="key" gets its href from here.
 // While a value is empty, the button points to the Contact page so nothing breaks.
 window.MATHIFIED_LINKS = {
-  assessment:      "https://cal.com/mathified", // Cal.com: free 15-min assessment event (exact event URL set in chat 3)
-  single30:        "",  // Stripe Payment Link: 30-min single session ($35)
-  single60:        "",  // Stripe Payment Link: 55-min single session ($55)
-  pack5:           "",  // Stripe Payment Link: 5-session pack, 55 min each ($250)
-  group:           "",  // Cal.com/Stripe: group session, $30 per student, 2-4 students
-  planLite:        "",  // Stripe Payment Link: Lite, 2 hrs/month ($105)
-  planStandard:    "",  // Stripe Payment Link: Standard, 3 hrs/month ($155)
-  planCore:        "",  // Stripe Payment Link: Core, 4 hrs/month ($210)
-  planIntensive:   "",  // Stripe Payment Link: Intensive, 6 hrs/month ($315)
-  bookSubscriber:  "",  // Cal.com: booking page for current subscribers
-  customerPortal:  ""   // Stripe customer portal login link (manage/cancel plan)
+  assessment:      "https://cal.com/mathified/assessment", // Cal.com: free 15-min assessment event (exact event URL set in chat 3)
+  single30:        "https://cal.com/mathified/session-30",  // Stripe Payment Link: 30-min single session ($35)
+  single60:        "https://cal.com/mathified/session-55",  // Stripe Payment Link: 55-min single session ($55)
+  pack5:           "https://buy.stripe.com/fZubJ3eeQbRydj0gqtfUQ00",  // Stripe Payment Link: 5-session pack, 55 min each ($250)
+  group:           "https://cal.com/mathified/group",  // Cal.com/Stripe: group session, $30 per student, 2-4 students
+  planLite:        "https://buy.stripe.com/9B67sN9YA6xe6UC1vzfUQ01",  // Stripe Payment Link: Lite, 2 hrs/month ($105)
+  planStandard:    "https://buy.stripe.com/6oU14p2w87Bi4Mua25fUQ02",  // Stripe Payment Link: Standard, 3 hrs/month ($155)
+  planCore:        "https://buy.stripe.com/7sY14p2w81cU1AigqtfUQ03",  // Stripe Payment Link: Core, 4 hrs/month ($210)
+  planIntensive:   "https://buy.stripe.com/eVqbJ36Mo9Jq5QydehfUQ04",  // Stripe Payment Link: Intensive, 6 hrs/month ($315)
+  bookSubscriber:  "https://cal.com/mathified/member-session",  // Cal.com: booking page for current subscribers
+  customerPortal:  "https://billing.stripe.com/p/login/fZubJ3eeQbRydj0gqtfUQ00"   // Stripe customer portal login link (manage/cancel plan)
 };
 
 (function () {

@@ -73,7 +73,7 @@ def layout(fname, title, body, desc=DESC):
   </div>
   <div class="legal">&copy; <span id="year">2026</span> Mathified Co. All rights reserved.</div>
 </div></footer>
-<script src="assets/links.js?v=3"></script>
+<script src="assets/links.js?v=4"></script>
 </body>
 </html>
 """
