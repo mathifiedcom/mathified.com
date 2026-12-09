@@ -197,3 +197,5 @@ header.site .lang-strip .wrap{display:block;min-height:0}
 .mmcal-day.has{background:#e6f0ff;color:#1f3a6b}.mmcal-day.today{outline:2px solid #c9a227}.mmcal-day.sel{background:#1f3a6b;color:#fff}
 .mmcal-day.off{color:#b4bcc8;font-weight:400}.mmcal-day.off.sel{background:#e9edf2;color:#8a94a3}.mmcal-n{position:absolute;top:0;right:3px;font-size:.62rem;font-style:normal}
 .ad-cal-wrap{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}.ad-cal-wrap #ad-cal{width:320px;max-width:100%}.ad-cal-wrap .small{margin:0}.ad-up-list{flex:1 1 360px;min-width:0}
+
+.mmcal-day.blk-off{background:#fde4e4;color:#9b2c2c;font-weight:700;text-decoration:line-through}.mmcal-day.blk-part{box-shadow:inset 0 -3px 0 #d98a1f}.mmcal-legend{margin:6px 0 0;font-size:.8rem;color:#5b6472}.mmcal-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 8px;vertical-align:-1px}

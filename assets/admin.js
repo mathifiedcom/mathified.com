@@ -50,7 +50,7 @@
     return f ? (f.parent_name || f.email) : (fallback || "Unknown");
   }
 
-  var calw = null;
+  var calw = null, blockItems = null;
   function render() {
     var now = Date.now();
     var upcoming = data.bookings.filter(function (b) { return new Date(b.starts_at) >= now && b.status === "booked"; });
@@ -83,6 +83,11 @@
         Array.prototype.forEach.call(document.querySelectorAll("#ad-upcoming tr"), function (tr) { tr.classList.toggle("hl", !!k && tr.getAttribute("data-day") === k); });
       } });
       calw.setEvents(upcoming.map(function (b) { return { start: b.starts_at }; }));
+      if (blockItems) calw.setBlocks(blockItems);
+      if (!calw.openLoaded) { calw.openLoaded = true;
+        sb.functions.invoke("blackout", { body: { action: "open" } }).then(function (r) {
+          if (r && r.data && r.data.result === "ok") calw.setOpen(r.data);
+        }).catch(function () {}); }
     }
     var upSoon = upcoming.filter(function (b) { return new Date(b.starts_at) < now + 21 * 864e5; });
     $("ad-upcoming").innerHTML = upSoon.length ? upSoon.map(function (b) {
@@ -278,6 +283,7 @@
     return rs.map(function (r) { return t12(r[0]) + " to " + t12(r[1]); }).join(", ");
   }
   function drawBlocked(items) {
+    blockItems = items; if (calw) calw.setBlocks(items);
     $("ad-bl-list").innerHTML = items.length ? items.map(function (it) {
       return '<span style="background:var(--gold-soft);border-radius:999px;padding:4px 6px 4px 12px;font-size:.9rem"><strong>' + prettyDay(it.date) + "</strong>: " + labelFor(it.ranges) +
         ' <button type="button" data-unblock="' + it.date + '" title="Remove" aria-label="Remove ' + it.date + '" style="border:0;background:transparent;cursor:pointer;font-size:1rem">&times;</button></span>';
