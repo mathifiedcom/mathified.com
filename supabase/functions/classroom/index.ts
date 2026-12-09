@@ -127,9 +127,9 @@ async function createRoom(studentName: string, email: string) {
   const t = nextSunday6am();
   const r = await g("POST",
     "https://www.googleapis.com/calendar/v3/calendars/primary/events?conferenceDataVersion=1&sendUpdates=all", {
-      summary: `Mathified: ${studentName}`,
-      description: "Your private Mathified tutoring room. Use this same Meet link for every session " +
-        "with Grace. Only you are invited; the link will not work for anyone else.",
+      summary: "Mathified Tutoring (room link)",
+      description: `${studentName}'s permanent room. Not a scheduled session. ` +
+        "Use this same Meet link for every tutoring session with Grace. Only you are invited; the link will not work for anyone else.",
       start: { dateTime: t.start, timeZone: TZ },
       end: { dateTime: t.end, timeZone: TZ },
       recurrence: ["RRULE:FREQ=WEEKLY"],
