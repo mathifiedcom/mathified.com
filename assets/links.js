@@ -3,16 +3,15 @@
 // Any link on the site with data-link="key" gets its href from here.
 // While a value is empty, the button points to the Contact page so nothing breaks.
 window.MATHIFIED_LINKS = {
-  assessment:      "https://cal.com/mathified/assessment", // Cal.com: free 15-min assessment event (exact event URL set in chat 3)
-  single30:        "https://cal.com/mathified/session-30",  // Stripe Payment Link: 30-min single session ($35)
-  single60:        "https://cal.com/mathified/session-55",  // Stripe Payment Link: 55-min single session ($55)
+  assessment:      "book.html?e=assessment",  // on-site page with Cal.com embedded (free 15-min assessment)
+  single30:        "book.html?e=session-30",  // on-site page with Cal.com embedded (30-min, $35)
+  single60:        "book.html?e=session-55",  // on-site page with Cal.com embedded (55-min, $55)
   pack5:           "https://buy.stripe.com/fZubJ3eeQbRydj0gqtfUQ00",  // Stripe Payment Link: 5-session pack, 55 min each ($250)
-  group:           "https://cal.com/mathified/group",  // Cal.com/Stripe: group session, $30 per student, 2-4 students
   planLite:        "https://buy.stripe.com/9B67sN9YA6xe6UC1vzfUQ01",  // Stripe Payment Link: Lite, 2 hrs/month ($105)
   planStandard:    "https://buy.stripe.com/6oU14p2w87Bi4Mua25fUQ02",  // Stripe Payment Link: Standard, 3 hrs/month ($155)
   planCore:        "https://buy.stripe.com/7sY14p2w81cU1AigqtfUQ03",  // Stripe Payment Link: Core, 4 hrs/month ($210)
   planIntensive:   "https://buy.stripe.com/eVqbJ36Mo9Jq5QydehfUQ04",  // Stripe Payment Link: Intensive, 6 hrs/month ($315)
-  bookSubscriber:  "https://cal.com/mathified/member-session",  // Cal.com: booking page for current subscribers
+  bookSubscriber:  "book.html?e=member-session",  // on-site page with Cal.com embedded (plan and pack holders)
   customerPortal:  "https://billing.stripe.com/p/login/fZubJ3eeQbRydj0gqtfUQ00"   // Stripe customer portal login link (manage/cancel plan)
 };
 
