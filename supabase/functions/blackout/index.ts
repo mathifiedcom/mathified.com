@@ -16,7 +16,7 @@
 import postgres from "npm:postgres@3.4.5";
 
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { prepare: false, max: 1 });
-const CAL_KEY = Deno.env.get("CAL_API_KEY") ?? "";
+const CAL_KEY = (Deno.env.get("CAL_API_KEY") ?? "").replace(/^\s*Bearer\s+/i, "").trim();
 const API = "https://api.cal.com/v2";
 const CORS = {
   "access-control-allow-origin": "*",
@@ -53,7 +53,7 @@ const calHeaders = {
 async function schedules(): Promise<Schedule[]> {
   const r = await fetch(`${API}/schedules`, { headers: calHeaders });
   const j = await r.json();
-  if (!r.ok || !Array.isArray(j.data)) throw new Error(j?.error?.message ?? j?.message ?? "Cal.com refused the key");
+  if (!r.ok || !Array.isArray(j.data)) throw new Error((j?.error?.message ?? j?.message ?? "Cal.com refused the key") + ` (saved key: starts "${CAL_KEY.slice(0, 4)}", ${CAL_KEY.length} characters)`);
   return j.data as Schedule[];
 }
 
