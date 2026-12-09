@@ -144,3 +144,5 @@ dialog::backdrop{background:rgba(21,43,77,.45)}
 .signin-lead{font-size:1.15rem;margin:0 0 4px}
 .signin-help{font-size:1.05rem;margin:14px 0 0}
 .page-head.compact+section{padding-top:20px}
+
+.fine{font-size:.78rem;color:var(--muted);margin:10px 0 0;text-align:center;line-height:1.35}

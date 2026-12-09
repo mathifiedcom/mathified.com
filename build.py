@@ -32,7 +32,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=10">{robots}
+<link rel="stylesheet" href="assets/site.css?v=11">{robots}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -95,7 +95,7 @@ PLANS = [
     ("planLite", "Mathified Lite", 105, 2, False,
      "Steady, consistent support for homework help, skill review and weekly check-ins.",
      ["2 total hours every month", "Two 55-minute sessions a month", "Live, 1:1 sessions in Google Classroom", "Personalized lesson plans", "Parent progress updates"]),
-    ("planStandard", "Mathified Standard", 155, 3, True,
+    ("planStandard", "Mathified Standard", 155, 3, False,
      "Regular weekly math help for deeper support and steady progress.",
      ["3 total hours every month", "Flexible scheduling", "Live, 1:1 online tutoring", "Skill-building and homework help", "Google Classroom sessions"]),
     ("planCore", "Mathified Core", 210, 4, False,
@@ -120,6 +120,7 @@ def plan_cards():
 <p>{blurb}</p>
 <ul class="checks">{lis}</ul>
 <a class="btn {btn}" data-link="{key}" href="contact.html">Choose {name.split()[1]}</a>
+<p class="fine">Subscription renews automatically each month. Cancel anytime.</p>
 </div>""")
     return "\n".join(out)
 
@@ -153,7 +154,7 @@ PAGES["index.html"] = ("Mathified", f"""
   <h2>Monthly tutoring plans</h2>
   <p class="sub">A set number of 55-minute 1:1 sessions every month. Upgrade, downgrade or cancel anytime.</p>
   <div class="grid g4" style="text-align:left">{plan_cards()}</div>
-  <p style="margin-top:28px">Prefer to pay as you go? <a href="plans.html#single">Single sessions</a> from $35 or a <a href="plans.html#single">5-session pack</a> at $50 a session.</p>
+  <p style="margin-top:28px">Prefer no subscription? Our most popular option is the <a href="plans.html#single">5-session pack</a> at $50 a session, with one payment and nothing to renew. <a href="plans.html#single">Single sessions</a> are also available from $35.</p>
 </div></section>
 <section><div class="wrap">
   <div class="grid g3">
@@ -171,7 +172,7 @@ PAGES["plans.html"] = ("Tutoring Plans", f"""
   <h2 class="center">Mathified Plus+ monthly plans</h2>
   <p class="sub center">Hours reset on your monthly billing date. Each plan hour is one 55-minute session. Sibling discounts available; <a href="contact.html">contact us</a> for details.</p>
   <div class="grid g4">{plan_cards()}</div>
-  <p class="center" style="margin-top:24px">Already a subscriber? <a data-link="bookSubscriber" href="contact.html">Book your included session</a> or <a data-link="customerPortal" href="contact.html">manage your plan</a>.</p>
+  <p class="center" style="margin-top:24px">Prefer no subscription? Our most popular option is the <a href="#single">5-session pack</a>: one payment, nothing renews.<br>Already a subscriber? <a data-link="bookSubscriber" href="contact.html">Book your included session</a> or <a data-link="customerPortal" href="contact.html">manage your plan</a>.</p>
 </div></section>
 <section class="alt" id="single"><div class="wrap">
   <h2 class="center">Single sessions</h2>
@@ -196,12 +197,13 @@ PAGES["plans.html"] = ("Tutoring Plans", f"""
       <ul class="checks"><li>Homework, concepts, quizzes and test prep</li><li>Practice problems with immediate feedback</li><li>Great for weekly routines</li><li>Optional parent updates</li></ul>
       <a class="btn btn-navy" data-link="single60" href="contact.html">Book 55 Minutes</a>
     </div>
-    <div class="card featured"><span class="badge">Best value</span>
+    <div class="card featured"><span class="badge">Most popular</span>
       <h3>5-Session Pack</h3><p class="price">$250<small> / 5 sessions</small></p>
       <p class="per">$50 per 55-minute session (save $25)</p>
       <p>Five 55-minute 1:1 sessions to use on your schedule. No monthly commitment.</p>
       <ul class="checks"><li>Five 55-minute live sessions</li><li>Book each session when it suits you</li><li>Homework, concepts and test prep</li><li>Optional parent updates</li></ul>
       <a class="btn btn-gold" data-link="pack5" href="contact.html">Buy 5-Pack</a>
+      <p class="fine">One-time payment. No subscription, nothing renews.</p>
     </div>
   </div>
 </div></section>
