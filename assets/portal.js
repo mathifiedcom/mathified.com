@@ -23,7 +23,15 @@
     $("mm-credits").textContent = (bal.data && bal.data.credits_left) || 0;
     var adm = await sb.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
     $("mm-admin").hidden = !adm.data;
-    var st = await sb.from("students").select("id,name,grade,google_email,classroom_status,meet_link,meeting_mode,schedule_note").order("created_at");
+    var fam = await sb.from("families").select("parent_name,phone").eq("id", user.id).maybeSingle();
+    var pf = $("mm-profile");
+    if (pf && fam.data) {
+      pf.name.value = fam.data.parent_name || m.full_name || m.name || "";
+      pf.phone.value = fam.data.phone || "";
+      $("mm-profile-card").classList.toggle("needs-info", !fam.data.phone);
+      $("mm-profile-hint").hidden = !!fam.data.phone;
+    }
+    var st = await sb.from("students").select("id,name,grade,phone,google_email,classroom_status,meet_link,meeting_mode,schedule_note").order("created_at");
     var cm = await sb.from("class_members").select("student_id,status,classes(name,link,kind)");
     var students = st.data || [];
     $("mm-students").innerHTML = students.map(function (s) {
@@ -36,7 +44,7 @@
           esc(m.classes.kind === "shared" ? m.classes.name : "Google Classroom") + "</a>" +
           (m.status === "invited" ? ' <span class="small">(check ' + esc(s.google_email) + " for the invite)</span>" : "");
       });
-      return "<li><strong>" + esc(s.name) + "</strong>" + (s.grade ? ", grade " + esc(s.grade) : "") +
+      return "<li><strong>" + esc(s.name) + "</strong>" + (s.grade ? ", grade " + esc(s.grade) : "") + (s.phone ? " · " + esc(s.phone) : "") +
         (s.google_email ? " (" + esc(s.google_email) + ")" : " (no Google email yet)") +
         (extra ? '<div class="btn-row" style="margin-top:6px">' + extra + "</div>" : "") +
         '<div class="small" style="margin-top:4px"><a href="#" data-chmail="' + s.id + '">Change Google email</a> · <a href="#" data-rmstu="' + s.id + '">Remove student</a></div></li>';
@@ -108,11 +116,22 @@
     var f = e.target, u = (await sb.auth.getUser()).data.user;
     var r = await sb.from("students").insert({
       family_id: u.id, name: f.name.value.trim(), grade: f.grade.value.trim() || null,
+      phone: f.phone.value.trim() || null,
       google_email: f.google_email.value.trim() || null
     });
     if (r.error) say("\u26a0\ufe0f Could not save: " + r.error.message, "err");
     else say("\u2705 Student added." + (f.google_email.value.trim() ? " If you have a plan or pack, their Google Classroom invite and private session room are being set up now." : ""), "ok");
     if (!r.error) { f.reset(); load(u); }
+  });
+
+  var prof = $("mm-profile");
+  if (prof) prof.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var u = (await sb.auth.getUser()).data.user;
+    var r = await sb.from("families").update({ parent_name: prof.name.value.trim(), phone: prof.phone.value.trim() || null }).eq("id", u.id);
+    var ok = $("mm-profile-msg");
+    ok.textContent = r.error ? "Could not save: " + r.error.message : "Saved. Thank you!";
+    if (!r.error) { $("mm-name").textContent = prof.name.value.trim() || $("mm-name").textContent; $("mm-profile-card").classList.toggle("needs-info", !prof.phone.value.trim()); $("mm-profile-hint").hidden = !!prof.phone.value.trim(); }
   });
 
   sb.auth.onAuthStateChange(function (_ev, session) {

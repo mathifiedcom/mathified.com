@@ -153,3 +153,5 @@ dialog::backdrop{background:rgba(21,43,77,.45)}
 header.site .lang-strip .wrap{display:block;min-height:0}
 .lang-strip strong{color:var(--gold);font-weight:600}.lang-strip .es{opacity:.9}
 @media (max-width:560px){.lang-strip{font-size:.74rem}.lang-strip .sep,.lang-strip .es{display:none}}
+
+#mm-profile-card.needs-info{border:2px solid var(--gold);background:var(--gold-soft)}

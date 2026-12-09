@@ -406,6 +406,17 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
     </div>
   </div>
 
+  <div class="card" id="mm-profile-card">
+    <h3>Your details</h3>
+    <p id="mm-profile-hint" class="small" hidden><strong>Please add your phone number</strong> so Grace can reach you if a session changes.</p>
+    <form id="mm-profile" style="display:grid;gap:10px">
+      <label>Parent name <input name="name" required autocomplete="name"></label>
+      <label>Parent phone <input name="phone" type="tel" placeholder="(555) 555-5555" autocomplete="tel"></label>
+      <button class="btn btn-navy" type="submit">Save my details</button>
+      <p id="mm-profile-msg" class="small" role="status"></p>
+    </form>
+  </div>
+
   <div class="card">
     <h3>Your students</h3>
     <div id="mm-msg" role="status" aria-live="polite"></div>
@@ -413,6 +424,7 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
     <form id="mm-add" style="display:grid;gap:10px;margin-top:12px">
       <label>Student name <input name="name" required></label>
       <label>Grade <input name="grade" placeholder="e.g. 7"></label>
+      <label>Student phone (optional) <input name="phone" type="tel" placeholder="(555) 555-5555"></label>
       <div class="warn-note" role="note"><strong><span class="warn-icon" aria-hidden="true">\u26a0\ufe0f</span>Use a personal Google account, not a school account.</strong> Accounts issued by your child\u2019s school are managed by the school, which blocks outside invitations, so we can\u2019t set up Google Classroom or the session room for them. A Gmail address works, or any Google account you created yourself.</div>
       <label>Student's personal Google email (for Google Classroom) <input name="google_email" type="email" placeholder="student@gmail.com"></label>
       <p class="small">No Google account? <a href="https://accounts.google.com/signup" target="_blank" rel="noopener">Create one</a>. Students under 13 need a parent-managed account through <a href="https://families.google/familylink/" target="_blank" rel="noopener">Google Family Link</a>.</p>
@@ -421,7 +433,7 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
   </div>
 </div>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=12"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=13"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
 
 PAGES["admin.html"] = ("Admin", """
 <section style="padding-top:36px"><div class="wrap admin-wrap">
@@ -472,7 +484,7 @@ PAGES["admin.html"] = ("Admin", """
   <div class="btn-row"><button class="btn btn-navy" type="submit">Save</button><button class="btn btn-outline" type="button" id="adj-cancel">Cancel</button></div>
 </form></dialog>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/admin.js?v=5"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/admin.js?v=6"></script>')
 
 PAGES["404.html"] = ("Page Not Found", page_head("Page not found", "That page moved when we rebuilt the site.") +
     '<section><div class="wrap center"><div class="btn-row" style="justify-content:center"><a class="btn btn-navy" href="index.html">Go to Home</a><a class="btn btn-outline" href="plans.html">See Tutoring Plans</a></div></div></section>')

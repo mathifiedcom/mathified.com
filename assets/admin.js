@@ -26,7 +26,7 @@
     var now = new Date(), past = new Date(now - 14 * 864e5), soon = new Date(+now + 21 * 864e5);
     var r = await Promise.all([
       sb.from("families").select("id,parent_name,email,phone,created_at").order("created_at", { ascending: false }),
-      sb.from("students").select("id,family_id,name,grade,google_email,classroom_status,classroom_error,meet_link,meeting_mode,schedule_note").order("created_at"),
+      sb.from("students").select("id,family_id,name,grade,phone,google_email,classroom_status,classroom_error,meet_link,meeting_mode,schedule_note").order("created_at"),
       sb.from("family_balance").select("family_id,credits_left"),
       sb.from("bookings").select("id,family_id,cal_uid,event_type,starts_at,status,attendee_email,note")
         .gte("starts_at", past.toISOString()).lte("starts_at", soon.toISOString()).order("starts_at"),
@@ -93,7 +93,7 @@
         }).join(", ");
         var addSel = data.classes.filter(function (c) { return c.kind === "shared" && !mine.some(function (m) { return m.class_id === c.id; }); });
         return '<label class="small"><input type="checkbox" data-pick="' + s.id + '"' + (s.google_email ? "" : " disabled") + "> </label>" +
-          esc(s.name) + (s.grade ? " (gr " + esc(s.grade) + ")" : "") +
+          esc(s.name) + (s.grade ? " (gr " + esc(s.grade) + ")" : "") + (s.phone ? ' <span class="small">' + esc(s.phone) + "</span>" : "") +
           (s.google_email ? "" : ' <span class="flag">no Google email</span>') +
           (s.classroom_status === "error" ? ' <span class="flag" title="' + esc(s.classroom_error) + '">class error</span>' : "") +
           '<div class="small">' + (cls || "No class yet") +
