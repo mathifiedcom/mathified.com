@@ -376,9 +376,9 @@ PAGES["book.html"] = ("Book a Session", page_head("Book a Session", "Pick a time
 <section><div class="wrap">
   <div id="cal-note" class="center small" style="margin-bottom:8px"></div>
   <div id="cal-embed" style="width:100%;min-height:680px"></div>
-  <p class="center small" style="margin-top:8px">Trouble with the calendar? <a href="contact.html">Contact us</a> and we will book it for you.</p>
+  <p class="center small" style="margin-top:8px"><a href="my-mathified.html"><strong>&larr; Back to My Mathified</strong></a> &nbsp;&middot;&nbsp; Trouble with the calendar? <a href="contact.html">Contact us</a> and we will book it for you.</p>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="assets/book.js?v=8"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="assets/book.js?v=9"></script>')
 
 PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compact"><div class="wrap center"><h1>Parent Sign In</h1><p class="sub" style="margin:0 auto">Sign in to see your sessions left, add your students and book sessions.</p></div></section>
 <section><div class="wrap" style="max-width:760px">

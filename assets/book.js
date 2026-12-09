@@ -26,7 +26,7 @@
     if (note) note.textContent = "Cancel your session. Cancelling 24 or more hours ahead returns your session to your balance.";
     box.style.minHeight = "560px";
     box.innerHTML = '<iframe title="Cancel session" src="https://app.cal.com/booking/' + cancelUid + '?cancel=true&embed=true" style="width:100%;height:640px;border:0;border-radius:12px"></iframe>' +
-      '<p id="cal-cx" class="center small" style="margin-top:12px"><a href="my-mathified.html">Back to My Mathified</a></p>';
+      '<p id="cal-cx" class="center small" style="margin-top:12px"></p>';
     // Once Cal.com cancels it, our database updates within seconds (webhook). Watch for that, then go back.
     if (window.supabase) {
       var sbx = supabase.createClient("https://fijgmqeqgzhngewtsqhg.supabase.co", "sb_publishable_KZd7iG67eWt_nXC5EhZu1Q_M_N3wMdx");
@@ -61,14 +61,34 @@
   if (resUid) cfg.rescheduleUid = resUid;
   Cal("inline", { elementOrSelector: "#cal-embed", calLink: "mathified/" + e + (resUid ? "?rescheduleUid=" + resUid : ""), layout: "month_view", config: cfg });
   Cal("ui", { hideEventTypeDetails: false, layout: "month_view" });
-  if (resUid) {
-    // After a reschedule is confirmed, show a short note and go back to My Mathified.
+  if (who) {
+    // Signed-in family: once the booking (or reschedule) is confirmed, go back to My Mathified.
+    var done = false;
     var back = function () {
-      if (note) note.innerHTML = "<strong>Rescheduled.</strong> Taking you back to My Mathified&hellip;";
-      setTimeout(function () { location.href = "my-mathified.html"; }, 2500);
+      if (done) return; done = true;
+      if (note) note.innerHTML = "<strong>" + (resUid ? "Rescheduled." : "Booked.") + "</strong> Taking you back to My Mathified&hellip;";
+      setTimeout(function () { location.href = "my-mathified.html"; }, 2000);
     };
-    Cal("on", { action: "bookingSuccessfulV2", callback: back });
-    Cal("on", { action: "bookingSuccessful", callback: back });
+    try {
+      Cal("on", { action: "bookingSuccessfulV2", callback: back });
+      Cal("on", { action: "bookingSuccessful", callback: back });
+    } catch (err) {}
+    // Backup: our database records the booking within seconds of Cal.com confirming it.
+    var t0 = new Date(Date.now() - 5000).toISOString(), n = 0;
+    var poll = setInterval(async function () {
+      if (done || ++n > 400) { clearInterval(poll); return; }
+      try {
+        var hit = false;
+        if (resUid) {
+          var r1 = await sb.from("bookings").select("cal_uid").eq("cal_uid", resUid).maybeSingle();
+          hit = !r1.error && !r1.data;
+        } else {
+          var r2 = await sb.from("bookings").select("cal_uid").eq("status", "booked").gt("created_at", t0).limit(1);
+          hit = !r2.error && r2.data && r2.data.length > 0;
+        }
+        if (hit) { clearInterval(poll); back(); }
+      } catch (err) {}
+    }, 3000);
   }
   }
   if (!window.supabase) { init(); return; }
