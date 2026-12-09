@@ -8,7 +8,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var TZ = "America/Los_Angeles";
   var TYPES = { "member-session": "Plan/Pack session", "session-55": "55-min (paid)", "session-30": "30-min (paid)",
-                "group": "Group", "assessment": "Free assessment" };
+                "group": "Group", "assessment": "Free assessment", "in-person": "In person" };
   var KINDS = { plan_monthly: "Plan sessions", pack5: "5-pack", booking: "Booked", cancel_return: "Cancelled, returned",
                 manual: "Manual", single: "Single", group: "Group" };
   var me = null, data = {};
@@ -26,7 +26,7 @@
     var now = new Date(), past = new Date(now - 14 * 864e5), soon = new Date(+now + 21 * 864e5);
     var r = await Promise.all([
       sb.from("families").select("id,parent_name,email,phone,created_at").order("created_at", { ascending: false }),
-      sb.from("students").select("id,family_id,name,grade,google_email,classroom_status,classroom_error,meet_link").order("created_at"),
+      sb.from("students").select("id,family_id,name,grade,google_email,classroom_status,classroom_error,meet_link,meeting_mode,schedule_note").order("created_at"),
       sb.from("family_balance").select("family_id,credits_left"),
       sb.from("bookings").select("id,family_id,cal_uid,event_type,starts_at,status,attendee_email,note")
         .gte("starts_at", past.toISOString()).lte("starts_at", soon.toISOString()).order("starts_at"),
@@ -98,6 +98,10 @@
           (s.classroom_status === "error" ? ' <span class="flag" title="' + esc(s.classroom_error) + '">class error</span>' : "") +
           '<div class="small">' + (cls || "No class yet") +
           (s.meet_link ? ' · <a href="' + esc(s.meet_link) + '" target="_blank" rel="noopener">Meet room</a>' : "") + "</div>" +
+          '<div class="btn-row" style="margin:4px 0">' +
+            '<select data-mode="' + s.id + '"><option value="online"' + (s.meeting_mode === "online" ? " selected" : "") + '>Online</option><option value="in_person"' + (s.meeting_mode === "in_person" ? " selected" : "") + '>In person</option><option value="both"' + (s.meeting_mode === "both" ? " selected" : "") + '>Both</option></select>' +
+            '<button class="btn-sm" data-sched="' + s.id + '">Schedule' + (s.schedule_note ? ": " + esc(s.schedule_note) : "") + '</button>' +
+            (s.meeting_mode !== "online" ? '<button class="btn-sm" data-log="' + s.id + '">Log in-person session</button>' : "") + '</div>' +
           (s.google_email ? '<div class="btn-row" style="margin:4px 0 8px">' +
             ((!mine.length || !s.meet_link || s.classroom_status === "error") ? '<button class="btn-sm" data-setup="' + s.id + '">Set up class + room</button>' : "") +
             (addSel.length ? '<select data-addto="' + s.id + '"><option value="">Add to shared class…</option>' +
@@ -128,6 +132,40 @@
     $("ad-msg").textContent = r.error || d.result !== "ok" ? "Classroom: " + (d.error || d.result || (r.error && r.error.message)) : okMsg(d);
     load();
   }
+  document.addEventListener("change", async function (e) {
+    var mid = e.target.getAttribute && e.target.getAttribute("data-mode");
+    if (mid) {
+      var rr = await sb.from("students").update({ meeting_mode: e.target.value }).eq("id", mid);
+      $("ad-msg").textContent = rr.error ? "Could not save: " + rr.error.message : "Saved.";
+      return load();
+    }
+  });
+  document.addEventListener("click", async function (e) {
+    var t = e.target, g = t.getAttribute && t.getAttribute.bind(t);
+    if (!g) return;
+    if (g("data-sched")) {
+      var st = data.students.find(function (x) { return x.id === g("data-sched"); });
+      var v = prompt("Regular schedule and place (families see this). Example: Tuesdays 5 to 6 PM, Green Valley Ranch Library", st.schedule_note || "");
+      if (v === null) return;
+      var r1 = await sb.from("students").update({ schedule_note: v.trim() || null }).eq("id", st.id);
+      $("ad-msg").textContent = r1.error ? "Could not save: " + r1.error.message : "Schedule saved.";
+      return load();
+    }
+    if (g("data-log")) {
+      var when0 = new Date(); when0.setMinutes(0, 0, 0);
+      var d = prompt("Date and start time of the session held (YYYY-MM-DD HH:MM, Pacific)", when0.toISOString().slice(0, 10) + " 17:00");
+      if (!d) return;
+      var loc = prompt("Where? (optional)", "") || "";
+      var iso = new Date(d.replace(" ", "T") + ":00" + (isDST(d) ? "-07:00" : "-08:00"));
+      if (isNaN(iso)) { $("ad-msg").textContent = "Could not read that date."; return; }
+      var r2 = await sb.rpc("log_inperson", { p_student: g("data-log"), p_starts: iso.toISOString(), p_location: loc, p_note: "" });
+      $("ad-msg").textContent = r2.error ? "Could not save: " + r2.error.message :
+        r2.data === "ok" ? "In-person session logged, 1 session used." :
+        r2.data === "ok_no_credits" ? "Logged, but this family had no sessions left (balance now negative). Adjust if needed." : "Could not log: " + r2.data;
+      return load();
+    }
+  });
+  function isDST(d) { var m = parseInt(d.slice(5, 7), 10); return m > 3 && m < 11; }
   document.addEventListener("change", function (e) {
     var sid = e.target.getAttribute && e.target.getAttribute("data-addto");
     if (sid && e.target.value) cr({ action: "add_to_class", student_id: sid, class_id: e.target.value }, function () { return "Invite sent."; });
