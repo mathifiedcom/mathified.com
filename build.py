@@ -94,16 +94,16 @@ CTA = """<section class="cta"><div class="wrap">
 PLANS = [
     ("planLite", "Mathified Lite", 105, 2, False,
      "Steady, consistent support for homework help, skill review and weekly check-ins.",
-     ["Two 55-minute sessions every month", "Live, 1:1 sessions in Google Classroom", "Screen sharing and iPad writing tools", "Personalized lesson plans", "Parent progress updates"]),
+     ["Two 55-minute sessions every month", "Live, 1:1 sessions in Google Classroom", "Screen sharing and iPad writing tools", "Personalized lesson plans", "Parent progress updates after every session"]),
     ("planStandard", "Mathified Standard", 155, 3, False,
      "Regular weekly math help for deeper support and steady progress.",
-     ["Three 55-minute sessions every month", "Live, 1:1 sessions in Google Classroom", "Screen sharing and iPad writing tools", "Personalized lesson plans", "Parent progress updates"]),
+     ["Three 55-minute sessions every month", "Live, 1:1 sessions in Google Classroom", "Screen sharing and iPad writing tools", "Personalized lesson plans", "Parent progress updates after every session"]),
     ("planCore", "Mathified Core", 210, 4, False,
      "Consistent weekly 55-minute support with personalized instruction.",
-     ["Four 55-minute sessions every month", "Live, 1:1 sessions in Google Classroom", "Screen sharing and iPad writing tools", "Personalized lesson plans", "Parent progress updates"]),
+     ["Four 55-minute sessions every month", "Live, 1:1 sessions in Google Classroom", "Screen sharing and iPad writing tools", "Personalized lesson plans", "Parent progress updates after every session"]),
     ("planIntensive", "Mathified Intensive", 315, 6, False,
      "Strong, consistent support for struggling learners, test prep or accelerated growth.",
-     ["Six 55-minute sessions every month", "Live, 1:1 sessions in Google Classroom", "Screen sharing and iPad writing tools", "Personalized lesson plans", "Parent progress updates"]),
+     ["Six 55-minute sessions every month", "Live, 1:1 sessions in Google Classroom", "Screen sharing and iPad writing tools", "Personalized lesson plans", "Parent progress updates after every session"]),
 ]
 
 def plan_cards():
@@ -188,20 +188,20 @@ PAGES["plans.html"] = ("Tutoring Plans", f"""
     <div class="card">
       <h3>30-Minute Session</h3><p class="price">$35<small> / session</small></p>
       <p>Quick support, targeted problem review and efficient practice. Ideal for busy schedules.</p>
-      <ul class="checks"><li>Focused help on homework or upcoming tests</li><li>Screen sharing and iPad writing tools</li><li>Tailored to the student's goals</li><li>Parent feedback on request</li></ul>
+      <ul class="checks"><li>Focused help on homework or upcoming tests</li><li>Live, 1:1 session in Google Classroom</li><li>Screen sharing and iPad writing tools</li><li>Tailored to the student's goals</li><li>Parent progress updates after every session</li></ul>
       <a class="btn btn-navy" data-link="single30" href="contact.html">Book 30 Minutes</a>
     </div>
     <div class="card">
       <h3>55-Minute Session</h3><p class="price">$55<small> / session</small></p>
       <p>Full, deep support with time for thorough explanations, guided practice and meaningful progress.</p>
-      <ul class="checks"><li>Homework, concepts, quizzes and test prep</li><li>Practice problems with immediate feedback</li><li>Great for weekly routines</li><li>Optional parent updates</li></ul>
+      <ul class="checks"><li>Homework, concepts, quizzes and test prep</li><li>Live, 1:1 session in Google Classroom</li><li>Screen sharing and iPad writing tools</li><li>Practice problems with immediate feedback</li><li>Parent progress updates after every session</li></ul>
       <a class="btn btn-navy" data-link="single60" href="contact.html">Book 55 Minutes</a>
     </div>
     <div class="card featured"><span class="badge">Most popular</span>
       <h3>5-Session Pack</h3><p class="price">$250<small> / 5 sessions</small></p>
       <p class="per">$50 per 55-minute session (save $25)</p>
       <p>Five 55-minute 1:1 sessions to use on your schedule. No monthly commitment.</p>
-      <ul class="checks"><li>Five 55-minute live sessions</li><li>Book each session when it suits you</li><li>Homework, concepts and test prep</li><li>Optional parent updates</li></ul>
+      <ul class="checks"><li>Five 55-minute sessions to book as you like</li><li>Live, 1:1 sessions in Google Classroom</li><li>Screen sharing and iPad writing tools</li><li>Homework, concepts and test prep</li><li>Parent progress updates after every session</li></ul>
       <a class="btn btn-gold" data-link="pack5" href="contact.html">Buy 5-Pack</a>
       <p class="fine">One-time payment. No subscription, nothing renews.</p>
     </div>
