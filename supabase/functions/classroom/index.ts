@@ -21,7 +21,10 @@ let SA_CACHE: any = null;
 function sa(): any {
   if (SA_CACHE) return SA_CACHE;
   let raw = (Deno.env.get("GOOGLE_SA_KEY") ?? "").trim();
-  if (raw.startsWith("'") || raw.startsWith('"') && !raw.startsWith('{')) raw = raw.slice(1, -1);
+  if (raw.startsWith("'") && raw.endsWith("'")) raw = raw.slice(1, -1).trim();
+  // Tolerate a paste that lost the outer braces.
+  if (!raw.startsWith("{")) raw = "{" + raw;
+  if (!raw.endsWith("}")) raw = raw.replace(/,\s*$/, "") + "}";
   SA_CACHE = JSON.parse(raw);
   return SA_CACHE;
 }
