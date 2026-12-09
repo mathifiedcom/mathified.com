@@ -196,7 +196,7 @@ async function provision(studentId: string, user: { id: string; admin: boolean }
       values (${own.id}, ${s.id}, ${status})
       on conflict (class_id, student_id) do update set status = excluded.status, note = null`;
     let meet = s.meet_link, restricted = null;
-    if (!meet && s.meeting_mode !== "in_person") {
+    if (!meet) {
       const room = await createRoom(s.name, email);
       meet = room.link; restricted = room.restricted;
       await sql`update public.students set meet_link = ${room.link}, meet_event_id = ${room.eventId}

@@ -99,9 +99,9 @@
           '<div class="small">' + (cls || "No class yet") +
           (s.meet_link ? ' · <a href="' + esc(s.meet_link) + '" target="_blank" rel="noopener">Meet room</a>' : "") + "</div>" +
           '<div class="btn-row" style="margin:4px 0">' +
-            '<select data-mode="' + s.id + '"><option value="online"' + (s.meeting_mode === "online" ? " selected" : "") + '>Online</option><option value="in_person"' + (s.meeting_mode === "in_person" ? " selected" : "") + '>In person</option><option value="both"' + (s.meeting_mode === "both" ? " selected" : "") + '>Both</option></select>' +
+            '<select data-mode="' + s.id + '"><option value="online"' + (s.meeting_mode === "online" ? " selected" : "") + '>Online only</option><option value="in_person"' + (s.meeting_mode === "in_person" ? " selected" : "") + '>In person (note)</option><option value="both"' + (s.meeting_mode === "both" ? " selected" : "") + '>Online + in person (note)</option></select>' +
             '<button class="btn-sm" data-sched="' + s.id + '">Schedule' + (s.schedule_note ? ": " + esc(s.schedule_note) : "") + '</button>' +
-            (s.meeting_mode !== "online" ? '<button class="btn-sm" data-log="' + s.id + '">Log in-person session</button>' : "") + '</div>' +
+            (s.meeting_mode !== "online" ? '<button class="btn-sm" data-log="' + s.id + '" title="Only for a session that was not booked in Cal.com">Log session outside Cal.com</button>' : "") + '</div>' +
           (s.google_email ? '<div class="btn-row" style="margin:4px 0 8px">' +
             ((!mine.length || !s.meet_link || s.classroom_status === "error") ? '<button class="btn-sm" data-setup="' + s.id + '">Set up class + room</button>' : "") +
             (addSel.length ? '<select data-addto="' + s.id + '"><option value="">Add to shared class…</option>' +

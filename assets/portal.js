@@ -29,7 +29,7 @@
       var cls = (cm.data || []).filter(function (m) { return m.student_id === s.id && m.classes; });
       var extra = "";
       if (s.schedule_note) extra += ' <span class="small">Sessions: ' + esc(s.schedule_note) + "</span>";
-      if (s.meet_link && s.meeting_mode !== "in_person") extra += ' <a class="btn btn-navy btn-sm" target="_blank" rel="noopener" href="' + esc(s.meet_link) + '">Join my session</a>';
+      if (s.meet_link) extra += ' <a class="btn btn-navy btn-sm" target="_blank" rel="noopener" href="' + esc(s.meet_link) + '">Join my session</a>';
       cls.forEach(function (m) {
         extra += ' <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="' + esc(m.classes.link) + '">' +
           esc(m.classes.kind === "shared" ? m.classes.name : "Google Classroom") + "</a>" +
@@ -40,7 +40,7 @@
         (extra ? '<div class="btn-row" style="margin-top:6px">' + extra + "</div>" : "") + "</li>";
     }).join("") || "<li>No students yet. Add one below.</li>";
     // Set up class + private Meet room for any student not done yet (server checks payment).
-    var todo = students.filter(function (s) { return s.google_email && (s.classroom_status === "none" || (!s.meet_link && s.meeting_mode !== "in_person")) && !tried[s.id]; });
+    var todo = students.filter(function (s) { return s.google_email && (s.classroom_status === "none" || !s.meet_link) && !tried[s.id]; });
     if (todo.length) {
       for (var i = 0; i < todo.length; i++) { tried[todo[i].id] = 1; await setup(todo[i].id); }
       return load(user);
