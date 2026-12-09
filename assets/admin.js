@@ -89,11 +89,11 @@
           if (r && r.data && r.data.result === "ok") calw.setOpen(r.data);
         }).catch(function () {}); }
     }
-    var upSoon = upcoming.filter(function (b) { return new Date(b.starts_at) < now + 21 * 864e5; });
+    var upSoon = upcoming.filter(function (b) { return new Date(b.starts_at) < now + 42 * 864e5; });
     $("ad-upcoming").innerHTML = upSoon.length ? upSoon.map(function (b) {
       return '<tr data-day="' + (window.MMCal ? MMCal.dayKey(b.starts_at, TZ) : "") + '"><td>' + when(b.starts_at) + "</td><td>" + esc(TYPES[b.event_type] || b.event_type) + "</td><td>" +
         esc(famName(b.family_id, b.attendee_email)) + '</td><td class="small">' + esc(b.attendee_email) + "</td></tr>";
-    }).join("") : '<tr><td colspan="4">No sessions booked in the next 3 weeks.</td></tr>';
+    }).join("") : '<tr><td colspan="4">No sessions booked in the next 6 weeks.</td></tr>';
 
     $("ad-recent").innerHTML = recent.length ? recent.map(function (b) {
       var sel = '<select data-booking="' + b.id + '">' + ["booked", "completed", "no_show", "cancelled", "late_cancel"].map(function (s) {
