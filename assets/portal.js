@@ -13,6 +13,20 @@
   }
   function esc(t) { var d = document.createElement("div"); d.textContent = t || ""; return d.innerHTML; }
 
+  function profileView(complete) {
+    var pf = $("mm-profile");
+    $("mm-profile-view").hidden = !complete;
+    pf.hidden = complete;
+    $("mm-profile-hint").hidden = complete || !!pf.phone.value.trim();
+    $("mm-profile-card").classList.toggle("needs-info", !complete);
+    if (complete) $("mm-profile-line").textContent = pf.name.value.trim() + " \u00b7 " + pf.phone.value.trim() + " \u00b7 Terms accepted";
+  }
+  var addOpen = false;
+  function addView(count) {
+    $("mm-add").hidden = count > 0 && !addOpen;
+    $("mm-add-toggle").hidden = !(count > 0 && !addOpen);
+    $("mm-add-cancel").hidden = count === 0;
+  }
   async function load(user) {
     show("in");
     try { localStorage.setItem("mm_email", user.email); } catch (e) {}
@@ -29,8 +43,7 @@
       pf.name.value = fam.data.parent_name || m.full_name || m.name || "";
       pf.phone.value = fam.data.phone || "";
       pf.terms.checked = !!fam.data.terms_accepted_at; pf.dataset.termsAt = fam.data.terms_accepted_at || "";
-      $("mm-profile-card").classList.toggle("needs-info", !fam.data.phone);
-      $("mm-profile-hint").hidden = !!fam.data.phone;
+      profileView(!!(fam.data.parent_name && fam.data.phone && fam.data.terms_accepted_at));
     }
     var st = await sb.from("students").select("id,name,grade,phone,google_email,classroom_status,meet_link,meeting_mode,schedule_note").order("created_at");
     var cm = await sb.from("class_members").select("student_id,status,classes(name,link,kind)");
@@ -50,6 +63,7 @@
         (extra ? '<div class="btn-row" style="margin-top:6px">' + extra + "</div>" : "") +
         '<div class="small" style="margin-top:4px"><a href="#" data-chmail="' + s.id + '">Change Google email</a> · <a href="#" data-rmstu="' + s.id + '">Remove student</a></div></li>';
     }).join("") || "<li>No students yet. Add one below.</li>";
+    addView(students.length);
     // Set up class + private Meet room for any student not done yet (server checks payment).
     var todo = students.filter(function (s) { return s.google_email && (s.classroom_status === "none" || !s.meet_link) && !tried[s.id]; });
     if (todo.length) {
@@ -131,17 +145,24 @@
     });
     if (r.error) say("\u26a0\ufe0f Could not save: " + r.error.message, "err");
     else say("\u2705 Student added." + (f.google_email.value.trim() ? " If you have a plan or pack, their Google Classroom invite and private session room are being set up now." : ""), "ok");
-    if (!r.error) { f.reset(); load(u); }
+    if (!r.error) { addOpen = false; f.reset(); load(u); }
   });
 
+  $("mm-profile-edit").addEventListener("click", function (e) { e.preventDefault(); $("mm-profile-view").hidden = true; $("mm-profile").hidden = false; });
+  $("mm-add-toggle").addEventListener("click", function () { addOpen = true; addView(1); $("mm-add").scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+  $("mm-add-cancel").addEventListener("click", function () { addOpen = false; $("mm-add").reset(); addView(1); });
   var prof = $("mm-profile");
   if (prof) prof.addEventListener("submit", async function (e) {
     e.preventDefault();
     var u = (await sb.auth.getUser()).data.user;
     var r = await sb.from("families").update({ parent_name: prof.name.value.trim(), phone: prof.phone.value.trim() || null, terms_accepted_at: prof.dataset.termsAt || new Date().toISOString() }).eq("id", u.id);
     var ok = $("mm-profile-msg");
-    ok.textContent = r.error ? "Could not save: " + r.error.message : "Saved. Thank you!";
-    if (!r.error) { $("mm-name").textContent = prof.name.value.trim() || $("mm-name").textContent; $("mm-profile-card").classList.toggle("needs-info", !prof.phone.value.trim()); $("mm-profile-hint").hidden = !!prof.phone.value.trim(); }
+    if (r.error) { ok.textContent = "Could not save: " + r.error.message; return; }
+    prof.dataset.termsAt = prof.dataset.termsAt || new Date().toISOString();
+    $("mm-name").textContent = prof.name.value.trim() || $("mm-name").textContent;
+    ok.textContent = "";
+    profileView(!!(prof.name.value.trim() && prof.phone.value.trim() && prof.terms.checked));
+    if (!prof.phone.value.trim()) ok.textContent = "Saved. Please add your phone number too.";
   });
 
   sb.auth.onAuthStateChange(function (_ev, session) {

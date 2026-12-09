@@ -32,7 +32,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=14">{robots}
+<link rel="stylesheet" href="assets/site.css?v=15">{robots}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -394,27 +394,31 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
 </div>
 
 <div id="mm-signed-in" hidden>
-  <div class="card">
-    <h3>Welcome, <span id="mm-name"></span></h3>
-    <p id="mm-email" class="small"></p>
-    <p><strong>Sessions left:</strong> <span id="mm-credits">0</span></p>
-    <p id="mm-admin" hidden><a class="btn btn-navy" href="admin.html">Open Admin</a></p>
-    <div class="btn-row">
-      <a class="btn btn-gold" data-link="bookSubscriber" href="contact.html">Book a Session</a>
-      <a class="btn btn-outline" data-link="customerPortal" href="contact.html">Manage My Plan</a>
-      <button id="mm-signout" class="btn btn-outline" type="button">Sign Out</button>
+  <div class="card mm-top">
+    <div class="mm-top-l">
+      <h3>Welcome, <span id="mm-name"></span></h3>
+      <p id="mm-email" class="small"></p>
+      <div class="btn-row">
+        <a class="btn btn-gold btn-sm2" data-link="bookSubscriber" href="contact.html">Book a Session</a>
+        <a class="btn btn-outline btn-sm2" data-link="customerPortal" href="contact.html">Manage My Plan</a>
+        <a id="mm-admin" class="btn btn-navy btn-sm2" href="admin.html" hidden>Open Admin</a>
+        <button id="mm-signout" class="btn btn-outline btn-sm2" type="button">Sign Out</button>
+      </div>
     </div>
+    <div class="mm-count"><span id="mm-credits">0</span><small>sessions left</small></div>
   </div>
 
   <div class="card" id="mm-profile-card">
     <h3>Your details</h3>
+    <div id="mm-profile-view" hidden><span class="mm-check" aria-hidden="true">&#10003;</span> <span id="mm-profile-line"></span> <a href="#" id="mm-profile-edit" class="small">Edit</a></div>
     <p id="mm-profile-hint" class="small" hidden><strong>Please add your phone number</strong> so Grace can reach you if a session changes.</p>
-    <form id="mm-profile" style="display:grid;gap:10px">
-      <label>Your name (parent or adult student) <input name="name" required autocomplete="name"></label>
-      <label>Your phone <input name="phone" type="tel" placeholder="(555) 555-5555" autocomplete="tel"></label>
-      <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400"><input type="checkbox" name="terms" required style="width:auto;margin-top:5px"> <span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a>. I am 18 or older, or a parent or guardian has given permission.</span></label>
-      <button class="btn btn-navy" type="submit">Save my details</button>
-      <p id="mm-profile-msg" class="small" role="status"></p>
+    <form id="mm-profile" class="mm-form">
+      <div class="mm-row">
+        <label>Your name (parent or adult student) <input name="name" required autocomplete="name"></label>
+        <label>Your phone <input name="phone" type="tel" placeholder="(555) 555-5555" autocomplete="tel"></label>
+      </div>
+      <label class="mm-terms"><input type="checkbox" name="terms" required> <span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a>. I am 18 or older, or a parent or guardian has given permission.</span></label>
+      <div class="mm-save"><button class="btn btn-navy btn-sm2" type="submit">Save my details</button> <span id="mm-profile-msg" class="small" role="status"></span></div>
     </form>
   </div>
 
@@ -422,20 +426,23 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
     <h3>Your students</h3>
     <div id="mm-msg" role="status" aria-live="polite"></div>
     <ul id="mm-students"></ul>
-    <form id="mm-add" style="display:grid;gap:10px;margin-top:12px">
-      <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="mm-self" style="width:auto"> This student is me (I'm signing up for myself)</label>
-      <label>Student name <input name="name" required></label>
-      <label>Grade <input name="grade" placeholder="e.g. 7"></label>
-      <label>Student phone (optional) <input name="phone" type="tel" placeholder="(555) 555-5555"></label>
+    <button id="mm-add-toggle" class="btn btn-outline btn-sm2" type="button" hidden>+ Add a student</button>
+    <form id="mm-add" class="mm-form" hidden>
+      <label class="mm-terms"><input type="checkbox" id="mm-self"> <span><strong>This student is me</strong> (I'm signing up for myself)</span></label>
+      <div class="mm-row">
+        <label>Student name <input name="name" required></label>
+        <label>Grade <input name="grade" placeholder="e.g. 7"></label>
+        <label>Student phone (optional) <input name="phone" type="tel" placeholder="(555) 555-5555"></label>
+      </div>
       <div class="warn-note" role="note"><strong><span class="warn-icon" aria-hidden="true">\u26a0\ufe0f</span>Use a personal Google account, not a school account.</strong> Accounts issued by your child\u2019s school are managed by the school, which blocks outside invitations, so we can\u2019t set up Google Classroom or the session room for them. A Gmail address works, or any Google account you created yourself.</div>
       <label>Student's personal Google email (for Google Classroom) <input name="google_email" type="email" placeholder="student@gmail.com"></label>
       <p class="small">No Google account? <a href="https://accounts.google.com/signup" target="_blank" rel="noopener">Create one</a>. Students under 13 need a parent-managed account through <a href="https://families.google/familylink/" target="_blank" rel="noopener">Google Family Link</a>.</p>
-      <button class="btn btn-navy" type="submit">Add Student</button>
+      <div class="mm-save"><button class="btn btn-navy btn-sm2" type="submit">Add Student</button> <button class="btn btn-outline btn-sm2" type="button" id="mm-add-cancel">Cancel</button></div>
     </form>
   </div>
 </div>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=15"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=16"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
 
 PAGES["admin.html"] = ("Admin", """
 <section style="padding-top:36px"><div class="wrap admin-wrap">
