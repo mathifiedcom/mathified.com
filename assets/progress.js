@@ -9,12 +9,16 @@
       if (opts.before && opts.before.parentNode === parent) parent.insertBefore(el, opts.before); else parent.appendChild(el);
       var cur = 0, fin = false, msg = "", t0 = Date.now(), tick = null;
       function draw() {
-        el.innerHTML = '<ol class="mm-prog-steps">' + steps.map(function (s, i) {
+        var idx = fin ? steps.length - 1 : cur;
+        var dots = steps.map(function (x, i) {
           var st = fin || i < cur ? "done" : i === cur ? "now" : "next";
-          return '<li class="mm-ps mm-ps-' + st + '"><span class="mm-pd" aria-hidden="true">' + (st === "done" ? "&#10003;" : i + 1) + "</span><span>" + s + "</span></li>";
-        }).join("") + "</ol>" +
-          (!fin && cur > 0 ? '<div class="mm-bar" aria-hidden="true"><i></i></div>' : "") +
-          '<p class="mm-prog-msg">' + (msg || (!fin && cur > 0 && opts.hint ? opts.hint + " (" + Math.round((Date.now() - t0) / 1000) + "s)" : "")) + "</p>";
+          return '<i class="mm-dot mm-dot-' + st + '"></i>';
+        }).join('<b class="mm-ln"></b>');
+        var right = msg || (!fin && cur > 0 && opts.hint ? opts.hint + " (" + Math.round((Date.now() - t0) / 1000) + "s)" : "");
+        el.innerHTML = '<div class="mm-prog-row"><span class="mm-dots" aria-hidden="true">' + dots + '</span>' +
+          '<span class="mm-cur">' + steps[idx] + '</span>' +
+          '<span class="mm-prog-msg">' + right + '</span></div>' +
+          '<div class="mm-bar" aria-hidden="true">' + (!fin && cur > 0 ? '<i></i>' : '') + '</div>';
       }
       draw();
       tick = setInterval(function () { if (!fin && cur > 0 && !msg) draw(); }, 1000);
