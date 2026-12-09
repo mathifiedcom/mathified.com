@@ -56,7 +56,7 @@
   <p id="ad-msg" class="small" role="status"></p>
   <nav class="ad-tabs" role="tablist" aria-label="Admin sections"><button type="button" role="tab" data-tab="home" aria-selected="true">Dashboard</button><button type="button" role="tab" data-tab="families" aria-selected="false">Students</button><button type="button" role="tab" data-tab="activity" aria-selected="false">Activity</button><button type="button" role="tab" data-tab="timeoff" aria-selected="false">Time off</button><button type="button" role="tab" data-tab="money" aria-selected="false">Stripe</button></nav>
   <div data-panel="home" role="tabpanel">
-  <div class="card"><h3 style="margin-bottom:10px">Upcoming sessions</h3><div class="ad-cal-wrap"><div id="ad-cal"></div><div class="ad-up-list"><div class="tbl-wrap"><table class="tbl">
+  <div class="card"><h3 style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px">Upcoming sessions<a class="small" href="https://app.cal.com/bookings/upcoming" target="_blank" rel="noopener" style="font-weight:400">Open Cal.com bookings</a></h3><div class="ad-cal-wrap"><div id="ad-cal"></div><div class="ad-up-list"><div class="tbl-wrap"><table class="tbl">
     <thead><tr><th>When (PT)</th><th>Session</th><th>Family</th><th>Booked by</th></tr></thead><tbody id="ad-upcoming"></tbody></table></div><p class="small" id="ad-cal-hint" style="margin:6px 0 0">Tap a day on the calendar to highlight its sessions. The list shows the next 6 weeks.</p><p class="mmcal-legend"><i style="background:#fde4e4;border:1px solid #9b2c2c"></i>Off all day <i style="background:#fff;border-bottom:3px solid #d98a1f"></i>Special hours <i style="background:#fff;border:1px solid #c9ced6"></i>Grey: no open times</p></div></div></div>
   <div class="tiles" id="ad-tiles"></div>
   <div class="card" id="ad-holds-card" hidden><h3>Unpaid holds</h3><p class="small" style="margin:0 0 8px">Bookings still waiting for payment. They block the time until released. Release one when a family says a time shows booked, then have them book again.</p><div class="tbl-wrap"><table class="tbl">
@@ -99,13 +99,12 @@
     <div id="ad-bl-list" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>
   </div>
   <div data-panel="money" role="tabpanel" hidden>
-  <div class="card"><h3>Money</h3><p class="small" style="margin:0 0 12px">These open in a new tab. Stripe asks you to sign in if you are not already.</p>
+  <div class="card"><h3>Stripe</h3><p class="small" style="margin:0 0 12px">These open Stripe in a new tab. Sign in once as stripe@mathified.com and that browser stays signed in.</p>
     <div class="btn-row" style="flex-wrap:wrap;gap:10px">
       <a class="btn btn-navy btn-sm2" href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener">Payments and refunds</a>
       <a class="btn btn-outline btn-sm2" href="https://dashboard.stripe.com/subscriptions" target="_blank" rel="noopener">Monthly plans</a>
       <a class="btn btn-outline btn-sm2" href="https://dashboard.stripe.com/customers" target="_blank" rel="noopener">Customers</a>
       <a class="btn btn-outline btn-sm2" href="https://dashboard.stripe.com/payouts" target="_blank" rel="noopener">Payouts to bank</a>
-      <a class="btn btn-outline btn-sm2" href="https://app.cal.com/bookings/upcoming" target="_blank" rel="noopener">Cal.com bookings</a>
     </div></div>
   </div>
 </div>
