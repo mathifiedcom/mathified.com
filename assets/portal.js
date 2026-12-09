@@ -56,6 +56,32 @@
         (far ? "" : '<span class="small">Under 24 hours: cancelling uses the session.</span>') +
         "</span></li>";
     }).join("");
+    return list;
+  }
+  var syncStarted = false;
+  // After a booking or reschedule we return here before Cal.com has told our database (a few seconds).
+  // Watch for the change and refresh the sessions and balance by themselves.
+  function watchPending(user, list0) {
+    var t0 = 0;
+    try { t0 = +sessionStorage.getItem("mm_pending") || 0; sessionStorage.removeItem("mm_pending"); } catch (e) {}
+    if (!t0 || Date.now() - t0 > 60000) return;
+    var sig = function (l) { return (l || []).map(function (x) { return x.cal_uid; }).join(","); };
+    var s0 = sig(list0), bar = document.createElement("div");
+    bar.className = "small"; bar.setAttribute("role", "status");
+    bar.style.cssText = "background:#1f3e6e;color:#fff;border-radius:10px;padding:8px 14px;margin:0 0 10px";
+    bar.textContent = "Updating your sessions…";
+    var card = $("mm-credits").closest(".card") || $("mm-credits").parentNode;
+    card.parentNode.insertBefore(bar, card);
+    var n = 0, iv = setInterval(async function () {
+      n++;
+      try {
+        var l = await loadUpcoming(user);
+        var bal = await sb.from("family_balance").select("credits_left").maybeSingle();
+        $("mm-credits").textContent = (bal.data && bal.data.credits_left) || 0;
+        if (sig(l) !== s0) { clearInterval(iv); bar.textContent = "Your sessions are up to date."; setTimeout(function () { bar.remove(); }, 3000); return; }
+      } catch (e) {}
+      if (n >= 20) { clearInterval(iv); bar.remove(); }
+    }, 1500);
   }
   async function load(user) {
     show("in");
@@ -65,7 +91,8 @@
     $("mm-email").textContent = user.email;
     var bal = await sb.from("family_balance").select("credits_left").maybeSingle();
     $("mm-credits").textContent = (bal.data && bal.data.credits_left) || 0;
-    await loadUpcoming(user);
+    var list0 = await loadUpcoming(user);
+    if (!syncStarted) { syncStarted = true; watchPending(user, list0); }
     var adm = await sb.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
     $("mm-admin").hidden = !adm.data;
     var fam = await sb.from("families").select("parent_name,phone,terms_accepted_at").eq("id", user.id).maybeSingle();

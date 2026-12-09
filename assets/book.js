@@ -73,8 +73,8 @@
     // so My Mathified shows the new booking right away; give up waiting after 20 seconds.
     var back = function () {
       if (done || calOk) return; calOk = true;
-      if (note) note.innerHTML = "<strong>" + (resUid ? "Rescheduled." : "Booked.") + "</strong> Updating your sessions&hellip;";
-      setTimeout(go, 20000);
+      try { sessionStorage.setItem("mm_pending", String(Date.now())); } catch (err) {}
+      go();
     };
     try {
       Cal("on", { action: "bookingSuccessfulV2", callback: back });
