@@ -31,17 +31,17 @@
     if (window.supabase) {
       var sbx = supabase.createClient("https://fijgmqeqgzhngewtsqhg.supabase.co", "sb_publishable_KZd7iG67eWt_nXC5EhZu1Q_M_N3wMdx");
       var tries = 0, timer = setInterval(async function () {
-        if (++tries > 200) { clearInterval(timer); return; }
+        if (++tries > 600) { clearInterval(timer); return; }
         try {
           var r = await sbx.from("bookings").select("status").eq("cal_uid", cancelUid).maybeSingle();
           if (r.data && r.data.status !== "booked") {
             clearInterval(timer);
             var p = document.getElementById("cal-cx");
             if (p) p.innerHTML = "<strong>Session cancelled.</strong> Taking you back to My Mathified&hellip;";
-            setTimeout(function () { location.href = "my-mathified.html"; }, 1500);
+            setTimeout(function () { location.href = "my-mathified.html"; }, 400);
           }
         } catch (e) {}
-      }, 3000);
+      }, 1000);
     }
     return;
   }
@@ -67,7 +67,7 @@
     var go = function () {
       if (done) return; done = true;
       if (note) note.innerHTML = "<strong>" + (resUid ? "Rescheduled." : "Booked.") + "</strong> Taking you back to My Mathified&hellip;";
-      setTimeout(function () { location.href = "my-mathified.html"; }, 1000);
+      setTimeout(function () { location.href = "my-mathified.html"; }, 400);
     };
     // Cal.com confirms before our database has the booking. Wait for the database (usually 2 to 6 seconds)
     // so My Mathified shows the new booking right away; give up waiting after 20 seconds.
