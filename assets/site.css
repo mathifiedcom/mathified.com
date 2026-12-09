@@ -221,3 +221,13 @@ header.site .lang-strip .wrap{display:block;min-height:0}
 .ad-tabs button{flex:none;border:0;background:transparent;cursor:pointer;font-family:Poppins;font-weight:600;font-size:.95rem;color:var(--muted);padding:10px 16px;border-bottom:3px solid transparent;margin-bottom:-2px}
 .ad-tabs button[aria-selected="true"]{color:var(--navy);border-bottom-color:var(--gold)}
 @media (max-width:520px){.ad-tabs button{padding:9px 9px;font-size:.85rem}}
+
+/* Admin Time off form */
+.bl-form{display:grid;gap:14px;margin:4px 0 6px}
+.bl-step{display:flex;gap:10px;align-items:flex-start}
+.bl-n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--navy,#1f3b63);color:#fff;font-size:.8rem;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.bl-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.bl-row input[type=date],.bl-row select{font-size:1rem;padding:6px 8px}
+.bl-pick{border:1px solid #c9ced6;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:.95rem;display:flex;gap:6px;align-items:center}
+.bl-pick:has(input:checked){border-color:var(--navy,#1f3b63);background:#eef3fa;font-weight:600}
+.bl-sum{margin:0;font-weight:600;color:var(--navy,#1f3b63)}

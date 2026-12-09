@@ -32,7 +32,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=26">{robots}
+<link rel="stylesheet" href="assets/site.css?v=27">{robots}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -496,17 +496,18 @@ PAGES["admin.html"] = ("Admin", """
   <div data-panel="timeoff" role="tabpanel" hidden>
   <div class="card" id="ad-block-card"><h3>Days off and special hours</h3>
     <p class="small" style="margin:0 0 8px">Change your availability for specific dates. Families cannot book what you block. Pacific time.</p>
-    <div class="btn-row" style="align-items:flex-end;flex-wrap:wrap;gap:10px">
-      <label class="small">First day<br><input type="date" id="ad-bl-from" style="font-size:1rem;padding:6px"></label>
-      <label class="small">Last day (optional)<br><input type="date" id="ad-bl-to" style="font-size:1rem;padding:6px"></label>
-      <label class="small">What<br><select id="ad-bl-mode" style="font-size:1rem;padding:7px">
-        <option value="off">Off all day</option>
-        <option value="block">Off for certain hours</option>
-        <option value="only">Available only certain hours</option></select></label>
-      <span id="ad-bl-times" hidden style="display:none;gap:10px;align-items:flex-end">
-        <label class="small">From<br><input type="time" id="ad-bl-start" value="16:30" style="font-size:1rem;padding:6px"></label>
-        <label class="small">To<br><input type="time" id="ad-bl-end" value="20:30" style="font-size:1rem;padding:6px"></label></span>
-      <button class="btn-sm" id="ad-bl-add" type="button">Save</button>
+    <div class="bl-form">
+      <div class="bl-step"><span class="bl-n">1</span><div><strong>Which day?</strong><div class="bl-row">
+        <label class="small">Day<br><input type="date" id="ad-bl-from"></label>
+        <label class="small">Through (optional, for several days)<br><input type="date" id="ad-bl-to"></label></div></div></div>
+      <div class="bl-step"><span class="bl-n">2</span><div><strong>What kind of change?</strong><div class="bl-row" role="radiogroup">
+        <label class="bl-pick"><input type="radio" name="ad-bl-mode" value="off" checked> Off all day</label>
+        <label class="bl-pick"><input type="radio" name="ad-bl-mode" value="block"> Off for part of the day</label>
+        <label class="bl-pick"><input type="radio" name="ad-bl-mode" value="only"> Working different hours</label></div></div></div>
+      <div class="bl-step" id="ad-bl-times" style="display:none"><span class="bl-n">3</span><div><strong id="ad-bl-tlabel">Off from</strong><div class="bl-row" style="align-items:center">
+        <select id="ad-bl-start"><option value="06:00">6:00 AM</option><option value="06:30">6:30 AM</option><option value="07:00">7:00 AM</option><option value="07:30">7:30 AM</option><option value="08:00">8:00 AM</option><option value="08:30">8:30 AM</option><option value="09:00">9:00 AM</option><option value="09:30">9:30 AM</option><option value="10:00">10:00 AM</option><option value="10:30">10:30 AM</option><option value="11:00">11:00 AM</option><option value="11:30">11:30 AM</option><option value="12:00">12:00 PM</option><option value="12:30">12:30 PM</option><option value="13:00">1:00 PM</option><option value="13:30">1:30 PM</option><option value="14:00">2:00 PM</option><option value="14:30">2:30 PM</option><option value="15:00">3:00 PM</option><option value="15:30">3:30 PM</option><option value="16:00">4:00 PM</option><option value="16:30">4:30 PM</option><option value="17:00">5:00 PM</option><option value="17:30">5:30 PM</option><option value="18:00">6:00 PM</option><option value="18:30">6:30 PM</option><option value="19:00">7:00 PM</option><option value="19:30">7:30 PM</option><option value="20:00">8:00 PM</option><option value="20:30">8:30 PM</option><option value="21:00">9:00 PM</option><option value="21:30">9:30 PM</option><option value="22:00">10:00 PM</option></select><span>to</span><select id="ad-bl-end"><option value="06:00">6:00 AM</option><option value="06:30">6:30 AM</option><option value="07:00">7:00 AM</option><option value="07:30">7:30 AM</option><option value="08:00">8:00 AM</option><option value="08:30">8:30 AM</option><option value="09:00">9:00 AM</option><option value="09:30">9:30 AM</option><option value="10:00">10:00 AM</option><option value="10:30">10:30 AM</option><option value="11:00">11:00 AM</option><option value="11:30">11:30 AM</option><option value="12:00">12:00 PM</option><option value="12:30">12:30 PM</option><option value="13:00">1:00 PM</option><option value="13:30">1:30 PM</option><option value="14:00">2:00 PM</option><option value="14:30">2:30 PM</option><option value="15:00">3:00 PM</option><option value="15:30">3:30 PM</option><option value="16:00">4:00 PM</option><option value="16:30">4:30 PM</option><option value="17:00">5:00 PM</option><option value="17:30">5:30 PM</option><option value="18:00">6:00 PM</option><option value="18:30">6:30 PM</option><option value="19:00">7:00 PM</option><option value="19:30">7:30 PM</option><option value="20:00">8:00 PM</option><option value="20:30">8:30 PM</option><option value="21:00">9:00 PM</option><option value="21:30">9:30 PM</option><option value="22:00">10:00 PM</option></select></div></div></div>
+      <p id="ad-bl-sum" class="bl-sum"></p>
+      <div><button class="btn btn-navy btn-sm2" id="ad-bl-add" type="button">Save</button></div>
     </div>
     <p class="small" id="ad-bl-msg" role="status" style="margin:8px 0 6px"></p>
     <div id="ad-bl-list" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>
@@ -530,7 +531,7 @@ PAGES["admin.html"] = ("Admin", """
   <div class="btn-row"><button class="btn btn-navy" type="submit">Save</button><button class="btn btn-outline" type="button" id="adj-cancel">Cancel</button></div>
 </form></dialog>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/admin.js?v=15"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/admin.js?v=16"></script>')
 
 PAGES["404.html"] = ("Page Not Found", page_head("Page not found", "That page moved when we rebuilt the site.") +
     '<section><div class="wrap center"><div class="btn-row" style="justify-content:center"><a class="btn btn-navy" href="index.html">Go to Home</a><a class="btn btn-outline" href="plans.html">See Tutoring Plans</a></div></div></section>')

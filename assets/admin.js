@@ -300,14 +300,26 @@
     var d = await blackout({ action: "list" });
     if (d) { $("ad-bl-msg").textContent = ""; drawBlocked(d.items); }
   }
+  function blMode() { var r = document.querySelector('input[name="ad-bl-mode"]:checked'); return r ? r.value : "off"; }
   function syncMode() {
-    var on = $("ad-bl-mode").value !== "off";
-    $("ad-bl-times").style.display = on ? "flex" : "none";
+    var m = blMode();
+    $("ad-bl-times").style.display = m === "off" ? "none" : "flex";
+    $("ad-bl-tlabel").textContent = m === "only" ? "Working only from" : "Off from";
+    var f = $("ad-bl-from").value, t = $("ad-bl-to").value;
+    var s = $("ad-bl-start"), e = $("ad-bl-end");
+    var tt = function (sel) { return sel.options[sel.selectedIndex].text; };
+    if (!f) { $("ad-bl-sum").textContent = ""; return; }
+    var days = prettyDay(f) + (t && t !== f ? " through " + prettyDay(t) : "");
+    $("ad-bl-sum").textContent = m === "off" ? "You will be off all day " + days + "." :
+      m === "block" ? "You will be off " + days + " from " + tt(s) + " to " + tt(e) + ". Your normal hours stay the rest of the day." :
+      "You will work only " + tt(s) + " to " + tt(e) + " on " + days + ".";
   }
-  $("ad-bl-mode").addEventListener("change", syncMode);
+  document.querySelectorAll('input[name="ad-bl-mode"]').forEach(function (r) { r.addEventListener("change", syncMode); });
+  ["ad-bl-from", "ad-bl-to", "ad-bl-start", "ad-bl-end"].forEach(function (id) { $(id).addEventListener("change", syncMode); $(id).addEventListener("input", syncMode); });
+  $("ad-bl-start").value = "16:30"; $("ad-bl-end").value = "20:30";
   syncMode();
   $("ad-bl-add").addEventListener("click", async function () {
-    var from = $("ad-bl-from").value, to = $("ad-bl-to").value || from, mode = $("ad-bl-mode").value;
+    var from = $("ad-bl-from").value, to = $("ad-bl-to").value || from, mode = blMode();
     if (!from) { $("ad-bl-msg").textContent = "Pick the first day."; return; }
     var body = { action: "add", from: from, to: to, mode: mode };
     if (mode !== "off") { body.start = $("ad-bl-start").value; body.end = $("ad-bl-end").value; }
@@ -315,7 +327,7 @@
     var d = await blackout(body);
     if (!d) return;
     drawBlocked(d.items);
-    $("ad-bl-from").value = ""; $("ad-bl-to").value = "";
+    $("ad-bl-from").value = ""; $("ad-bl-to").value = ""; syncMode();
     // Sessions already booked in that stretch stay booked: tell Grace.
     var lo = new Date(from + "T00:00:00-08:00").toISOString(), hi = new Date(new Date(to + "T23:59:59-08:00").getTime() + 36e5).toISOString();
     var bk = await sb.from("bookings").select("starts_at").eq("status", "booked").gte("starts_at", lo).lte("starts_at", hi);
