@@ -55,7 +55,14 @@
     var now = Date.now();
     var upcoming = data.bookings.filter(function (b) { return new Date(b.starts_at) >= now && b.status === "booked"; });
     var recent = data.bookings.filter(function (b) { return new Date(b.starts_at) < now; }).reverse();
-    var flagged = data.bookings.filter(function (b) { return b.note || b.status === "late_cancel"; });
+    // A NO CREDITS note is written when the booking is made. Only keep flagging it while the family is still below zero
+  // (once they buy a pack or plan the booking is covered). Cancelled bookings never need attention.
+    var flagged = data.bookings.filter(function (b) {
+      if (b.status === "late_cancel") return true;
+      if (!b.note || b.status === "cancelled") return false;
+      if (b.note.indexOf("NO CREDITS") === 0) return b.family_id ? (data.bal[b.family_id] || 0) < 0 : true;
+      return true;
+    });
     var week = upcoming.filter(function (b) { return new Date(b.starts_at) < now + 7 * 864e5; });
 
     $("ad-tiles").innerHTML = [
