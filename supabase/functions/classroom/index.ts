@@ -16,7 +16,15 @@
 import postgres from "npm:postgres@3.4.5";
 
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { prepare: false, max: 1 });
-const SA = JSON.parse(Deno.env.get("GOOGLE_SA_KEY") ?? "{}");
+// Key parsed lazily so a bad secret never crashes the function at startup.
+let SA_CACHE: any = null;
+function sa(): any {
+  if (SA_CACHE) return SA_CACHE;
+  let raw = (Deno.env.get("GOOGLE_SA_KEY") ?? "").trim();
+  if (raw.startsWith("'") || raw.startsWith('"') && !raw.startsWith('{')) raw = raw.slice(1, -1);
+  SA_CACHE = JSON.parse(raw);
+  return SA_CACHE;
+}
 const TEACHER = "grace@mathified.com";
 const TZ = "America/Los_Angeles";
 const SCOPES = [
@@ -45,10 +53,10 @@ async function googleToken(scopes: string[] = SCOPES): Promise<string> {
   const now = Math.floor(Date.now() / 1000);
   const head = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const claim = b64url(JSON.stringify({
-    iss: SA.client_email, sub: TEACHER, scope: ck,
+    iss: sa().client_email, sub: TEACHER, scope: ck,
     aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600,
   }));
-  const pem = String(SA.private_key).replace(/-----[^-]+-----/g, "").replace(/\s/g, "");
+  const pem = String(sa().private_key).replace(/-----[^-]+-----/g, "").replace(/\s/g, "");
   const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
   const key = await crypto.subtle.importKey("pkcs8", der,
     { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
@@ -238,6 +246,13 @@ async function refresh() {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method === "GET") { // health check: says whether the key is readable, never shows it
+    const raw = Deno.env.get("GOOGLE_SA_KEY") ?? "";
+    let ok = false, err = "";
+    try { const k = sa(); ok = !!(k.client_email && k.private_key); } catch (e) { err = (e as Error).name + ": " + (e as Error).message.slice(0, 80); }
+    return new Response(JSON.stringify({ key_present: raw.length > 0, key_length: raw.length,
+      starts_with_brace: raw.trim().startsWith("{"), key_ok: ok, error: err }), { headers: CORS });
+  }
   const reply = (o: unknown, status = 200) =>
     new Response(JSON.stringify(o), { status, headers: { ...CORS, "content-type": "application/json" } });
   const user = await whoIs(req);
