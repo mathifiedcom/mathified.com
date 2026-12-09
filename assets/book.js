@@ -66,6 +66,29 @@
     return;
   }
   if (resUid && note) note.textContent = "Pick a new time. Your session stays the same, nothing extra is used.";
+  // Booking is for signed-in families only: show Google sign-in right here, then reload with the calendar.
+  function gate() {
+    block('<h3>Sign in to book</h3><p>Use your Google account. New here? Signing in creates your Mathified account.</p>' +
+      '<div id="book-google" style="display:flex;justify-content:center;min-height:44px;margin:14px 0"></div>' +
+      '<p class="small">No Google account? <a href="https://accounts.google.com/signup" target="_blank" rel="noopener">Create one here</a>, then come back and sign in.</p>' +
+      '<p class="fine">By signing in you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>. Button missing inside Instagram or Facebook? Open this page in Safari or Chrome.</p>');
+    var tries = 0;
+    (function render() {
+      var el = document.getElementById("book-google");
+      if (!(window.google && google.accounts && google.accounts.id)) {
+        if (++tries > 50) { el.innerHTML = '<a class="btn btn-gold" href="my-mathified.html">Sign in</a>'; return; }
+        return setTimeout(render, 200);
+      }
+      google.accounts.id.initialize({
+        client_id: "76301688220-8nujd5tgsar6d7rm1fagli4ng6jk95aq.apps.googleusercontent.com",
+        callback: async function (resp) {
+          var r = await sb.auth.signInWithIdToken({ provider: "google", token: resp.credential });
+          if (r.error) alert("Sign-in failed: " + r.error.message); else location.reload();
+        }
+      });
+      google.accounts.id.renderButton(el, { theme: "filled_blue", size: "large", text: "signin_with", shape: "pill", width: 280 });
+    })();
+  }
   function init(who) {
   (function (C, A, L) { var p = function (a, ar) { a.q.push(ar); }; var d = C.document;
     C.Cal = C.Cal || function () { var cal = C.Cal; var ar = arguments;
@@ -125,18 +148,20 @@
     }, 1500);
   }
   }
-  if (!window.supabase) { init(); return; }
+  if (!window.supabase) { block('<h3>Booking did not load</h3><p>Refresh this page, or email support@mathified.com.</p>'); return; }
   var sb = supabase.createClient(
     "https://fijgmqeqgzhngewtsqhg.supabase.co",
     "sb_publishable_KZd7iG67eWt_nXC5EhZu1Q_M_N3wMdx"
   );
   var gated = e === "member-session" && !resUid;
-  if (gated) box.innerHTML = '<p class="center">Checking your sessions...</p>';
+  box.innerHTML = '<p class="center">Loading...</p>';
   (async function () {
     var who = null;
     try {
       var s = await sb.auth.getSession();
       var sess = s.data && s.data.session;
+      if (!sess) { gate(); return; }
+      box.innerHTML = "";
       if (sess) {
         var m = sess.user.user_metadata || {};
         who = { id: sess.user.id, email: sess.user.email, name: m.full_name || m.name || "" };
@@ -144,11 +169,7 @@
         who.students = (st.data || []).filter(function (x) { return x.google_email; });
       }
       if (gated) {
-        // Member sessions use credits, so only signed-in families with credits left can book here.
-        if (!sess) {
-          block('<h3>Sign in to book a plan or pack session</h3><p>Sign in with Google to see your sessions left and book.</p><p><a class="btn btn-gold" href="my-mathified.html">Sign in</a></p>');
-          return;
-        }
+        // Member sessions use credits, so only families with credits left can book here.
         var bal = await sb.from("family_balance").select("credits_left").eq("family_id", sess.user.id).maybeSingle();
         var left = (bal.data && bal.data.credits_left) || 0;
         if (left <= 0) {
@@ -157,7 +178,7 @@
         }
         box.innerHTML = "";
       }
-    } catch (err) { if (gated) box.innerHTML = ""; }
+    } catch (err) { gate(); return; }
     var kids = (who && who.students) || [];
     if (kids.length === 1) { who.guest = kids[0].google_email; init(who); return; }
     if (kids.length > 1) {
