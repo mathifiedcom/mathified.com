@@ -61,6 +61,15 @@
   if (resUid) cfg.rescheduleUid = resUid;
   Cal("inline", { elementOrSelector: "#cal-embed", calLink: "mathified/" + e + (resUid ? "?rescheduleUid=" + resUid : ""), layout: "month_view", config: cfg });
   Cal("ui", { hideEventTypeDetails: false, layout: "month_view" });
+  if (resUid) {
+    // After a reschedule is confirmed, show a short note and go back to My Mathified.
+    var back = function () {
+      if (note) note.innerHTML = "<strong>Rescheduled.</strong> Taking you back to My Mathified&hellip;";
+      setTimeout(function () { location.href = "my-mathified.html"; }, 2500);
+    };
+    Cal("on", { action: "bookingSuccessfulV2", callback: back });
+    Cal("on", { action: "bookingSuccessful", callback: back });
+  }
   }
   if (!window.supabase) { init(); return; }
   var sb = supabase.createClient(
