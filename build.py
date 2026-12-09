@@ -11,9 +11,9 @@ SITE = "Mathified"
 DESC = "Personalized one-on-one online K-12 math tutoring with experienced teachers. Free 15-minute math assessment."
 
 NAV = [("index.html", "Home"), ("plans.html", "Tutoring Plans"), ("how-it-works.html", "How It Works"),
-       ("about.html", "About"), ("faq.html", "FAQ"), ("contact.html", "Contact")]
+       ("about.html", "About"), ("faq.html", "FAQ"), ("contact.html", "Contact"), ("my-mathified.html", "My Mathified")]
 
-def layout(fname, title, body, desc=DESC):
+def layout(fname, title, body, desc=DESC, scripts=""):
     nav = "".join(
         f'<li><a href="{h}"{" aria-current=page" if h == fname else ""}>{t}</a></li>' for h, t in NAV)
     nav += '<li><a class="btn btn-gold" style="padding:10px 18px" data-link="assessment" href="contact.html">Free Assessment</a></li>'
@@ -74,6 +74,7 @@ def layout(fname, title, body, desc=DESC):
   <div class="legal">&copy; <span id="year">2026</span> Mathified Co. All rights reserved.</div>
 </div></footer>
 <script src="assets/links.js?v=4"></script>
+{scripts}
 </body>
 </html>
 """
@@ -382,12 +383,53 @@ PAGES["data-deletion.html"] = ("Data Deletion Policy", page_head("Data Deletion 
 <p>We will confirm and delete your information from our systems, including data received through Facebook or Instagram (Meta) login or messaging, except records we must keep for legal, tax or accounting purposes.</p>
 </div></section>""")
 
+PAGES["my-mathified.html"] = ("My Mathified", page_head("My Mathified", "Sign in to see your credits, add your students and book sessions.") + """
+<section><div class="wrap" style="max-width:760px">
+<div id="mm-loading" class="card"><p>Loading&hellip;</p></div>
+
+<div id="mm-signed-out" class="card center" hidden>
+  <h3>Sign in to your family account</h3>
+  <p>Use the Google account you want us to email about sessions.</p>
+  <button id="mm-google" class="btn btn-navy" type="button">Sign in with Google</button>
+  <p class="small" style="margin-top:14px">New here? Signing in creates your account. See our <a href="privacy.html">Privacy Policy</a>.</p>
+</div>
+
+<div id="mm-signed-in" hidden>
+  <div class="card">
+    <h3>Welcome, <span id="mm-name"></span></h3>
+    <p id="mm-email" class="small"></p>
+    <p><strong>Sessions left:</strong> <span id="mm-credits">0</span></p>
+    <div class="btn-row">
+      <a class="btn btn-gold" data-link="bookSubscriber" href="contact.html">Book a Session</a>
+      <a class="btn btn-outline" data-link="customerPortal" href="contact.html">Manage My Plan</a>
+      <button id="mm-signout" class="btn btn-outline" type="button">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Your students</h3>
+    <ul id="mm-students"></ul>
+    <form id="mm-add" style="display:grid;gap:10px;margin-top:12px">
+      <label>Student name <input name="name" required></label>
+      <label>Grade <input name="grade" placeholder="e.g. 7"></label>
+      <label>Student's Google email (for Google Classroom) <input name="google_email" type="email" placeholder="student@gmail.com"></label>
+      <p class="small">No Google account? <a href="https://accounts.google.com/signup" target="_blank" rel="noopener">Create one</a>. Students under 13 need a parent-managed account through <a href="https://families.google/familylink/" target="_blank" rel="noopener">Google Family Link</a>.</p>
+      <button class="btn btn-navy" type="submit">Add Student</button>
+      <p id="mm-msg" class="small" role="status"></p>
+    </form>
+  </div>
+</div>
+</div></section>
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="assets/portal.js?v=1"></script>')
+
 PAGES["404.html"] = ("Page Not Found", page_head("Page not found", "That page moved when we rebuilt the site.") +
     '<section><div class="wrap center"><div class="btn-row" style="justify-content:center"><a class="btn btn-navy" href="index.html">Go to Home</a><a class="btn btn-outline" href="plans.html">See Tutoring Plans</a></div></div></section>')
 
 if __name__ == "__main__":
-    for fname, (title, body) in PAGES.items():
-        (ROOT / fname).write_text(layout(fname, title, body), encoding="utf-8")
+    for fname, page in PAGES.items():
+        title, body = page[0], page[1]
+        scripts = page[2] if len(page) > 2 else ""
+        (ROOT / fname).write_text(layout(fname, title, body, scripts=scripts), encoding="utf-8")
         print("built", fname)
 
 # Old Shopify URLs -> new pages (keeps Google results and bookmarks working after cutover)
@@ -408,7 +450,7 @@ REDIRECTS = {
     "products/mathified-intensive-plan-6-hours-per-month": "plans.html",
     "products/book-your-30-minute-tutoring-session-subscribers-only": "contact.html",
     "products/book-your-60-minute-tutoring-session-subscribers-only": "contact.html",
-    "cart": "plans.html", "account": "contact.html",
+    "cart": "plans.html", "account": "my-mathified.html",
 }
 if __name__ == "__main__":
     for old, new in REDIRECTS.items():
