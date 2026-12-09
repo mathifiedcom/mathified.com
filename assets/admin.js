@@ -23,7 +23,7 @@
   }
 
   async function load() {
-    var now = new Date(), past = new Date(now - 14 * 864e5), soon = new Date(+now + 21 * 864e5);
+    var now = new Date(), past = new Date(now - 14 * 864e5), soon = new Date(+now + 75 * 864e5);
     var r = await Promise.all([
       sb.from("families").select("id,parent_name,email,phone,created_at").order("created_at", { ascending: false }),
       sb.from("students").select("id,family_id,name,grade,phone,google_email,classroom_status,classroom_error,meet_link,meeting_mode,schedule_note").order("created_at"),
@@ -50,6 +50,7 @@
     return f ? (f.parent_name || f.email) : (fallback || "Unknown");
   }
 
+  var calw = null;
   function render() {
     var now = Date.now();
     var upcoming = data.bookings.filter(function (b) { return new Date(b.starts_at) >= now && b.status === "booked"; });
@@ -70,8 +71,15 @@
         esc(famName(b.family_id, b.attendee_email)) + "</td><td>" + esc(b.note || "Late cancel (session used)") + "</td></tr>";
     }).join("") : '<tr><td colspan="4">Nothing needs attention.</td></tr>';
 
-    $("ad-upcoming").innerHTML = upcoming.length ? upcoming.map(function (b) {
-      return "<tr><td>" + when(b.starts_at) + "</td><td>" + esc(TYPES[b.event_type] || b.event_type) + "</td><td>" +
+    if (window.MMCal) {
+      if (!calw) calw = MMCal.create($("ad-cal"), { tz: TZ, onDay: function (k) {
+        Array.prototype.forEach.call(document.querySelectorAll("#ad-upcoming tr"), function (tr) { tr.classList.toggle("hl", !!k && tr.getAttribute("data-day") === k); });
+      } });
+      calw.setEvents(upcoming.map(function (b) { return { start: b.starts_at }; }));
+    }
+    var upSoon = upcoming.filter(function (b) { return new Date(b.starts_at) < now + 21 * 864e5; });
+    $("ad-upcoming").innerHTML = upSoon.length ? upSoon.map(function (b) {
+      return '<tr data-day="' + (window.MMCal ? MMCal.dayKey(b.starts_at, TZ) : "") + '"><td>' + when(b.starts_at) + "</td><td>" + esc(TYPES[b.event_type] || b.event_type) + "</td><td>" +
         esc(famName(b.family_id, b.attendee_email)) + '</td><td class="small">' + esc(b.attendee_email) + "</td></tr>";
     }).join("") : '<tr><td colspan="4">No sessions booked in the next 3 weeks.</td></tr>';
 

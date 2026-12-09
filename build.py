@@ -32,7 +32,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=16">{robots}
+<link rel="stylesheet" href="assets/site.css?v=17">{robots}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -411,7 +411,7 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
 
   <div class="card" id="mm-upcoming" hidden>
     <h3>Upcoming sessions</h3>
-    <ul id="mm-up-list" class="mm-up"></ul>
+    <div class="mm-up-wrap"><ul id="mm-up-list" class="mm-up"></ul><div id="mm-cal"></div></div>
     <p class="small" style="margin:6px 0 0">Cancel or reschedule at least 24 hours ahead and your session is returned or kept. Closer than that, the session is used.</p>
   </div>
 
@@ -449,7 +449,7 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
   </div>
 </div>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=18"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=1"></script>\n<script src="assets/portal.js?v=19"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
 
 PAGES["admin.html"] = ("Admin", """
 <section style="padding-top:36px"><div class="wrap admin-wrap">
@@ -471,6 +471,8 @@ PAGES["admin.html"] = ("Admin", """
 
   <div class="card"><h3>Needs attention</h3><div class="tbl-wrap"><table class="tbl">
     <thead><tr><th>When (PT)</th><th>Session</th><th>Family</th><th>Issue</th></tr></thead><tbody id="ad-flags"></tbody></table></div></div>
+
+  <div class="card"><h3>Calendar</h3><div class="ad-cal-wrap"><div id="ad-cal"></div><p class="small" id="ad-cal-hint">Tap a day to highlight its sessions in the list below. The number is how many sessions that day.</p></div></div>
 
   <div class="card"><h3>Upcoming sessions (next 3 weeks)</h3><div class="tbl-wrap"><table class="tbl">
     <thead><tr><th>When (PT)</th><th>Session</th><th>Family</th><th>Booked by</th></tr></thead><tbody id="ad-upcoming"></tbody></table></div></div>
@@ -500,7 +502,7 @@ PAGES["admin.html"] = ("Admin", """
   <div class="btn-row"><button class="btn btn-navy" type="submit">Save</button><button class="btn btn-outline" type="button" id="adj-cancel">Cancel</button></div>
 </form></dialog>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/admin.js?v=6"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=1"></script>\n<script src="assets/admin.js?v=7"></script>')
 
 PAGES["404.html"] = ("Page Not Found", page_head("Page not found", "That page moved when we rebuilt the site.") +
     '<section><div class="wrap center"><div class="btn-row" style="justify-content:center"><a class="btn btn-navy" href="index.html">Go to Home</a><a class="btn btn-outline" href="plans.html">See Tutoring Plans</a></div></div></section>')

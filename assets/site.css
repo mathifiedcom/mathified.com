@@ -184,3 +184,15 @@ header.site .lang-strip .wrap{display:block;min-height:0}
 #mm-profile-card.needs-info{border:2px solid var(--gold);background:var(--gold-soft)}
 
 .mm-up{list-style:none;margin:6px 0 4px;padding:0}.mm-up li{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid #e3e8ef}.mm-up li:first-child{border-top:0}.mm-up .btn-row{gap:6px;align-items:center}
+
+.mm-up-wrap{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}.mm-up-wrap .mm-up{flex:1 1 300px;min-width:0}.mm-up-wrap #mm-cal{flex:0 1 280px;min-width:250px}
+.mm-up li.hl,.tbl tr.hl td{background:#fff4cc}
+.mmcal{border:1px solid #e3e8ef;border-radius:12px;padding:10px;background:#fff;max-width:320px}
+.mmcal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.mmcal-nav{border:0;background:transparent;font-size:1.4rem;line-height:1;cursor:pointer;padding:2px 10px;color:#1f3a6b}
+.mmcal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.mmcal-dow{font-size:.72rem;color:#6b7686;padding:2px 0}
+.mmcal-day{position:relative;border:0;background:transparent;border-radius:8px;padding:7px 0;font:600 .85rem "Open Sans",sans-serif;color:#1f2d3d;cursor:pointer}
+.mmcal-day.has{background:#e6f0ff;color:#1f3a6b}.mmcal-day.today{outline:2px solid #c9a227}.mmcal-day.sel{background:#1f3a6b;color:#fff}
+.mmcal-n{position:absolute;top:0;right:3px;font-size:.62rem;font-style:normal}
+.ad-cal-wrap{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}.ad-cal-wrap #ad-cal{width:320px;max-width:100%}.ad-cal-wrap .small{flex:1 1 220px;margin:0}

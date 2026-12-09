@@ -28,17 +28,24 @@
     $("mm-add-cancel").hidden = count === 0;
   }
   var TYPE = { "member-session": "Tutoring session", "session-30": "30-minute session", "session-55": "55-minute session", "assessment": "Free assessment", "group": "Group session" };
+  var calw = null;
   async function loadUpcoming(user) {
     var r = await sb.from("bookings").select("cal_uid,event_type,starts_at").eq("family_id", user.id).eq("status", "booked")
       .gte("starts_at", new Date().toISOString()).order("starts_at");
     var list = r.data || [];
     $("mm-upcoming").hidden = !list.length;
+    if (window.MMCal) {
+      if (!calw) calw = MMCal.create($("mm-cal"), { onDay: function (k) {
+        Array.prototype.forEach.call(document.querySelectorAll("#mm-up-list li"), function (li) { li.classList.toggle("hl", !!k && li.getAttribute("data-day") === k); });
+      } });
+      calw.setEvents(list.map(function (x) { return { start: x.starts_at }; }));
+    }
     $("mm-up-list").innerHTML = list.map(function (x) {
       var when = new Date(x.starts_at);
       var txt = when.toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
       var far = when.getTime() - Date.now() >= 24 * 3600 * 1000;
       var ev = encodeURIComponent(x.event_type), uid = encodeURIComponent(x.cal_uid);
-      return "<li><span><strong>" + esc(txt) + "</strong> <span class=\"small\">" + esc(TYPE[x.event_type] || "Session") + "</span></span>" +
+      return '<li data-day="' + (window.MMCal ? MMCal.dayKey(x.starts_at) : "") + '"><span><strong>' + esc(txt) + "</strong> <span class=\"small\">" + esc(TYPE[x.event_type] || "Session") + "</span></span>" +
         '<span class="btn-row">' +
         (far ? '<a class="btn btn-outline btn-sm" href="book.html?e=' + ev + "&reschedule=" + uid + '">Reschedule</a>' : "") +
         '<a class="btn btn-outline btn-sm" href="book.html?cancel=' + uid + '">Cancel</a>' +
