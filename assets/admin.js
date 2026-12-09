@@ -106,7 +106,9 @@
             ((!mine.length || !s.meet_link || s.classroom_status === "error") ? '<button class="btn-sm" data-setup="' + s.id + '">Set up class + room</button>' : "") +
             (addSel.length ? '<select data-addto="' + s.id + '"><option value="">Add to shared class…</option>' +
               addSel.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + "</option>"; }).join("") + "</select>" : "") +
-            "</div>" : "");
+            "</div>" : "") +
+          '<div class="btn-row" style="margin:0 0 8px"><button class="btn-sm" data-chmail="' + s.id + '">Change Google email</button>' +
+          '<button class="btn-sm" data-rmstu="' + s.id + '">Remove student</button></div>';
       }).join("<br>") || '<span class="small">No students yet</span>';
       return "<tr><td><strong>" + esc(f.parent_name || "") + "</strong><br><span class=\"small\">" + esc(f.email) +
         (f.phone ? "<br>" + esc(f.phone) : "") + "</span></td><td>" + kids + '</td><td class="num-cell">' + (data.bal[f.id] || 0) +
@@ -175,6 +177,21 @@
     if (sid) cr({ action: "provision", student_id: sid }, function (d) {
       return "Class and Meet room ready" + (d.meet_restricted === false ? " (Meet room not locked to invite-only yet)" : "") + ".";
     });
+  });
+  document.addEventListener("click", function (e) {
+    var a = e.target.getAttribute && e.target.getAttribute("data-chmail");
+    var b = e.target.getAttribute && e.target.getAttribute("data-rmstu");
+    if (a) {
+      var st = data.students.find(function (x) { return x.id === a; });
+      var em = prompt("New Google email for " + st.name + ". The old invite and Meet room are removed and new ones are created.", st.google_email || "");
+      if (em && em.trim()) cr({ action: "change_email", student_id: a, email: em.trim() }, function () { return "Email changed. New class invite and Meet room created."; });
+    }
+    if (b) {
+      var s2 = data.students.find(function (x) { return x.id === b; });
+      if (confirm("Remove " + s2.name + "? This archives their private class, deletes their Meet room and removes the student. It cannot be undone.")) {
+        cr({ action: "remove_student", student_id: b }, function () { return "Student removed."; });
+      }
+    }
   });
   $("ad-newclass").addEventListener("click", function () {
     var ids = [].slice.call(document.querySelectorAll("[data-pick]:checked")).map(function (x) { return x.getAttribute("data-pick"); });

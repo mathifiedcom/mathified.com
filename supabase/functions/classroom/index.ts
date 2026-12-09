@@ -11,6 +11,8 @@
 //   {action:"provision", student_id}        family (paid) or admin: private class + invite + Meet room
 //   {action:"add_to_class", student_id, class_id}            admin: invite student to another class
 //   {action:"new_shared_class", name, student_ids:[...]}     admin: shared class, invite all
+//   {action:"change_email", student_id, email}  family or admin: swap Google address, redo class + room
+//   {action:"remove_student", student_id}       family or admin: remove from Google, archive class, delete row
 //   {action:"refresh"}                                       admin: mark joined students
 
 import postgres from "npm:postgres@3.4.5";
@@ -247,6 +249,58 @@ async function refresh() {
   return { result: "ok", checked: rows.length, joined };
 }
 
+// ---------- change email / remove student ----------
+// Takes a student out of Google: removes them (and pending invites) from every class,
+// deletes their Meet room event. Keeps the private class itself so it can be reused.
+async function unlink(s: any) {
+  const old = String(s.google_email ?? "").trim().toLowerCase();
+  const rows = await sql`select c.id, c.course_id, c.kind from public.class_members m
+    join public.classes c on c.id = m.class_id where m.student_id = ${s.id}`;
+  if (old) for (const c of rows) {
+    await g("DELETE", `https://classroom.googleapis.com/v1/courses/${c.course_id}/students/${encodeURIComponent(old)}`);
+    const inv = await g("GET", `https://classroom.googleapis.com/v1/invitations?courseId=${c.course_id}&userId=${encodeURIComponent(old)}`);
+    for (const i of inv.j?.invitations ?? []) await g("DELETE", `https://classroom.googleapis.com/v1/invitations/${i.id}`);
+  }
+  if (s.meet_event_id) await g("DELETE",
+    `https://www.googleapis.com/calendar/v3/calendars/primary/events/${s.meet_event_id}?sendUpdates=all`);
+  await sql`delete from public.class_members m using public.classes c
+    where m.class_id = c.id and m.student_id = ${s.id} and c.kind = 'shared'`;
+  await sql`update public.class_members set status = 'invited' where student_id = ${s.id}`;
+  await sql`update public.students set meet_link = null, meet_event_id = null,
+    classroom_status = 'none', classroom_error = null where id = ${s.id}`;
+  return rows;
+}
+
+async function ownStudent(studentId: string, user: { id: string; admin: boolean }) {
+  const [s] = await sql`select * from public.students where id = ${studentId}`;
+  if (!s) return { err: { result: "no_student" } };
+  if (!user.admin && s.family_id !== user.id) return { err: { result: "forbidden" } };
+  return { s };
+}
+
+async function changeEmail(studentId: string, email: string, user: { id: string; admin: boolean }) {
+  const { s, err } = await ownStudent(studentId, user);
+  if (err) return err;
+  const e = String(email ?? "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return { result: "bad_email" };
+  try { await unlink(s); } catch (x) { console.warn("unlink:", (x as Error).message); }
+  await sql`update public.students set google_email = ${e} where id = ${s.id}`;
+  return await provision(s.id, user);
+}
+
+async function removeStudent(studentId: string, user: { id: string; admin: boolean }) {
+  const { s, err } = await ownStudent(studentId, user);
+  if (err) return err;
+  let rows: any[] = [];
+  try { rows = await unlink(s); } catch (x) { console.warn("unlink:", (x as Error).message); }
+  for (const c of rows.filter((r) => r.kind === "private")) {
+    await g("PATCH", `https://classroom.googleapis.com/v1/courses/${c.course_id}?updateMask=courseState`, { courseState: "ARCHIVED" });
+    await sql`delete from public.classes where id = ${c.id}`;
+  }
+  await sql`delete from public.students where id = ${s.id}`;
+  return { result: "ok" };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method === "GET") { // health check: says whether the key is readable, never shows it
@@ -263,6 +317,8 @@ Deno.serve(async (req) => {
   const b = await req.json().catch(() => ({}));
   try {
     if (b.action === "provision") return reply(await provision(b.student_id, user));
+    if (b.action === "change_email") return reply(await changeEmail(b.student_id, b.email, user));
+    if (b.action === "remove_student") return reply(await removeStudent(b.student_id, user));
     if (!user.admin) return reply({ result: "forbidden" }, 403);
     if (b.action === "add_to_class") return reply(await addToClass(b.student_id, b.class_id));
     if (b.action === "new_shared_class") {

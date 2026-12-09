@@ -37,7 +37,8 @@
       });
       return "<li><strong>" + esc(s.name) + "</strong>" + (s.grade ? ", grade " + esc(s.grade) : "") +
         (s.google_email ? " (" + esc(s.google_email) + ")" : " (no Google email yet)") +
-        (extra ? '<div class="btn-row" style="margin-top:6px">' + extra + "</div>" : "") + "</li>";
+        (extra ? '<div class="btn-row" style="margin-top:6px">' + extra + "</div>" : "") +
+        '<div class="small" style="margin-top:4px"><a href="#" data-chmail="' + s.id + '">Change Google email</a> · <a href="#" data-rmstu="' + s.id + '">Remove student</a></div></li>';
     }).join("") || "<li>No students yet. Add one below.</li>";
     // Set up class + private Meet room for any student not done yet (server checks payment).
     var todo = students.filter(function (s) { return s.google_email && (s.classroom_status === "none" || !s.meet_link) && !tried[s.id]; });
@@ -47,6 +48,29 @@
     }
   }
   var tried = {};
+  document.addEventListener("click", async function (e) {
+    var a = e.target.getAttribute && e.target.getAttribute("data-chmail");
+    var b = e.target.getAttribute && e.target.getAttribute("data-rmstu");
+    if (!a && !b) return;
+    e.preventDefault();
+    var u = (await sb.auth.getUser()).data.user;
+    var body;
+    if (a) {
+      var em = prompt("New Google email for this student:");
+      if (!em || !em.trim()) return;
+      body = { action: "change_email", student_id: a, email: em.trim() };
+    } else {
+      if (!confirm("Remove this student? Their Google Classroom class and session room will be deleted.")) return;
+      body = { action: "remove_student", student_id: b };
+    }
+    $("mm-msg").textContent = "Updating…";
+    var r = await sb.functions.invoke("classroom", { body: body });
+    var d = r.data || {};
+    $("mm-msg").textContent = d.result === "ok" ? (a ? "Email changed. A new Classroom invite is on its way." : "Student removed.") :
+      d.result === "not_paid" ? "Email changed. The class and room are created once you have a plan or pack." :
+      d.result === "bad_email" ? "That email doesn't look right." : "Could not finish: " + (d.error || d.result || "try again");
+    load(u);
+  });
   async function setup(id) {
     var r = await sb.functions.invoke("classroom", { body: { action: "provision", student_id: id } });
     var d = r.data || {};
