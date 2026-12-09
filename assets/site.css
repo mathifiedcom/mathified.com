@@ -143,3 +143,4 @@ dialog::backdrop{background:rgba(21,43,77,.45)}
 .signin-card h2{font-size:clamp(1.8rem,5vw,2.4rem);margin:0 0 10px}
 .signin-lead{font-size:1.15rem;margin:0 0 4px}
 .signin-help{font-size:1.05rem;margin:14px 0 0}
+.page-head.compact+section{padding-top:20px}
