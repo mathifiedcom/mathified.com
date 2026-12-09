@@ -12,6 +12,13 @@
   };
   var note = document.getElementById("cal-note");
   if (note) note.textContent = NOTE[e];
+  var box = document.getElementById("cal-embed");
+  function block(html) {
+    if (note) note.textContent = "";
+    box.style.minHeight = "0";
+    box.innerHTML = '<div class="card center" style="max-width:560px;margin:0 auto">' + html + '</div>';
+  }
+  function init() {
   (function (C, A, L) { var p = function (a, ar) { a.q.push(ar); }; var d = C.document;
     C.Cal = C.Cal || function () { var cal = C.Cal; var ar = arguments;
       if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; }
@@ -22,4 +29,29 @@
   Cal("init", { origin: "https://app.cal.com" });
   Cal("inline", { elementOrSelector: "#cal-embed", calLink: "mathified/" + e, layout: "month_view" });
   Cal("ui", { hideEventTypeDetails: false, layout: "month_view" });
+  }
+  if (e !== "member-session" || !window.supabase) { init(); return; }
+  // Member sessions use credits, so only signed-in families with credits left can book here.
+  var sb = supabase.createClient(
+    "https://fijgmqeqgzhngewtsqhg.supabase.co",
+    "sb_publishable_KZd7iG67eWt_nXC5EhZu1Q_M_N3wMdx"
+  );
+  box.innerHTML = '<p class="center">Checking your sessions...</p>';
+  (async function () {
+    try {
+      var s = await sb.auth.getSession();
+      if (!s.data || !s.data.session) {
+        block('<h3>Sign in to book a plan or pack session</h3><p>Sign in with Google to see your sessions left and book.</p><p><a class="btn btn-gold" href="my-mathified.html">Sign in</a></p>');
+        return;
+      }
+      var bal = await sb.from("family_balance").select("credits_left").maybeSingle();
+      var left = (bal.data && bal.data.credits_left) || 0;
+      if (left <= 0) {
+        block('<h3>You have no sessions left</h3><p>Get a 5-session pack or a monthly plan to book more sessions, or book a single session below.</p><p><a class="btn btn-gold" href="plans.html">See plans and packs</a> <a class="btn btn-outline" href="book.html?e=session-55">Book a single session</a></p><p class="fine">Already paid? It can take a minute to show up. Refresh My Mathified, or email support@mathified.com.</p>');
+        return;
+      }
+      box.innerHTML = "";
+      init();
+    } catch (err) { box.innerHTML = ""; init(); }
+  })();
 })();
