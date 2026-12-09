@@ -94,7 +94,7 @@ CTA = """<section class="cta"><div class="wrap">
 PLANS = [
     ("planLite", "Mathified Lite", 105, 2, False,
      "Steady, consistent support for homework help, skill review and weekly check-ins.",
-     ["2 total hours every month", "Two 55-minute sessions a month", "Live, 1:1 online tutoring", "Personalized lesson plans", "Parent progress updates"]),
+     ["2 total hours every month", "Two 55-minute sessions a month", "Live, 1:1 sessions in Google Classroom", "Personalized lesson plans", "Parent progress updates"]),
     ("planStandard", "Mathified Standard", 155, 3, True,
      "Regular weekly math help for deeper support and steady progress.",
      ["3 total hours every month", "Flexible scheduling", "Live, 1:1 online tutoring", "Skill-building and homework help", "Google Classroom sessions"]),
