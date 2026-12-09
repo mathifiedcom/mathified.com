@@ -21,7 +21,7 @@ window.MATHIFIED_LINKS = {
     var url = L[a.getAttribute("data-link")];
     if (url) {
       // Signed-in parents: prefill their email at Stripe so they do not retype it.
-      if (url.indexOf("https://buy.stripe.com/") === 0) {
+      if (url.indexOf("https://buy.stripe.com/") === 0 || url.indexOf("https://billing.stripe.com/p/login/") === 0) {
         try { var em = localStorage.getItem("mm_email"); if (em) url += "?prefilled_email=" + encodeURIComponent(em); } catch (e) {}
       }
       a.href = url; a.removeAttribute("target");
