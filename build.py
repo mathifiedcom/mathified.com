@@ -224,19 +224,13 @@ PAGES["how-it-works.html"] = ("How It Works", f"""
 PAGES["about.html"] = ("About Us", f"""
 {page_head("About Us", "Every student learns best when they feel supported, understood and encouraged.")}
 <section><div class="wrap">
-<p class="prose" style="font-size:1.1rem">At Mathified, our team combines years of classroom experience, real-world leadership, and a passion for helping kids build confidence in math, one session at a time.</p>
+<p class="prose" style="font-size:1.1rem">Mathified combines years of classroom experience, real-world leadership, and a passion for helping kids build confidence in math, one session at a time.</p>
 <div class="team" style="margin-top:32px">
 <div class="card">
 <h3>Grace, Lead Math Educator</h3>
 <p>Grace is a lifelong "math nerd" with a Master's in Education, a Bachelor's degree in Biochemistry, and several years of classroom teaching experience. She homeschooled her children during the pandemic and understands how to break down difficult concepts into simple, supportive steps.</p>
 <p>Before becoming a teacher, Grace spent over a decade in leadership roles for national brands like Gap and Starbucks, and later served as General Manager for a regional restaurant chain. She ran her own restaurant business for 15 years, bringing the same commitment, discipline, and heart to Mathified that she brought to her teams.</p>
 <p>Her mix of academic expertise, teaching experience, and real-world leadership makes her an exceptional mentor for students who need clarity, confidence, and consistency in math.</p>
-</div>
-<div class="card">
-<h3>Lucia, Math &amp; ELA Tutor</h3>
-<p>Lucia brings a fresh, student-centered approach to tutoring. She holds an Associate of Arts in Social Science, is pursuing her Bachelor's in Education at UNLV, and excels in advanced math.</p>
-<p>For the past four summers, she has worked with the Wahine Project, helping K-12 students build confidence through surf lessons, teamwork, and mentorship. Students see her not just as a tutor, but as someone close to their world who genuinely understands them.</p>
-<p>Still a young student herself, Lucia brings energy, relatability, and a natural teaching talent that helps students feel comfortable, motivated, and engaged.</p>
 </div>
 </div></div></section>
 {CTA}
@@ -245,7 +239,7 @@ PAGES["about.html"] = ("About Us", f"""
 FAQ = [
  ("What ages and grade levels does Mathified support?", "<p>Grades K-12. Sessions are tailored to each student's current math level, classwork, and goals.</p>"),
  ("How does the 15-minute free assessment work?", "<p>We offer free assessments every Friday, 4:30 to 6:00 PM Pacific. You meet your tutor live for a quick diagnostic. We review:</p><ul><li>Current math classwork</li><li>Areas of strength</li><li>Any challenges</li><li>Your goals for support</li></ul>"),
- ("Do I get to choose my tutor?", "<p>Mathified pairs your student with the best available tutor based on grade level, schedule, and teaching style. Requests are accommodated when possible.</p>"),
+ ("Do I get to choose my tutor?", "<p>Right now every student works with Grace, our lead math educator. As we add tutors, we will pair each student by grade level, schedule, and teaching style.</p>"),
  ("How do monthly subscriptions work?", "<p>Each subscription includes a set number of tutoring hours per month. Each hour is one 55-minute session. Hours reset monthly. 30-minute sessions are available separately as single sessions.</p>"),
  ("How do I schedule sessions?", "<p>After signing up you get access to the booking calendar and can choose any available time slot that fits your schedule.</p>"),
  ("What platform do sessions use?", "<p>All tutoring runs through Google Classroom. Each student gets their own Google Classroom, and live sessions use Google Meet inside it. You open your session from the Join my session button on My Mathified, or from the link in your booking confirmation.</p>"),
