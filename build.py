@@ -415,8 +415,8 @@ PAGES["my-mathified.html"] = ("My Mathified", page_head("My Mathified", "Sign in
     <form id="mm-add" style="display:grid;gap:10px;margin-top:12px">
       <label>Student name <input name="name" required></label>
       <label>Grade <input name="grade" placeholder="e.g. 7"></label>
-      <label>Student's Google email (for Google Classroom) <input name="google_email" type="email" placeholder="student@gmail.com"></label>
-      <p class="small"><strong>Please use a personal Google account, not a school account.</strong> Accounts issued by your child\u2019s school are managed by the school, which blocks outside invitations, so we can\u2019t set up Google Classroom or the session room for them. A Gmail address works, or any Google account you created yourself.</p>
+      <p class="note small" style="margin:6px 0 0"><strong>Use a personal Google account, not a school account.</strong> Accounts issued by your child\u2019s school are managed by the school, which blocks outside invitations, so we can\u2019t set up Google Classroom or the session room for them. A Gmail address works, or any Google account you created yourself.</p>
+      <label>Student's personal Google email (for Google Classroom) <input name="google_email" type="email" placeholder="student@gmail.com"></label>
       <p class="small">No Google account? <a href="https://accounts.google.com/signup" target="_blank" rel="noopener">Create one</a>. Students under 13 need a parent-managed account through <a href="https://families.google/familylink/" target="_blank" rel="noopener">Google Family Link</a>.</p>
       <button class="btn btn-navy" type="submit">Add Student</button>
       <p id="mm-msg" class="small" role="status"></p>
@@ -424,7 +424,7 @@ PAGES["my-mathified.html"] = ("My Mathified", page_head("My Mathified", "Sign in
   </div>
 </div>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=8"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=9"></script>')
 
 PAGES["admin.html"] = ("Admin", """
 <section style="padding-top:36px"><div class="wrap admin-wrap">
