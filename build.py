@@ -32,7 +32,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=11">{robots}
+<link rel="stylesheet" href="assets/site.css?v=12">{robots}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -145,6 +145,7 @@ PAGES["index.html"] = ("Mathified", f"""
   </div>
   <div class="hero-mark">{LOGO}</div>
 </div></section>
+<section class="lang-banner"><div class="wrap center"><p><strong>Bilingual tutor: English and Spanish.</strong> Grace also speaks Portuguese, so families who prefer another language are always welcome. <span class="es">Tutoría de matemáticas en inglés y español.</span></p></div></section>
 <section><div class="wrap center">
   <h2>How it works</h2>
   <p class="sub">Three simple steps from first call to real confidence.</p>
@@ -168,6 +169,7 @@ PAGES["index.html"] = ("Mathified", f"""
 
 PAGES["plans.html"] = ("Tutoring Plans", f"""
 {page_head("Tutoring Plans", "Monthly memberships, single sessions and packs. All tutoring is live and runs through Google Classroom.")}
+<section class="lang-banner"><div class="wrap center"><p><strong>Bilingual tutor: English and Spanish.</strong> Grace also speaks Portuguese, so families who prefer another language are always welcome. <span class="es">Tutoría de matemáticas en inglés y español.</span></p></div></section>
 <section><div class="wrap">
   <h2 class="center">Mathified Plus+ monthly plans</h2>
   <p class="sub center">Hours reset on your monthly billing date. Each plan hour is one 55-minute session. Sibling discounts available; <a href="contact.html">contact us</a> for details.</p>
@@ -232,7 +234,7 @@ PAGES["about.html"] = ("About Us", f"""
 <div class="card">
 <h3>Grace, Lead Math Educator</h3>
 <p>Grace is a lifelong "math nerd" with a Master's in Education from the University of Nevada, Las Vegas (UNLV), a Bachelor of Science in Biology from Hawaii Pacific University, and several years of classroom teaching experience. She homeschooled her children during the pandemic and understands how to break down difficult concepts into simple, supportive steps.</p>
-<p>Before becoming a teacher, Grace spent over a decade in leadership roles for national brands like Gap and Starbucks, and later served as General Manager for a regional restaurant chain. She ran her own restaurant business for 15 years, bringing the same commitment, discipline, and heart to Mathified that she brought to her teams.</p>
+<p>Before becoming a teacher, Grace spent over a decade in leadership roles for national brands like Gap and Starbucks, and later served as General Manager for a regional restaurant chain. She ran her own restaurant and catering business for 15 years, bringing the same commitment, discipline, and heart to Mathified that she brought to her teams.</p>
 <p><strong>Grace is bilingual in English and Spanish and also speaks Portuguese.</strong> She has lived abroad with her family in Portugal and works with Mathified families around the world, so she is comfortable teaching students across time zones, cultures, and languages. Parents who prefer to communicate in Spanish or Portuguese are always welcome, and students can ask questions in whichever language feels most natural.</p>
 <p>Her mix of academic expertise, teaching experience, and real-world leadership makes her an exceptional mentor for students who need clarity, confidence, and consistency in math.</p>
 </div>

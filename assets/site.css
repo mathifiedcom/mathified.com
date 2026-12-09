@@ -146,3 +146,5 @@ dialog::backdrop{background:rgba(21,43,77,.45)}
 .page-head.compact+section{padding-top:20px}
 
 .fine{font-size:.78rem;color:var(--muted);margin:10px 0 0;text-align:center;line-height:1.35}
+
+.lang-banner{background:var(--navy);color:#fff;padding:14px 0}.lang-banner p{margin:0;font-size:1.02rem;line-height:1.4}.lang-banner strong{color:var(--gold)}.lang-banner .es{display:block;font-size:.9rem;opacity:.85;margin-top:2px}
