@@ -28,18 +28,25 @@
     box.innerHTML = '<iframe title="Cancel session" src="https://app.cal.com/booking/' + cancelUid + '?cancel=true&embed=true" style="width:100%;height:640px;border:0;border-radius:12px"></iframe>' +
       '<p id="cal-cx" class="center small" style="margin-top:12px"></p>';
     // Step tracker. Steps advance only on real events: Cal.com messages, then our database showing the change.
-    var cx = document.getElementById("cal-cx"), prog = null;
-    if (window.MMProg) prog = MMProg.create(cx.parentNode, ["Confirm the cancellation above", "Cancelling and updating your balance", "Done"], { before: cx, hint: "Usually a few seconds" });
+    var cx = document.getElementById("cal-cx"), prog = null, leaving = false;
+    if (window.MMProg) prog = MMProg.create(cx.parentNode, ["Confirm the cancellation above", "Cancelled by Cal.com", "Opening My Mathified"], { before: cx, hint: "Usually a few seconds" });
     window.__calMsgs = [];
     window.addEventListener("message", function (ev) {
       var h = ""; try { h = new URL(ev.origin).hostname; } catch (x) {}
       if (!/cal\.com$/.test(h)) return;
       var s = ""; try { s = typeof ev.data === "string" ? ev.data : JSON.stringify(ev.data); } catch (x) {}
       window.__calMsgs.push(s.slice(0, 300));
-      if (prog && /cancel/i.test(s) && !/__iframeReady|__dimensionChanged|linkReady/i.test(s)) prog.set(1);
+      if (/"type":"bookingCancelled"/.test(s) && !leaving) {
+        // Cal.com confirmed the cancellation. Our database hears about it a few seconds later, so go back now
+        // and let My Mathified show the sync while it catches up.
+        leaving = true;
+        try { sessionStorage.setItem("mm_pending", String(Date.now())); } catch (x) {}
+        if (prog) { prog.set(2); prog.note("Cancelled. Your balance will update in a moment."); }
+        setTimeout(function () { location.href = "my-mathified.html"; }, 900);
+      }
     });
     var frame = box.querySelector("iframe"), loads = 0;
-    if (frame) frame.addEventListener("load", function () { loads++; window.__calMsgs.push("iframe load " + loads); if (loads >= 2 && prog) prog.set(1); });
+    if (frame) frame.addEventListener("load", function () { loads++; window.__calMsgs.push("iframe load " + loads);  });
     // Once Cal.com cancels it, our database updates within seconds (webhook). Watch for that, then go back.
     if (window.supabase) {
       var sbx = supabase.createClient("https://fijgmqeqgzhngewtsqhg.supabase.co", "sb_publishable_KZd7iG67eWt_nXC5EhZu1Q_M_N3wMdx");
@@ -47,8 +54,8 @@
         if (++tries > 600) { clearInterval(timer); return; }
         try {
           var r = await sbx.from("bookings").select("status").eq("cal_uid", cancelUid).maybeSingle();
-          if (r.data && r.data.status !== "booked") {
-            clearInterval(timer);
+          if (r.data && r.data.status !== "booked" && !leaving) {
+            clearInterval(timer); leaving = true;
             if (prog) prog.finish("Session cancelled. Taking you back to My Mathified…");
             else if (cx) cx.innerHTML = "<strong>Session cancelled.</strong> Taking you back to My Mathified&hellip;";
             setTimeout(function () { location.href = "my-mathified.html"; }, 900);
