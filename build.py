@@ -145,7 +145,7 @@ PAGES["index.html"] = ("Mathified", f"""
   </div>
   <div class="hero-mark">{LOGO}</div>
 </div></section>
-<section class="lang-banner"><div class="wrap center"><p><strong>Bilingual tutor: English and Spanish.</strong> Grace also speaks Portuguese, so families who prefer another language are always welcome. <span class="es">Tutoría de matemáticas en inglés y español.</span></p></div></section>
+<section class="lang-banner"><div class="wrap center"><p><strong>Bilingual tutor: English and Spanish.</strong> Families who prefer another language are always welcome. <span class="es">Tutoría de matemáticas en inglés y español.</span></p></div></section>
 <section><div class="wrap center">
   <h2>How it works</h2>
   <p class="sub">Three simple steps from first call to real confidence.</p>
@@ -169,7 +169,7 @@ PAGES["index.html"] = ("Mathified", f"""
 
 PAGES["plans.html"] = ("Tutoring Plans", f"""
 {page_head("Tutoring Plans", "Monthly memberships, single sessions and packs. All tutoring is live and runs through Google Classroom.")}
-<section class="lang-banner"><div class="wrap center"><p><strong>Bilingual tutor: English and Spanish.</strong> Grace also speaks Portuguese, so families who prefer another language are always welcome. <span class="es">Tutoría de matemáticas en inglés y español.</span></p></div></section>
+<section class="lang-banner"><div class="wrap center"><p><strong>Bilingual tutor: English and Spanish.</strong> Families who prefer another language are always welcome. <span class="es">Tutoría de matemáticas en inglés y español.</span></p></div></section>
 <section><div class="wrap">
   <h2 class="center">Mathified Plus+ monthly plans</h2>
   <p class="sub center">Hours reset on your monthly billing date. Each plan hour is one 55-minute session. Sibling discounts available; <a href="contact.html">contact us</a> for details.</p>
