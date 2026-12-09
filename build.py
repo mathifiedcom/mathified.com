@@ -49,7 +49,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
   <div class="cols">
     <div>
       <h4>Mathified</h4>
-      <p>Personalized one-on-one online math tutoring for grades K-12. Sessions on Google Meet.</p>
+      <p>Personalized one-on-one online math tutoring for grades K-12. Sessions run through Google Classroom.</p>
       <p><a href="mailto:support@mathified.com">support@mathified.com</a></p>
       <div class="social">
         <a href="https://www.facebook.com/mathified" target="_blank" rel="noopener">Facebook</a>
@@ -96,13 +96,13 @@ PLANS = [
      ["2 total hours every month", "Two 55-minute sessions a month", "Live, 1:1 online tutoring", "Personalized lesson plans", "Parent progress updates"]),
     ("planStandard", "Mathified Standard", 155, 3, True,
      "Regular weekly math help for deeper support and steady progress.",
-     ["3 total hours every month", "Flexible scheduling", "Live, 1:1 online tutoring", "Skill-building and homework help", "Google Meet sessions"]),
+     ["3 total hours every month", "Flexible scheduling", "Live, 1:1 online tutoring", "Skill-building and homework help", "Google Classroom sessions"]),
     ("planCore", "Mathified Core", 210, 4, False,
      "Consistent weekly 55-minute support with personalized instruction.",
-     ["4 total hours every month", "Weekly 55-minute session most common", "Personalized instruction", "Google Meet with screen sharing and iPad"]),
+     ["4 total hours every month", "Weekly 55-minute session most common", "Personalized instruction", "Google Classroom with screen sharing and iPad"]),
     ("planIntensive", "Mathified Intensive", 315, 6, False,
      "Strong, consistent support for struggling learners, test prep or accelerated growth.",
-     ["6 total hours every month", "55-minute sessions recommended", "Weekly progress reviews", "Google Meet sessions"]),
+     ["6 total hours every month", "55-minute sessions recommended", "Weekly progress reviews", "Google Classroom sessions"]),
 ]
 
 def plan_cards():
@@ -124,7 +124,7 @@ def plan_cards():
 
 HOW_STEPS = """<div class="grid g3">
 <div class="card"><div class="num">1</div><h3>Book a Free Assessment</h3><p>We start with a friendly 15-minute session to get to know your student, identify challenges, and understand what they need. We offer free assessments every Friday, 4:30 to 6:00 PM Pacific.</p></div>
-<div class="card"><div class="num">2</div><h3>Start One-on-One Sessions</h3><p>Your student meets online with their tutor. No commute, no stress, just clear and patient support.</p></div>
+<div class="card"><div class="num">2</div><h3>Start One-on-One Sessions</h3><p>Your student meets online with their tutor in their own Google Classroom. No commute, no stress, just clear and patient support.</p></div>
 <div class="card"><div class="num">3</div><h3>Track Progress and Build Confidence</h3><p>We regularly assess improvement and help your student feel more capable and confident with math.</p></div>
 </div>"""
 
@@ -135,6 +135,7 @@ PAGES["index.html"] = ("Mathified", f"""
   <div>
     <h1>Personalized Online Math Tutoring That Builds Confidence</h1>
     <p class="lead">Math doesn't have to feel stressful. With personalized one-on-one online tutoring, your student gets the clarity and confidence they deserve.</p>
+    <p class="lead" style="margin-top:-6px"><strong>Every session runs through Google Classroom</strong>, the platform students and parents already know.</p>
     <div class="btn-row">
       <a class="btn btn-gold" data-link="assessment" href="contact.html">Book a Free 15-Minute Assessment</a>
       <a class="btn btn-outline" href="plans.html">View Tutoring Plans</a>
@@ -156,7 +157,7 @@ PAGES["index.html"] = ("Mathified", f"""
 <section><div class="wrap">
   <div class="grid g3">
     <div><h3>Grades K-12</h3><p>Sessions are tailored to each student's current level, classwork and goals.</p></div>
-    <div><h3>Live on Google Meet</h3><p>Screen sharing and iPad writing tools for clear, step-by-step explanations.</p></div>
+    <div><h3>Run through Google Classroom</h3><p>Every student gets their own Google Classroom. Live sessions use Google Meet with screen sharing and iPad writing tools for clear, step-by-step explanations.</p></div>
     <div><h3>Bring any homework</h3><p>Homework, test prep, class assignments and skill-building are all welcome in every session.</p></div>
   </div>
 </div></section>
@@ -164,7 +165,7 @@ PAGES["index.html"] = ("Mathified", f"""
 """)
 
 PAGES["plans.html"] = ("Tutoring Plans", f"""
-{page_head("Tutoring Plans", "Monthly memberships, single sessions and packs. All tutoring is live on Google Meet.")}
+{page_head("Tutoring Plans", "Monthly memberships, single sessions and packs. All tutoring is live and runs through Google Classroom.")}
 <section><div class="wrap">
   <h2 class="center">Mathified Plus+ monthly plans</h2>
   <p class="sub center">Hours reset on your monthly billing date. Each plan hour is one 55-minute session. Sibling discounts available; <a href="contact.html">contact us</a> for details.</p>
@@ -212,7 +213,7 @@ PAGES["how-it-works.html"] = ("How It Works", f"""
 <div class="prose" style="margin-top:40px">
 <h2>What to expect</h2>
 <ul>
-<li>All sessions are live on Google Meet: private 1:1 with a Mathified tutor. Your booking confirmation includes the session link.</li>
+<li>All sessions run through Google Classroom: live, private 1:1 with a Mathified tutor. Each student has their own Google Classroom, and the Join my session button on My Mathified opens the live session.</li>
 <li>Have a stable internet connection, a working camera and microphone, and the schoolwork you want to cover.</li>
 <li>Reschedule or cancel at least 24 hours before a session starts.</li>
 </ul>
@@ -243,11 +244,11 @@ PAGES["about.html"] = ("About Us", f"""
 
 FAQ = [
  ("What ages and grade levels does Mathified support?", "<p>Grades K-12. Sessions are tailored to each student's current math level, classwork, and goals.</p>"),
- ("How does the 15-minute free assessment work?", "<p>We offer free assessments every Friday, 4:30 to 6:00 PM Pacific. You meet your tutor on Google Meet for a quick diagnostic. We review:</p><ul><li>Current math classwork</li><li>Areas of strength</li><li>Any challenges</li><li>Your goals for support</li></ul>"),
+ ("How does the 15-minute free assessment work?", "<p>We offer free assessments every Friday, 4:30 to 6:00 PM Pacific. You meet your tutor live for a quick diagnostic. We review:</p><ul><li>Current math classwork</li><li>Areas of strength</li><li>Any challenges</li><li>Your goals for support</li></ul>"),
  ("Do I get to choose my tutor?", "<p>Mathified pairs your student with the best available tutor based on grade level, schedule, and teaching style. Requests are accommodated when possible.</p>"),
  ("How do monthly subscriptions work?", "<p>Each subscription includes a set number of tutoring hours per month. Each hour is one 55-minute session. Hours reset monthly. 30-minute sessions are available separately as single sessions.</p>"),
  ("How do I schedule sessions?", "<p>After signing up you get access to the booking calendar and can choose any available time slot that fits your schedule.</p>"),
- ("What platform do sessions use?", "<p>All tutoring takes place on Google Meet. Your booking confirmation and reminders include your session link.</p>"),
+ ("What platform do sessions use?", "<p>All tutoring runs through Google Classroom. Each student gets their own Google Classroom, and live sessions use Google Meet inside it. You open your session from the Join my session button on My Mathified, or from the link in your booking confirmation.</p>"),
  ("Is homework support included?", "<p>Yes. Students can bring homework, test prep, class assignments, and skill-building questions to any session.</p>"),
  ("Can I cancel or reschedule a session?", "<p>Yes. You may cancel or reschedule up to 24 hours before the session start time. Cancellations with less than 24 hours' notice count as a used session.</p>"),
  ("Do unused tutoring hours roll over?", "<p>Not at this time. Hours renew on your monthly billing date.</p>"),
@@ -264,7 +265,7 @@ PAGES["contact.html"] = ("Contact", f"""
 {page_head("Contact Us", "Questions about plans, scheduling or your account? We're here to help.")}
 <section><div class="wrap"><div class="grid g3">
 <div class="card"><h3>Email</h3><p>The fastest way to reach us. We reply within one business day.</p><a class="btn btn-navy" href="mailto:support@mathified.com">support@mathified.com</a></div>
-<div class="card"><h3>Free assessment</h3><p>Pick a time for a free 15-minute session on Google Meet. We offer free assessments every Friday, 4:30 to 6:00 PM Pacific.</p><a class="btn btn-gold" data-link="assessment" href="contact.html">Book Free Assessment</a></div>
+<div class="card"><h3>Free assessment</h3><p>Pick a time for a free 15-minute live session. We offer free assessments every Friday, 4:30 to 6:00 PM Pacific.</p><a class="btn btn-gold" data-link="assessment" href="contact.html">Book Free Assessment</a></div>
 <div class="card"><h3>Current subscribers</h3><p>Book an included session, or update payment details, change or cancel your plan.</p>
 <a class="btn btn-outline" data-link="bookSubscriber" href="contact.html" style="margin-bottom:10px">Book a Session</a>
 <a class="btn btn-outline" data-link="customerPortal" href="contact.html">Manage My Plan</a></div>
@@ -275,7 +276,7 @@ PAGES["terms.html"] = ("Terms of Service", page_head("Terms of Service") + """
 <section><div class="wrap prose">
 <p>Welcome to Mathified.com. By using our website, booking services, or purchasing a subscription, you agree to the following Terms of Service. Please read them carefully.</p>
 <h2>1. Overview</h2>
-<p>Mathified.com ("Mathified," "we," "our," "us") provides online math tutoring services for K-12 students. All tutoring sessions are delivered virtually using Google Meet.</p>
+<p>Mathified.com ("Mathified," "we," "our," "us") provides online math tutoring services for K-12 students. All tutoring sessions are delivered virtually through Google Classroom and Google Meet.</p>
 <p>By accessing or using our services, you confirm that you are at least 18 years old or are using the services under the supervision of a parent or guardian.</p>
 <h2>2. Tutoring Services</h2>
 <p>Mathified provides:</p>
@@ -300,7 +301,7 @@ PAGES["terms.html"] = ("Terms of Service", page_head("Terms of Service") + """
 <p>Each subscription plan includes a fixed number of tutoring hours per month.</p>
 <ul><li>Hours do not roll over to the next month</li><li>Hours reset on the billing date</li><li>Each plan hour is one 55-minute session. 30-minute sessions are sold only as single sessions and are not part of any plan.</li></ul>
 <h2>6. Technology Requirements</h2>
-<p>Students are responsible for having a stable internet connection, a working camera and microphone, access to Google Meet, and any schoolwork or materials needed for the session. Mathified is not responsible for technical issues on the customer's side.</p>
+<p>Students are responsible for having a stable internet connection, a working camera and microphone, access to Google Classroom and Google Meet, and any schoolwork or materials needed for the session. Mathified is not responsible for technical issues on the customer's side.</p>
 <h2>7. Student Safety &amp; Conduct</h2>
 <p>Mathified tutors maintain a professional learning environment. We reserve the right to pause or discontinue services if a student or parent behaves inappropriately, disrupts sessions, or violates safety policies.</p>
 <h2>8. Content Ownership</h2>
@@ -351,7 +352,7 @@ PAGES["privacy.html"] = ("Privacy Policy", page_head("Privacy Policy", "Last upd
 </ul>
 <p>We do not sell personal information, and we do not use it for targeted advertising.</p>
 <h2>Service providers</h2>
-<p>We share information only with the providers that help us run the service: Stripe (payments), Cal.com (scheduling), Google Workspace and Google Meet (email and video sessions), and GitHub Pages (website hosting). Each processes data under its own privacy terms.</p>
+<p>We share information only with the providers that help us run the service: Stripe (payments), Cal.com (scheduling), Google Workspace, Google Classroom and Google Meet (email, classrooms and video sessions), and GitHub Pages (website hosting). Each processes data under its own privacy terms.</p>
 <h2>Children's information</h2>
 <p>Accounts are created and managed by parents or guardians. We collect only the student information needed to tutor effectively, and a parent or guardian may review or delete it at any time by contacting us.</p>
 <h2>Retention and security</h2>
