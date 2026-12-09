@@ -76,7 +76,7 @@
       n++;
       try {
         var l = await loadUpcoming(user);
-        var bal = await sb.from("family_balance").select("credits_left").maybeSingle();
+        var bal = await sb.from("family_balance").select("credits_left").eq("family_id", user.id).maybeSingle();
         $("mm-credits").textContent = (bal.data && bal.data.credits_left) || 0;
         if (sig(l) !== s0) { clearInterval(iv); bar.textContent = "Your sessions are up to date."; setTimeout(function () { bar.remove(); }, 3000); return; }
       } catch (e) {}
@@ -89,7 +89,7 @@
     var m = user.user_metadata || {};
     $("mm-name").textContent = m.full_name || m.name || user.email;
     $("mm-email").textContent = user.email;
-    var bal = await sb.from("family_balance").select("credits_left").maybeSingle();
+    var bal = await sb.from("family_balance").select("credits_left").eq("family_id", user.id).maybeSingle();
     $("mm-credits").textContent = (bal.data && bal.data.credits_left) || 0;
     var list0 = await loadUpcoming(user);
     if (!syncStarted) { syncStarted = true; watchPending(user, list0); }
@@ -103,7 +103,7 @@
       pf.terms.checked = !!fam.data.terms_accepted_at; pf.dataset.termsAt = fam.data.terms_accepted_at || "";
       profileView(!!(fam.data.parent_name && fam.data.phone && fam.data.terms_accepted_at));
     }
-    var st = await sb.from("students").select("id,name,grade,phone,google_email,classroom_status,meet_link,meeting_mode,schedule_note").order("created_at");
+    var st = await sb.from("students").select("id,name,grade,phone,google_email,classroom_status,meet_link,meeting_mode,schedule_note").eq("family_id", user.id).order("created_at");
     var cm = await sb.from("class_members").select("student_id,status,classes(name,link,kind)");
     var students = st.data || [];
     $("mm-students").innerHTML = students.map(function (s) {

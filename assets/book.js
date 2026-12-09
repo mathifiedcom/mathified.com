@@ -87,10 +87,10 @@
       try {
         var hit = false;
         if (resUid) {
-          var r1 = await sb.from("bookings").select("cal_uid").eq("cal_uid", resUid).maybeSingle();
+          var r1 = await sb.from("bookings").select("cal_uid").eq("cal_uid", resUid).eq("status", "booked").maybeSingle();
           hit = !r1.error && !r1.data;
         } else {
-          var r2 = await sb.from("bookings").select("cal_uid").eq("status", "booked").gt("created_at", t0).limit(1);
+          var r2 = await sb.from("bookings").select("cal_uid").eq("family_id", who.id).eq("status", "booked").gt("created_at", t0).limit(1);
           hit = !r2.error && r2.data && r2.data.length > 0;
         }
         if (hit) { clearInterval(poll); go(); }
@@ -112,8 +112,8 @@
       var sess = s.data && s.data.session;
       if (sess) {
         var m = sess.user.user_metadata || {};
-        who = { email: sess.user.email, name: m.full_name || m.name || "" };
-        var st = await sb.from("students").select("name,google_email").order("created_at");
+        who = { id: sess.user.id, email: sess.user.email, name: m.full_name || m.name || "" };
+        var st = await sb.from("students").select("name,google_email").eq("family_id", sess.user.id).order("created_at");
         who.students = (st.data || []).filter(function (x) { return x.google_email; });
       }
       if (gated) {
@@ -122,7 +122,7 @@
           block('<h3>Sign in to book a plan or pack session</h3><p>Sign in with Google to see your sessions left and book.</p><p><a class="btn btn-gold" href="my-mathified.html">Sign in</a></p>');
           return;
         }
-        var bal = await sb.from("family_balance").select("credits_left").maybeSingle();
+        var bal = await sb.from("family_balance").select("credits_left").eq("family_id", sess.user.id).maybeSingle();
         var left = (bal.data && bal.data.credits_left) || 0;
         if (left <= 0) {
           block('<h3>You have no sessions left</h3><p>Get a 5-session pack or a monthly plan to book more sessions, or book a single session below.</p><p><a class="btn btn-gold" href="plans.html">See plans and packs</a> <a class="btn btn-outline" href="book.html?e=session-55">Book a single session</a></p><p class="fine">Already paid? It can take a minute to show up. Refresh My Mathified, or email support@mathified.com.</p>');
