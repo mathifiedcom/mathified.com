@@ -423,7 +423,7 @@ PAGES["my-mathified.html"] = ("My Mathified", page_head("My Mathified", "Sign in
   </div>
 </div>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=3"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=4"></script>')
 
 PAGES["admin.html"] = ("Admin", """
 <section style="padding-top:36px"><div class="wrap admin-wrap">
@@ -451,6 +451,8 @@ PAGES["admin.html"] = ("Admin", """
 
   <div class="card"><h3>Families</h3><div class="tbl-wrap"><table class="tbl">
     <thead><tr><th>Parent</th><th>Students</th><th>Sessions left</th><th></th></tr></thead><tbody id="ad-families"></tbody></table></div></div>
+  <div class="btn-row" style="margin:8px 0 24px"><button class="btn-sm" id="ad-newclass" type="button">Put ticked students in a shared class</button>
+    <button class="btn-sm" id="ad-joined" type="button">Check who joined Classroom</button></div>
 
   <div class="card"><h3>Past 2 weeks: mark completed or no-show</h3><div class="tbl-wrap"><table class="tbl">
     <thead><tr><th>When (PT)</th><th>Session</th><th>Family</th><th>Status</th></tr></thead><tbody id="ad-recent"></tbody></table></div></div>
@@ -472,7 +474,7 @@ PAGES["admin.html"] = ("Admin", """
   <div class="btn-row"><button class="btn btn-navy" type="submit">Save</button><button class="btn btn-outline" type="button" id="adj-cancel">Cancel</button></div>
 </form></dialog>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/admin.js?v=1"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/admin.js?v=2"></script>')
 
 PAGES["404.html"] = ("Page Not Found", page_head("Page not found", "That page moved when we rebuilt the site.") +
     '<section><div class="wrap center"><div class="btn-row" style="justify-content:center"><a class="btn btn-navy" href="index.html">Go to Home</a><a class="btn btn-outline" href="plans.html">See Tutoring Plans</a></div></div></section>')

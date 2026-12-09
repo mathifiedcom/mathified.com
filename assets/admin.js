@@ -26,17 +26,20 @@
     var now = new Date(), past = new Date(now - 14 * 864e5), soon = new Date(+now + 21 * 864e5);
     var r = await Promise.all([
       sb.from("families").select("id,parent_name,email,phone,created_at").order("created_at", { ascending: false }),
-      sb.from("students").select("id,family_id,name,grade,google_email,classroom_status").order("created_at"),
+      sb.from("students").select("id,family_id,name,grade,google_email,classroom_status,classroom_error,meet_link").order("created_at"),
       sb.from("family_balance").select("family_id,credits_left"),
       sb.from("bookings").select("id,family_id,cal_uid,event_type,starts_at,status,attendee_email,note")
         .gte("starts_at", past.toISOString()).lte("starts_at", soon.toISOString()).order("starts_at"),
       sb.from("credit_ledger").select("family_id,delta,kind,expires_at,note,created_at").order("created_at", { ascending: false }).limit(30),
-      sb.from("pending_credits").select("email,delta,kind,expires_at,created_at").order("created_at", { ascending: false })
+      sb.from("pending_credits").select("email,delta,kind,expires_at,created_at").order("created_at", { ascending: false }),
+      sb.from("classes").select("id,name,kind,link").order("created_at"),
+      sb.from("class_members").select("class_id,student_id,status,note")
     ]);
     var err = r.find(function (x) { return x.error; });
     if (err) { $("ad-msg").textContent = "Could not load: " + err.error.message; return; }
     data.families = r[0].data; data.students = r[1].data; data.bookings = r[3].data;
     data.ledger = r[4].data; data.pending = r[5].data;
+    data.classes = r[6].data; data.members = r[7].data;
     data.bal = {}; r[2].data.forEach(function (b) { data.bal[b.family_id] = b.credits_left; });
     data.fam = {}; data.families.forEach(function (f) { data.fam[f.id] = f; });
     render();
@@ -82,8 +85,24 @@
 
     $("ad-families").innerHTML = data.families.length ? data.families.map(function (f) {
       var kids = data.students.filter(function (s) { return s.family_id === f.id; }).map(function (s) {
-        return esc(s.name) + (s.grade ? " (gr " + esc(s.grade) + ")" : "") +
-          (s.google_email ? "" : ' <span class="flag">no Google email</span>');
+        var mine = data.members.filter(function (m) { return m.student_id === s.id; });
+        var cls = mine.map(function (m) {
+          var c = data.classes.find(function (x) { return x.id === m.class_id; }) || {};
+          return '<a href="' + esc(c.link) + '" target="_blank" rel="noopener">' + esc(c.kind === "shared" ? c.name : "Class") + "</a> " +
+            (m.status === "joined" ? "joined" : m.status === "error" ? '<span class="flag" title="' + esc(m.note) + '">error</span>' : "invited");
+        }).join(", ");
+        var addSel = data.classes.filter(function (c) { return c.kind === "shared" && !mine.some(function (m) { return m.class_id === c.id; }); });
+        return '<label class="small"><input type="checkbox" data-pick="' + s.id + '"' + (s.google_email ? "" : " disabled") + "> </label>" +
+          esc(s.name) + (s.grade ? " (gr " + esc(s.grade) + ")" : "") +
+          (s.google_email ? "" : ' <span class="flag">no Google email</span>') +
+          (s.classroom_status === "error" ? ' <span class="flag" title="' + esc(s.classroom_error) + '">class error</span>' : "") +
+          '<div class="small">' + (cls || "No class yet") +
+          (s.meet_link ? ' · <a href="' + esc(s.meet_link) + '" target="_blank" rel="noopener">Meet room</a>' : "") + "</div>" +
+          (s.google_email ? '<div class="btn-row" style="margin:4px 0 8px">' +
+            ((!mine.length || !s.meet_link || s.classroom_status === "error") ? '<button class="btn-sm" data-setup="' + s.id + '">Set up class + room</button>' : "") +
+            (addSel.length ? '<select data-addto="' + s.id + '"><option value="">Add to shared class…</option>' +
+              addSel.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + "</option>"; }).join("") + "</select>" : "") +
+            "</div>" : "");
       }).join("<br>") || '<span class="small">No students yet</span>';
       return "<tr><td><strong>" + esc(f.parent_name || "") + "</strong><br><span class=\"small\">" + esc(f.email) +
         (f.phone ? "<br>" + esc(f.phone) : "") + "</span></td><td>" + kids + '</td><td class="num-cell">' + (data.bal[f.id] || 0) +
@@ -101,6 +120,33 @@
         "</td><td>" + day(p.created_at) + "</td></tr>";
     }).join("") : '<tr><td colspan="4">None. Everyone who paid has signed in.</td></tr>';
   }
+
+  async function cr(body, okMsg) {
+    $("ad-msg").textContent = "Working with Google Classroom…";
+    var r = await sb.functions.invoke("classroom", { body: body });
+    var d = r.data || {};
+    $("ad-msg").textContent = r.error || d.result !== "ok" ? "Classroom: " + (d.error || d.result || (r.error && r.error.message)) : okMsg(d);
+    load();
+  }
+  document.addEventListener("change", function (e) {
+    var sid = e.target.getAttribute && e.target.getAttribute("data-addto");
+    if (sid && e.target.value) cr({ action: "add_to_class", student_id: sid, class_id: e.target.value }, function () { return "Invite sent."; });
+  });
+  document.addEventListener("click", function (e) {
+    var sid = e.target.getAttribute && e.target.getAttribute("data-setup");
+    if (sid) cr({ action: "provision", student_id: sid }, function (d) {
+      return "Class and Meet room ready" + (d.meet_restricted === false ? " (Meet room not locked to invite-only yet)" : "") + ".";
+    });
+  });
+  $("ad-newclass").addEventListener("click", function () {
+    var ids = [].slice.call(document.querySelectorAll("[data-pick]:checked")).map(function (x) { return x.getAttribute("data-pick"); });
+    if (!ids.length) { $("ad-msg").textContent = "Tick the students to put together first (checkbox next to each name)."; return; }
+    var name = prompt("Name for the shared class (for example: Mathified: Lopez siblings)", "Mathified: ");
+    if (name) cr({ action: "new_shared_class", name: name, student_ids: ids }, function () { return "Shared class created and invites sent."; });
+  });
+  $("ad-joined").addEventListener("click", function () {
+    cr({ action: "refresh" }, function (d) { return "Checked " + d.checked + " invites; " + d.joined + " newly joined."; });
+  });
 
   document.addEventListener("change", async function (e) {
     var id = e.target.getAttribute && e.target.getAttribute("data-booking");

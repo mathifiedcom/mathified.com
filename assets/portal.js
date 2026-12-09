@@ -22,11 +22,35 @@
     $("mm-credits").textContent = (bal.data && bal.data.credits_left) || 0;
     var adm = await sb.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
     $("mm-admin").hidden = !adm.data;
-    var st = await sb.from("students").select("name,grade,google_email,classroom_status").order("created_at");
-    $("mm-students").innerHTML = (st.data || []).map(function (s) {
+    var st = await sb.from("students").select("id,name,grade,google_email,classroom_status,meet_link").order("created_at");
+    var cm = await sb.from("class_members").select("student_id,status,classes(name,link,kind)");
+    var students = st.data || [];
+    $("mm-students").innerHTML = students.map(function (s) {
+      var cls = (cm.data || []).filter(function (m) { return m.student_id === s.id && m.classes; });
+      var extra = "";
+      if (s.meet_link) extra += ' <a class="btn btn-navy btn-sm" target="_blank" rel="noopener" href="' + esc(s.meet_link) + '">Join my session</a>';
+      cls.forEach(function (m) {
+        extra += ' <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="' + esc(m.classes.link) + '">' +
+          esc(m.classes.kind === "shared" ? m.classes.name : "Google Classroom") + "</a>" +
+          (m.status === "invited" ? ' <span class="small">(check ' + esc(s.google_email) + " for the invite)</span>" : "");
+      });
       return "<li><strong>" + esc(s.name) + "</strong>" + (s.grade ? ", grade " + esc(s.grade) : "") +
-        (s.google_email ? " (" + esc(s.google_email) + ")" : " (no Google email yet)") + "</li>";
+        (s.google_email ? " (" + esc(s.google_email) + ")" : " (no Google email yet)") +
+        (extra ? '<div class="btn-row" style="margin-top:6px">' + extra + "</div>" : "") + "</li>";
     }).join("") || "<li>No students yet. Add one below.</li>";
+    // Set up class + private Meet room for any student not done yet (server checks payment).
+    var todo = students.filter(function (s) { return s.google_email && (s.classroom_status === "none" || !s.meet_link) && !tried[s.id]; });
+    if (todo.length) {
+      for (var i = 0; i < todo.length; i++) { tried[todo[i].id] = 1; await setup(todo[i].id); }
+      return load(user);
+    }
+  }
+  var tried = {};
+  async function setup(id) {
+    var r = await sb.functions.invoke("classroom", { body: { action: "provision", student_id: id } });
+    var d = r.data || {};
+    if (d.result === "error") $("mm-msg").textContent = "We couldn't set up Google Classroom yet. Grace will finish it for you.";
+    return d;
   }
 
   // Google's own Sign in with Google button: the Google window runs from this site's
@@ -52,7 +76,8 @@
       family_id: u.id, name: f.name.value.trim(), grade: f.grade.value.trim() || null,
       google_email: f.google_email.value.trim() || null
     });
-    $("mm-msg").textContent = r.error ? "Could not save: " + r.error.message : "Student added.";
+    $("mm-msg").textContent = r.error ? "Could not save: " + r.error.message :
+      "Student added." + (f.google_email.value.trim() ? " If you have a plan or pack, their Google Classroom invite and private session room are being set up now." : "");
     if (!r.error) { f.reset(); load(u); }
   });
 
