@@ -27,6 +27,19 @@
     box.style.minHeight = "560px";
     box.innerHTML = '<iframe title="Cancel session" src="https://app.cal.com/booking/' + cancelUid + '?cancel=true&embed=true" style="width:100%;height:640px;border:0;border-radius:12px"></iframe>' +
       '<p id="cal-cx" class="center small" style="margin-top:12px"></p>';
+    // Step tracker. Steps advance only on real events: Cal.com messages, then our database showing the change.
+    var cx = document.getElementById("cal-cx"), prog = null;
+    if (window.MMProg) prog = MMProg.create(cx.parentNode, ["Confirm the cancellation above", "Cancelling and updating your balance", "Done"], { before: cx, hint: "Usually a few seconds" });
+    window.__calMsgs = [];
+    window.addEventListener("message", function (ev) {
+      var h = ""; try { h = new URL(ev.origin).hostname; } catch (x) {}
+      if (!/cal\.com$/.test(h)) return;
+      var s = ""; try { s = typeof ev.data === "string" ? ev.data : JSON.stringify(ev.data); } catch (x) {}
+      window.__calMsgs.push(s.slice(0, 300));
+      if (prog && /cancel/i.test(s) && !/__iframeReady|__dimensionChanged|linkReady/i.test(s)) prog.set(1);
+    });
+    var frame = box.querySelector("iframe"), loads = 0;
+    if (frame) frame.addEventListener("load", function () { loads++; window.__calMsgs.push("iframe load " + loads); if (loads >= 2 && prog) prog.set(1); });
     // Once Cal.com cancels it, our database updates within seconds (webhook). Watch for that, then go back.
     if (window.supabase) {
       var sbx = supabase.createClient("https://fijgmqeqgzhngewtsqhg.supabase.co", "sb_publishable_KZd7iG67eWt_nXC5EhZu1Q_M_N3wMdx");
@@ -36,9 +49,9 @@
           var r = await sbx.from("bookings").select("status").eq("cal_uid", cancelUid).maybeSingle();
           if (r.data && r.data.status !== "booked") {
             clearInterval(timer);
-            var p = document.getElementById("cal-cx");
-            if (p) p.innerHTML = "<strong>Session cancelled.</strong> Taking you back to My Mathified&hellip;";
-            setTimeout(function () { location.href = "my-mathified.html"; }, 400);
+            if (prog) prog.finish("Session cancelled. Taking you back to My Mathified…");
+            else if (cx) cx.innerHTML = "<strong>Session cancelled.</strong> Taking you back to My Mathified&hellip;";
+            setTimeout(function () { location.href = "my-mathified.html"; }, 900);
           }
         } catch (e) {}
       }, 1000);
@@ -67,7 +80,8 @@
     var go = function () {
       if (done) return; done = true;
       if (note) note.innerHTML = "<strong>" + (resUid ? "Rescheduled." : "Booked.") + "</strong> Taking you back to My Mathified&hellip;";
-      setTimeout(function () { location.href = "my-mathified.html"; }, 400);
+      if (window.MMProg && box) { box.style.minHeight = "0"; box.innerHTML = ""; var pg = MMProg.create(box, ["Time chosen", resUid ? "Reschedule confirmed by Cal.com" : "Booking confirmed by Cal.com", "Opening My Mathified"], {}); pg.set(2); }
+      setTimeout(function () { location.href = "my-mathified.html"; }, 900);
     };
     // Cal.com confirms before our database has the booking. Wait for the database (usually 2 to 6 seconds)
     // so My Mathified shows the new booking right away; give up waiting after 20 seconds.

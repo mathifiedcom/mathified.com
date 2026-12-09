@@ -66,21 +66,19 @@
     try { t0 = +sessionStorage.getItem("mm_pending") || 0; sessionStorage.removeItem("mm_pending"); } catch (e) {}
     if (!t0 || Date.now() - t0 > 60000) return;
     var sig = function (l) { return (l || []).map(function (x) { return x.cal_uid; }).join(","); };
-    var s0 = sig(list0), bar = document.createElement("div");
-    bar.className = "small"; bar.setAttribute("role", "status");
-    bar.style.cssText = "background:#1f3e6e;color:#fff;border-radius:10px;padding:8px 14px;margin:0 0 10px";
-    bar.textContent = "Updating your sessions…";
+    var s0 = sig(list0);
     var card = $("mm-credits").closest(".card") || $("mm-credits").parentNode;
-    card.parentNode.insertBefore(bar, card);
+    var prog = window.MMProg ? MMProg.create(card.parentNode, ["Change confirmed by Cal.com", "Updating your sessions and balance", "Up to date"], { before: card, hint: "Usually a few seconds" }) : null;
+    if (prog) prog.set(1);
     var n = 0, iv = setInterval(async function () {
       n++;
       try {
         var l = await loadUpcoming(user);
         var bal = await sb.from("family_balance").select("credits_left").eq("family_id", user.id).maybeSingle();
         $("mm-credits").textContent = (bal.data && bal.data.credits_left) || 0;
-        if (sig(l) !== s0) { clearInterval(iv); bar.textContent = "Your sessions are up to date."; setTimeout(function () { bar.remove(); }, 3000); return; }
+        if (sig(l) !== s0) { clearInterval(iv); if (prog) { prog.finish("Your sessions are up to date."); setTimeout(function () { prog.remove(); }, 3500); } return; }
       } catch (e) {}
-      if (n >= 20) { clearInterval(iv); bar.remove(); }
+      if (n >= 20) { clearInterval(iv); if (prog) prog.note("Still syncing. Refresh this page in a few seconds to see the change."); }
     }, 1500);
   }
   async function load(user) {
