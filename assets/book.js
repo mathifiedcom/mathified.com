@@ -29,7 +29,7 @@
       '<p id="cal-cx" class="center small" style="margin-top:12px"></p>';
     // Step tracker. Steps advance only on real events: Cal.com messages, then our database showing the change.
     var cx = document.getElementById("cal-cx"), prog = null, leaving = false;
-    if (window.MMProg) prog = MMProg.create(cx.parentNode, ["Confirm the cancellation above", "Cancelled by Cal.com", "Opening My Mathified"], { before: cx, hint: "Usually a few seconds" });
+    if (window.MMProg) prog = MMProg.create((note || cx).parentNode, ["Confirm the cancellation above", "Cancelled by Cal.com", "Opening My Mathified"], { before: note || cx, hint: "Usually a few seconds" });
     window.__calMsgs = [];
     window.addEventListener("message", function (ev) {
       var h = ""; try { h = new URL(ev.origin).hostname; } catch (x) {}
