@@ -63,11 +63,18 @@
   Cal("ui", { hideEventTypeDetails: false, layout: "month_view" });
   if (who) {
     // Signed-in family: once the booking (or reschedule) is confirmed, go back to My Mathified.
-    var done = false;
-    var back = function () {
+    var done = false, calOk = false;
+    var go = function () {
       if (done) return; done = true;
       if (note) note.innerHTML = "<strong>" + (resUid ? "Rescheduled." : "Booked.") + "</strong> Taking you back to My Mathified&hellip;";
-      setTimeout(function () { location.href = "my-mathified.html"; }, 2000);
+      setTimeout(function () { location.href = "my-mathified.html"; }, 1000);
+    };
+    // Cal.com confirms before our database has the booking. Wait for the database (usually 2 to 6 seconds)
+    // so My Mathified shows the new booking right away; give up waiting after 20 seconds.
+    var back = function () {
+      if (done || calOk) return; calOk = true;
+      if (note) note.innerHTML = "<strong>" + (resUid ? "Rescheduled." : "Booked.") + "</strong> Updating your sessions&hellip;";
+      setTimeout(go, 20000);
     };
     try {
       Cal("on", { action: "bookingSuccessfulV2", callback: back });
@@ -86,9 +93,9 @@
           var r2 = await sb.from("bookings").select("cal_uid").eq("status", "booked").gt("created_at", t0).limit(1);
           hit = !r2.error && r2.data && r2.data.length > 0;
         }
-        if (hit) { clearInterval(poll); back(); }
+        if (hit) { clearInterval(poll); go(); }
       } catch (err) {}
-    }, 3000);
+    }, 1500);
   }
   }
   if (!window.supabase) { init(); return; }

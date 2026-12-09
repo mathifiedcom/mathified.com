@@ -32,7 +32,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=19">{robots}
+<link rel="stylesheet" href="assets/site.css?v=20">{robots}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -378,7 +378,7 @@ PAGES["book.html"] = ("Book a Session", page_head("Book a Session", "Pick a time
   <div id="cal-embed" style="width:100%;min-height:680px"></div>
   <p class="center small" style="margin-top:8px"><a href="my-mathified.html"><strong>&larr; Back to My Mathified</strong></a> &nbsp;&middot;&nbsp; Trouble with the calendar? <a href="contact.html">Contact us</a> and we will book it for you.</p>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="assets/book.js?v=9"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="assets/book.js?v=10"></script>')
 
 PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compact"><div class="wrap center"><h1>Parent Sign In</h1><p class="sub" style="margin:0 auto">Sign in to see your sessions left, add your students and book sessions.</p></div></section>
 <section><div class="wrap" style="max-width:760px">
@@ -467,15 +467,13 @@ PAGES["admin.html"] = ("Admin", """
       <button class="btn-sm" id="ad-refresh" type="button">Refresh</button>
       <button class="btn-sm" id="ad-signout" type="button">Sign out</button></div></div>
   <p id="ad-msg" class="small" role="status"></p>
-  <div class="tiles" id="ad-tiles"></div>
+  <div class="card"><h3 style="margin-bottom:10px">Upcoming sessions</h3><div class="ad-cal-wrap"><div id="ad-cal"></div><div class="ad-up-list"><div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>When (PT)</th><th>Session</th><th>Family</th><th>Booked by</th></tr></thead><tbody id="ad-upcoming"></tbody></table></div><p class="small" id="ad-cal-hint" style="margin:6px 0 0">Tap a day on the calendar to highlight its sessions. The list shows the next 3 weeks.</p></div></div></div>
 
-  <div class="card"><h3>Upcoming sessions (next 3 weeks)</h3><div class="tbl-wrap"><table class="tbl">
-    <thead><tr><th>When (PT)</th><th>Session</th><th>Family</th><th>Booked by</th></tr></thead><tbody id="ad-upcoming"></tbody></table></div></div>
+  <div class="tiles" id="ad-tiles"></div>
 
   <div class="card"><h3>Needs attention</h3><div class="tbl-wrap"><table class="tbl">
     <thead><tr><th>When (PT)</th><th>Session</th><th>Family</th><th>Issue</th></tr></thead><tbody id="ad-flags"></tbody></table></div></div>
-
-  <div class="card"><h3>Calendar</h3><div class="ad-cal-wrap"><div id="ad-cal"></div><p class="small" id="ad-cal-hint">Tap a day to highlight its sessions in the list below. The number is how many sessions that day.</p></div></div>
 
   <div class="card" id="ad-block-card"><h3>Days off and special hours</h3>
     <p class="small" style="margin:0 0 8px">Change your availability for specific dates. Families cannot book what you block. Pacific time.</p>
@@ -518,7 +516,7 @@ PAGES["admin.html"] = ("Admin", """
   <div class="btn-row"><button class="btn btn-navy" type="submit">Save</button><button class="btn btn-outline" type="button" id="adj-cancel">Cancel</button></div>
 </form></dialog>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=2"></script>\n<script src="assets/admin.js?v=10"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=2"></script>\n<script src="assets/admin.js?v=11"></script>')
 
 PAGES["404.html"] = ("Page Not Found", page_head("Page not found", "That page moved when we rebuilt the site.") +
     '<section><div class="wrap center"><div class="btn-row" style="justify-content:center"><a class="btn btn-navy" href="index.html">Go to Home</a><a class="btn btn-outline" href="plans.html">See Tutoring Plans</a></div></div></section>')
