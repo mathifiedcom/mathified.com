@@ -1,0 +1,160 @@
+// Mathified Admin: one screen for Grace (and Tyne). Same Google sign-in as My Mathified.
+// Data access is enforced by Supabase Row Level Security: only users in public.admins see all families.
+(function () {
+  var sb = supabase.createClient(
+    "https://fijgmqeqgzhngewtsqhg.supabase.co",
+    "sb_publishable_KZd7iG67eWt_nXC5EhZu1Q_M_N3wMdx"
+  );
+  var $ = function (id) { return document.getElementById(id); };
+  var TZ = "America/Los_Angeles";
+  var TYPES = { "member-session": "Plan/Pack session", "session-55": "55-min (paid)", "session-30": "30-min (paid)",
+                "group": "Group", "assessment": "Free assessment" };
+  var KINDS = { plan_monthly: "Plan sessions", pack5: "5-pack", booking: "Booked", cancel_return: "Cancelled, returned",
+                manual: "Manual", single: "Single", group: "Group" };
+  var me = null, data = {};
+
+  function esc(t) { var d = document.createElement("div"); d.textContent = t == null ? "" : String(t); return d.innerHTML; }
+  function when(ts) {
+    return new Date(ts).toLocaleString("en-US", { timeZone: TZ, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  }
+  function day(ts) { return ts ? new Date(ts).toLocaleDateString("en-US", { timeZone: TZ, month: "short", day: "numeric", year: "numeric" }) : ""; }
+  function show(which) {
+    ["ad-loading", "ad-signed-out", "ad-denied", "ad-main"].forEach(function (id) { $(id).hidden = id !== which; });
+  }
+
+  async function load() {
+    var now = new Date(), past = new Date(now - 14 * 864e5), soon = new Date(+now + 21 * 864e5);
+    var r = await Promise.all([
+      sb.from("families").select("id,parent_name,email,phone,created_at").order("created_at", { ascending: false }),
+      sb.from("students").select("id,family_id,name,grade,google_email,classroom_status").order("created_at"),
+      sb.from("family_balance").select("family_id,credits_left"),
+      sb.from("bookings").select("id,family_id,cal_uid,event_type,starts_at,status,attendee_email,note")
+        .gte("starts_at", past.toISOString()).lte("starts_at", soon.toISOString()).order("starts_at"),
+      sb.from("credit_ledger").select("family_id,delta,kind,expires_at,note,created_at").order("created_at", { ascending: false }).limit(30),
+      sb.from("pending_credits").select("email,delta,kind,expires_at,created_at").order("created_at", { ascending: false })
+    ]);
+    var err = r.find(function (x) { return x.error; });
+    if (err) { $("ad-msg").textContent = "Could not load: " + err.error.message; return; }
+    data.families = r[0].data; data.students = r[1].data; data.bookings = r[3].data;
+    data.ledger = r[4].data; data.pending = r[5].data;
+    data.bal = {}; r[2].data.forEach(function (b) { data.bal[b.family_id] = b.credits_left; });
+    data.fam = {}; data.families.forEach(function (f) { data.fam[f.id] = f; });
+    render();
+  }
+
+  function famName(id, fallback) {
+    var f = data.fam[id];
+    return f ? (f.parent_name || f.email) : (fallback || "Unknown");
+  }
+
+  function render() {
+    var now = Date.now();
+    var upcoming = data.bookings.filter(function (b) { return new Date(b.starts_at) >= now && b.status === "booked"; });
+    var recent = data.bookings.filter(function (b) { return new Date(b.starts_at) < now; }).reverse();
+    var flagged = data.bookings.filter(function (b) { return b.note || b.status === "late_cancel"; });
+    var week = upcoming.filter(function (b) { return new Date(b.starts_at) < now + 7 * 864e5; });
+
+    $("ad-tiles").innerHTML = [
+      ["Families", data.families.length], ["Students", data.students.length],
+      ["Sessions next 7 days", week.length], ["Need attention", flagged.length],
+      ["Paid, not signed in", data.pending.length]
+    ].map(function (t) {
+      return '<div class="tile"><div class="tile-n">' + t[1] + '</div><div class="tile-l">' + t[0] + "</div></div>";
+    }).join("");
+
+    $("ad-flags").innerHTML = flagged.length ? flagged.map(function (b) {
+      return "<tr><td>" + when(b.starts_at) + "</td><td>" + esc(TYPES[b.event_type] || b.event_type) + "</td><td>" +
+        esc(famName(b.family_id, b.attendee_email)) + "</td><td>" + esc(b.note || "Late cancel (session used)") + "</td></tr>";
+    }).join("") : '<tr><td colspan="4">Nothing needs attention.</td></tr>';
+
+    $("ad-upcoming").innerHTML = upcoming.length ? upcoming.map(function (b) {
+      return "<tr><td>" + when(b.starts_at) + "</td><td>" + esc(TYPES[b.event_type] || b.event_type) + "</td><td>" +
+        esc(famName(b.family_id, b.attendee_email)) + '</td><td class="small">' + esc(b.attendee_email) + "</td></tr>";
+    }).join("") : '<tr><td colspan="4">No sessions booked in the next 3 weeks.</td></tr>';
+
+    $("ad-recent").innerHTML = recent.length ? recent.map(function (b) {
+      var sel = '<select data-booking="' + b.id + '">' + ["booked", "completed", "no_show", "cancelled", "late_cancel"].map(function (s) {
+        return "<option" + (s === b.status ? " selected" : "") + ' value="' + s + '">' + s.replace("_", " ") + "</option>";
+      }).join("") + "</select>";
+      return "<tr><td>" + when(b.starts_at) + "</td><td>" + esc(TYPES[b.event_type] || b.event_type) + "</td><td>" +
+        esc(famName(b.family_id, b.attendee_email)) + "</td><td>" + sel + "</td></tr>";
+    }).join("") : '<tr><td colspan="4">No sessions in the last 2 weeks.</td></tr>';
+
+    $("ad-families").innerHTML = data.families.length ? data.families.map(function (f) {
+      var kids = data.students.filter(function (s) { return s.family_id === f.id; }).map(function (s) {
+        return esc(s.name) + (s.grade ? " (gr " + esc(s.grade) + ")" : "") +
+          (s.google_email ? "" : ' <span class="flag">no Google email</span>');
+      }).join("<br>") || '<span class="small">No students yet</span>';
+      return "<tr><td><strong>" + esc(f.parent_name || "") + "</strong><br><span class=\"small\">" + esc(f.email) +
+        (f.phone ? "<br>" + esc(f.phone) : "") + "</span></td><td>" + kids + '</td><td class="num-cell">' + (data.bal[f.id] || 0) +
+        '</td><td><button class="btn-sm" data-adjust="' + f.id + '">Adjust</button></td></tr>';
+    }).join("") : '<tr><td colspan="4">No families yet.</td></tr>';
+
+    $("ad-ledger").innerHTML = data.ledger.map(function (l) {
+      return "<tr><td>" + day(l.created_at) + "</td><td>" + esc(famName(l.family_id)) + '</td><td class="num-cell">' +
+        (l.delta > 0 ? "+" : "") + l.delta + "</td><td>" + esc(KINDS[l.kind] || l.kind) + '</td><td class="small">' + esc(l.note) +
+        (l.expires_at ? " (expires " + day(l.expires_at) + ")" : "") + "</td></tr>";
+    }).join("") || '<tr><td colspan="5">No activity yet.</td></tr>';
+
+    $("ad-pending").innerHTML = data.pending.length ? data.pending.map(function (p) {
+      return "<tr><td>" + esc(p.email) + '</td><td class="num-cell">+' + p.delta + "</td><td>" + esc(KINDS[p.kind] || p.kind) +
+        "</td><td>" + day(p.created_at) + "</td></tr>";
+    }).join("") : '<tr><td colspan="4">None. Everyone who paid has signed in.</td></tr>';
+  }
+
+  document.addEventListener("change", async function (e) {
+    var id = e.target.getAttribute && e.target.getAttribute("data-booking");
+    if (!id) return;
+    var r = await sb.from("bookings").update({ status: e.target.value }).eq("id", id);
+    $("ad-msg").textContent = r.error ? "Could not save: " + r.error.message : "Session status saved.";
+  });
+
+  document.addEventListener("click", function (e) {
+    var id = e.target.getAttribute && e.target.getAttribute("data-adjust");
+    if (!id) return;
+    var f = data.fam[id];
+    $("adj-who").textContent = (f.parent_name || f.email) + " (sessions left: " + (data.bal[id] || 0) + ")";
+    $("adj-form").setAttribute("data-family", id);
+    $("adj-form").reset();
+    $("adj-dialog").showModal();
+  });
+  $("adj-cancel").addEventListener("click", function () { $("adj-dialog").close(); });
+  $("adj-form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var f = e.target, n = parseInt(f.delta.value, 10);
+    if (!n) return;
+    var row = { family_id: f.getAttribute("data-family"), delta: n, kind: "manual",
+                note: f.note.value.trim() || "Adjusted by admin", created_by: me.id };
+    if (f.expires.value) row.expires_at = new Date(f.expires.value + "T23:59:00").toISOString();
+    var r = await sb.from("credit_ledger").insert(row);
+    $("adj-dialog").close();
+    $("ad-msg").textContent = r.error ? "Could not save: " + r.error.message : "Sessions adjusted.";
+    if (!r.error) load();
+  });
+
+  var GOOGLE_CLIENT_ID = "76301688220-8nujd5tgsar6d7rm1fagli4ng6jk95aq.apps.googleusercontent.com";
+  function renderGoogle() {
+    if (!(window.google && google.accounts && google.accounts.id)) return setTimeout(renderGoogle, 200);
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: async function (resp) {
+        var r = await sb.auth.signInWithIdToken({ provider: "google", token: resp.credential });
+        if (r.error) alert("Sign-in failed: " + r.error.message);
+      }
+    });
+    google.accounts.id.renderButton($("ad-google"), { theme: "filled_blue", size: "large", text: "signin_with", shape: "pill" });
+  }
+  renderGoogle();
+  $("ad-refresh").addEventListener("click", load);
+  $("ad-signout").addEventListener("click", async function () { await sb.auth.signOut(); show("ad-signed-out"); });
+
+  sb.auth.onAuthStateChange(async function (_ev, session) {
+    if (!(session && session.user)) return show("ad-signed-out");
+    me = session.user;
+    var a = await sb.from("admins").select("user_id").eq("user_id", me.id).maybeSingle();
+    if (!a.data) { $("ad-who").textContent = me.email; return show("ad-denied"); }
+    $("ad-me").textContent = me.email;
+    show("ad-main");
+    load();
+  });
+})();

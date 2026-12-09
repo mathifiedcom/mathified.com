@@ -20,6 +20,8 @@
     $("mm-email").textContent = user.email;
     var bal = await sb.from("family_balance").select("credits_left").maybeSingle();
     $("mm-credits").textContent = (bal.data && bal.data.credits_left) || 0;
+    var adm = await sb.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
+    $("mm-admin").hidden = !adm.data;
     var st = await sb.from("students").select("name,grade,google_email,classroom_status").order("created_at");
     $("mm-students").innerHTML = (st.data || []).map(function (s) {
       return "<li><strong>" + esc(s.name) + "</strong>" + (s.grade ? ", grade " + esc(s.grade) : "") +

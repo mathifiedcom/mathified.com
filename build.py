@@ -18,6 +18,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
         f'<li><a href="{h}"{" aria-current=page" if h == fname else ""}>{t}</a></li>' for h, t in NAV)
     nav += '<li><a class="btn btn-gold" style="padding:10px 18px" data-link="assessment" href="contact.html">Free Assessment</a></li>'
     full = f"{title} | {SITE}" if title != SITE else f"{SITE} | Online Math Tutoring K-12"
+    robots = '\n<meta name="robots" content="noindex,nofollow">' if fname == "admin.html" else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -31,7 +32,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=4">
+<link rel="stylesheet" href="assets/site.css?v=5">{robots}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -399,6 +400,7 @@ PAGES["my-mathified.html"] = ("My Mathified", page_head("My Mathified", "Sign in
     <h3>Welcome, <span id="mm-name"></span></h3>
     <p id="mm-email" class="small"></p>
     <p><strong>Sessions left:</strong> <span id="mm-credits">0</span></p>
+    <p id="mm-admin" hidden><a class="btn btn-navy" href="admin.html">Open Admin</a></p>
     <div class="btn-row">
       <a class="btn btn-gold" data-link="bookSubscriber" href="contact.html">Book a Session</a>
       <a class="btn btn-outline" data-link="customerPortal" href="contact.html">Manage My Plan</a>
@@ -420,7 +422,56 @@ PAGES["my-mathified.html"] = ("My Mathified", page_head("My Mathified", "Sign in
   </div>
 </div>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=2"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=3"></script>')
+
+PAGES["admin.html"] = ("Admin", """
+<section style="padding-top:36px"><div class="wrap admin-wrap">
+<div id="ad-loading" class="card"><p>Loading&hellip;</p></div>
+<div id="ad-signed-out" class="card center" hidden>
+  <h3>Mathified Admin</h3><p>Sign in with your Mathified Google account.</p>
+  <div id="ad-google" style="display:flex;justify-content:center"></div>
+</div>
+<div id="ad-denied" class="card center" hidden>
+  <h3>No admin access</h3><p><span id="ad-who"></span> is not an admin. <a href="my-mathified.html">Go to My Mathified</a></p>
+</div>
+<div id="ad-main" hidden>
+  <div class="ad-bar"><h1 style="margin:0;font-size:2rem">Admin</h1>
+    <div class="btn-row"><span class="small" id="ad-me" style="align-self:center"></span>
+      <button class="btn-sm" id="ad-refresh" type="button">Refresh</button>
+      <button class="btn-sm" id="ad-signout" type="button">Sign out</button></div></div>
+  <p id="ad-msg" class="small" role="status"></p>
+  <div class="tiles" id="ad-tiles"></div>
+
+  <div class="card"><h3>Needs attention</h3><div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>When (PT)</th><th>Session</th><th>Family</th><th>Issue</th></tr></thead><tbody id="ad-flags"></tbody></table></div></div>
+
+  <div class="card"><h3>Upcoming sessions (next 3 weeks)</h3><div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>When (PT)</th><th>Session</th><th>Family</th><th>Booked by</th></tr></thead><tbody id="ad-upcoming"></tbody></table></div></div>
+
+  <div class="card"><h3>Families</h3><div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Parent</th><th>Students</th><th>Sessions left</th><th></th></tr></thead><tbody id="ad-families"></tbody></table></div></div>
+
+  <div class="card"><h3>Past 2 weeks: mark completed or no-show</h3><div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>When (PT)</th><th>Session</th><th>Family</th><th>Status</th></tr></thead><tbody id="ad-recent"></tbody></table></div></div>
+
+  <div class="card"><h3>Recent session activity</h3><div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Date</th><th>Family</th><th>Change</th><th>Type</th><th>Note</th></tr></thead><tbody id="ad-ledger"></tbody></table></div></div>
+
+  <div class="card"><h3>Paid but not signed in yet</h3><p class="small">Their sessions move to their account automatically the first time they sign in to My Mathified with the same email.</p>
+    <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Email</th><th>Sessions</th><th>Type</th><th>Paid</th></tr></thead><tbody id="ad-pending"></tbody></table></div></div>
+  <p class="small" style="margin-top:22px">Money, refunds and subscriptions: <a href="https://dashboard.stripe.com" target="_blank" rel="noopener">Stripe</a>. Calendar changes: <a href="https://app.cal.com/bookings/upcoming" target="_blank" rel="noopener">Cal.com</a>.</p>
+</div>
+
+<dialog id="adj-dialog"><form id="adj-form" style="display:grid;gap:12px">
+  <h3 style="margin:0">Adjust sessions</h3><p id="adj-who" class="small" style="margin:0"></p>
+  <label>Add or remove (e.g. 2 or -1) <input name="delta" type="number" step="1" required></label>
+  <label>Reason <input name="note" placeholder="e.g. Upgrade mid-month, make-up session"></label>
+  <label>Expires (optional) <input name="expires" type="date"></label>
+  <div class="btn-row"><button class="btn btn-navy" type="submit">Save</button><button class="btn btn-outline" type="button" id="adj-cancel">Cancel</button></div>
+</form></dialog>
+</div></section>
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/admin.js?v=1"></script>')
 
 PAGES["404.html"] = ("Page Not Found", page_head("Page not found", "That page moved when we rebuilt the site.") +
     '<section><div class="wrap center"><div class="btn-row" style="justify-content:center"><a class="btn btn-navy" href="index.html">Go to Home</a><a class="btn btn-outline" href="plans.html">See Tutoring Plans</a></div></div></section>')

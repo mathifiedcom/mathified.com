@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin | Mathified</title>
+<meta name="description" content="Personalized one-on-one online K-12 math tutoring with experienced teachers. Free 15-minute math assessment.">
+<meta property="og:title" content="Admin | Mathified">
+<meta property="og:description" content="Personalized one-on-one online K-12 math tutoring with experienced teachers. Free 15-minute math assessment.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css?v=5">
+<meta name="robots" content="noindex,nofollow">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="announce"><a data-link="assessment" href="contact.html">Get a FREE 15-Minute Math Assessment &rarr;</a></div>
+<header class="site"><div class="wrap">
+  <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg class="logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" role="img" aria-label="Mathified">
+  <g stroke="#C9A227" stroke-width="7" stroke-linecap="round">
+    <line x1="60" y1="6" x2="60" y2="20"/>
+    <line x1="22" y1="20" x2="31" y2="31"/>
+    <line x1="98" y1="20" x2="89" y2="31"/>
+    <line x1="6" y1="54" x2="19" y2="56"/>
+    <line x1="114" y1="54" x2="101" y2="56"/>
+  </g>
+  <path d="M60 30c-22 0-38 16-38 37 0 13 6 22 13 29 5 5 8 10 8 17v6h34v-6c0-7 3-12 8-17 7-7 13-16 13-29 0-21-16-37-38-37z" fill="#C9A227" stroke="#1F3E6E" stroke-width="7" stroke-linejoin="round"/>
+  <text x="60" y="88" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="46" font-weight="700" fill="#1F3E6E">π</text>
+  <rect x="40" y="124" width="40" height="7" rx="3.5" fill="#1F3E6E"/>
+  <rect x="42" y="134" width="36" height="6" rx="3" fill="#2A9D8F"/>
+  <rect x="47" y="142" width="26" height="6" rx="3" fill="#2A9D8F"/>
+</svg>
+</span>Mathified</a>
+  <button class="menu-btn" aria-label="Menu" aria-expanded="false">&#9776;</button>
+  <nav class="main" aria-label="Main"><ul><li><a href="index.html">Home</a></li><li><a href="plans.html">Tutoring Plans</a></li><li><a href="how-it-works.html">How It Works</a></li><li><a href="about.html">About</a></li><li><a href="faq.html">FAQ</a></li><li><a href="contact.html">Contact</a></li><li><a href="my-mathified.html">My Mathified</a></li><li><a class="btn btn-gold" style="padding:10px 18px" data-link="assessment" href="contact.html">Free Assessment</a></li></ul></nav>
+</div></header>
+<main id="main">
+
+<section style="padding-top:36px"><div class="wrap admin-wrap">
+<div id="ad-loading" class="card"><p>Loading&hellip;</p></div>
+<div id="ad-signed-out" class="card center" hidden>
+  <h3>Mathified Admin</h3><p>Sign in with your Mathified Google account.</p>
+  <div id="ad-google" style="display:flex;justify-content:center"></div>
+</div>
+<div id="ad-denied" class="card center" hidden>
+  <h3>No admin access</h3><p><span id="ad-who"></span> is not an admin. <a href="my-mathified.html">Go to My Mathified</a></p>
+</div>
+<div id="ad-main" hidden>
+  <div class="ad-bar"><h1 style="margin:0;font-size:2rem">Admin</h1>
+    <div class="btn-row"><span class="small" id="ad-me" style="align-self:center"></span>
+      <button class="btn-sm" id="ad-refresh" type="button">Refresh</button>
+      <button class="btn-sm" id="ad-signout" type="button">Sign out</button></div></div>
+  <p id="ad-msg" class="small" role="status"></p>
+  <div class="tiles" id="ad-tiles"></div>
+
+  <div class="card"><h3>Needs attention</h3><div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>When (PT)</th><th>Session</th><th>Family</th><th>Issue</th></tr></thead><tbody id="ad-flags"></tbody></table></div></div>
+
+  <div class="card"><h3>Upcoming sessions (next 3 weeks)</h3><div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>When (PT)</th><th>Session</th><th>Family</th><th>Booked by</th></tr></thead><tbody id="ad-upcoming"></tbody></table></div></div>
+
+  <div class="card"><h3>Families</h3><div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Parent</th><th>Students</th><th>Sessions left</th><th></th></tr></thead><tbody id="ad-families"></tbody></table></div></div>
+
+  <div class="card"><h3>Past 2 weeks: mark completed or no-show</h3><div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>When (PT)</th><th>Session</th><th>Family</th><th>Status</th></tr></thead><tbody id="ad-recent"></tbody></table></div></div>
+
+  <div class="card"><h3>Recent session activity</h3><div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Date</th><th>Family</th><th>Change</th><th>Type</th><th>Note</th></tr></thead><tbody id="ad-ledger"></tbody></table></div></div>
+
+  <div class="card"><h3>Paid but not signed in yet</h3><p class="small">Their sessions move to their account automatically the first time they sign in to My Mathified with the same email.</p>
+    <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Email</th><th>Sessions</th><th>Type</th><th>Paid</th></tr></thead><tbody id="ad-pending"></tbody></table></div></div>
+  <p class="small" style="margin-top:22px">Money, refunds and subscriptions: <a href="https://dashboard.stripe.com" target="_blank" rel="noopener">Stripe</a>. Calendar changes: <a href="https://app.cal.com/bookings/upcoming" target="_blank" rel="noopener">Cal.com</a>.</p>
+</div>
+
+<dialog id="adj-dialog"><form id="adj-form" style="display:grid;gap:12px">
+  <h3 style="margin:0">Adjust sessions</h3><p id="adj-who" class="small" style="margin:0"></p>
+  <label>Add or remove (e.g. 2 or -1) <input name="delta" type="number" step="1" required></label>
+  <label>Reason <input name="note" placeholder="e.g. Upgrade mid-month, make-up session"></label>
+  <label>Expires (optional) <input name="expires" type="date"></label>
+  <div class="btn-row"><button class="btn btn-navy" type="submit">Save</button><button class="btn btn-outline" type="button" id="adj-cancel">Cancel</button></div>
+</form></dialog>
+</div></section>
+
+</main>
+<footer class="site"><div class="wrap">
+  <div class="cols">
+    <div>
+      <h4>Mathified</h4>
+      <p>Personalized one-on-one online math tutoring for grades K-12. Sessions on Google Meet.</p>
+      <p><a href="mailto:support@mathified.com">support@mathified.com</a></p>
+      <div class="social">
+        <a href="https://www.facebook.com/mathified" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://www.instagram.com/getmathified/" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.youtube.com/@GetMathified" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.tiktok.com/@getmathified" target="_blank" rel="noopener">TikTok</a>
+        <a href="https://x.com/mathified" target="_blank" rel="noopener">X</a>
+      </div>
+    </div>
+    <div><h4>Tutoring</h4><ul>
+      <li><a href="plans.html">Tutoring Plans</a></li>
+      <li><a href="plans.html#single">Single Sessions</a></li>
+      <li><a data-link="assessment" href="contact.html">Free Assessment</a></li>
+      <li><a data-link="customerPortal" href="contact.html">Manage My Plan</a></li>
+    </ul></div>
+    <div><h4>Company</h4><ul>
+      <li><a href="about.html">About Us</a></li><li><a href="how-it-works.html">How It Works</a></li>
+      <li><a href="faq.html">FAQ</a></li><li><a href="contact.html">Contact</a></li>
+      <li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms of Service</a></li>
+      <li><a href="refund.html">Refund Policy</a></li><li><a href="data-deletion.html">Data Deletion</a></li>
+    </ul></div>
+  </div>
+  <div class="legal">&copy; <span id="year">2026</span> Mathified Co. All rights reserved.</div>
+</div></footer>
+<script src="assets/links.js?v=4"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script src="assets/admin.js?v=1"></script>
+</body>
+</html>
