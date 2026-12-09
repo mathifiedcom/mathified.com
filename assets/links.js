@@ -19,7 +19,7 @@ window.MATHIFIED_LINKS = {
   var L = window.MATHIFIED_LINKS;
   document.querySelectorAll("[data-link]").forEach(function (a) {
     var url = L[a.getAttribute("data-link")];
-    if (url) { a.href = url; if (/^https?:/.test(url)) { a.target = "_blank"; a.rel = "noopener"; } }
+    if (url) { a.href = url; a.removeAttribute("target"); }
     else { a.href = "contact.html"; }
   });
   var btn = document.querySelector(".menu-btn"), nav = document.querySelector("nav.main");

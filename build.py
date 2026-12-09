@@ -75,7 +75,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
   </div>
   <div class="legal">&copy; <span id="year">2026</span> Mathified Co. All rights reserved.</div>
 </div></footer>
-<script src="assets/links.js?v=5"></script>
+<script src="assets/links.js?v=6"></script>
 {scripts}
 </body>
 </html>
@@ -378,6 +378,7 @@ PAGES["book.html"] = ("Book a Session", page_head("Book a Session", "Pick a time
 
 PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compact"><div class="wrap center"><h1>Parent Sign In</h1><p class="sub" style="margin:0 auto">Sign in to see your sessions left, add your students and book sessions.</p></div></section>
 <section><div class="wrap" style="max-width:760px">
+<div id="mm-paid" class="card center signin-card" style="padding:26px 24px" hidden><h3 style="margin:0 0 6px">Thank you! Payment received.</h3><p style="margin:0">Your sessions appear below in a moment. Sign in with the same Google account you paid with. A receipt is on its way to your email.</p></div>
 <div id="mm-loading" class="card"><p>Loading&hellip;</p></div>
 
 <div id="mm-signed-out" class="card center signin-card" hidden>
@@ -416,7 +417,8 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
   </div>
 </div>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=11"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=11"></script>
+<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById("mm-paid");if(pd)pd.hidden=false}</script>')
 
 PAGES["admin.html"] = ("Admin", """
 <section style="padding-top:36px"><div class="wrap admin-wrap">
