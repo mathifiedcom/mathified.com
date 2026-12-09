@@ -86,7 +86,7 @@ def page_head(h1, sub=""):
 
 CTA = """<section class="cta"><div class="wrap">
 <h2>Not sure where to start?</h2>
-<p>Book a free 15-minute assessment. We review current schoolwork, find the gaps, and recommend next steps. No commitment.</p>
+<p>Book a free 15-minute assessment. We review current schoolwork, find the gaps, and recommend next steps. No commitment.<br><strong>Assessments: Fridays, 4:30 to 6:00 PM Pacific.</strong></p>
 <a class="btn btn-gold" data-link="assessment" href="contact.html">Book a Free 15-Minute Assessment</a>
 </div></section>"""
 
@@ -123,7 +123,7 @@ def plan_cards():
     return "\n".join(out)
 
 HOW_STEPS = """<div class="grid g3">
-<div class="card"><div class="num">1</div><h3>Book a Free Assessment</h3><p>We start with a friendly 15-minute session to get to know your student, identify challenges, and understand what they need.</p></div>
+<div class="card"><div class="num">1</div><h3>Book a Free Assessment</h3><p>We start with a friendly 15-minute session to get to know your student, identify challenges, and understand what they need. Assessments are Fridays, 4:30 to 6:00 PM Pacific.</p></div>
 <div class="card"><div class="num">2</div><h3>Start One-on-One Sessions</h3><p>Your student meets online with their tutor. No commute, no stress, just clear and patient support.</p></div>
 <div class="card"><div class="num">3</div><h3>Track Progress and Build Confidence</h3><p>We regularly assess improvement and help your student feel more capable and confident with math.</p></div>
 </div>"""
@@ -177,6 +177,7 @@ PAGES["plans.html"] = ("Tutoring Plans", f"""
   <div class="grid g4">
     <div class="card">
       <h3>Free Math Assessment</h3><p class="price">$0<small> / 15 min</small></p>
+      <p class="per">Fridays, 4:30 to 6:00 PM Pacific</p>
       <p>A quick, friendly way to understand exactly where your student is in math and what support they may need.</p>
       <ul class="checks"><li>Review of recent homework, quizzes or classwork</li><li>Quick skill check to identify gaps</li><li>Short- and long-term learning goals</li><li>Personalized next-step recommendations</li><li>No commitment</li></ul>
       <a class="btn btn-gold" data-link="assessment" href="contact.html">Book Free Assessment</a>
@@ -254,7 +255,7 @@ PAGES["about.html"] = ("About Us", f"""
 
 FAQ = [
  ("What ages and grade levels does Mathified support?", "<p>Grades K-12. Sessions are tailored to each student's current math level, classwork, and goals.</p>"),
- ("How does the 15-minute free assessment work?", "<p>You meet your tutor on Google Meet for a quick diagnostic. We review:</p><ul><li>Current math classwork</li><li>Areas of strength</li><li>Any challenges</li><li>Your goals for support</li></ul>"),
+ ("How does the 15-minute free assessment work?", "<p>Assessments are Fridays, 4:30 to 6:00 PM Pacific. You meet your tutor on Google Meet for a quick diagnostic. We review:</p><ul><li>Current math classwork</li><li>Areas of strength</li><li>Any challenges</li><li>Your goals for support</li></ul>"),
  ("Do I get to choose my tutor?", "<p>Mathified pairs your student with the best available tutor based on grade level, schedule, and teaching style. Requests are accommodated when possible.</p>"),
  ("How do monthly subscriptions work?", "<p>Each subscription includes a set number of tutoring hours per month. Each hour is one 55-minute session. Hours reset monthly. 30-minute sessions are available separately as single sessions.</p>"),
  ("How do I schedule sessions?", "<p>After signing up you get access to the booking calendar and can choose any available time slot that fits your schedule.</p>"),
@@ -276,7 +277,7 @@ PAGES["contact.html"] = ("Contact", f"""
 {page_head("Contact Us", "Questions about plans, scheduling or your account? We're here to help.")}
 <section><div class="wrap"><div class="grid g3">
 <div class="card"><h3>Email</h3><p>The fastest way to reach us. We reply within one business day.</p><a class="btn btn-navy" href="mailto:support@mathified.com">support@mathified.com</a></div>
-<div class="card"><h3>Free assessment</h3><p>Pick a time for a free 15-minute session on Google Meet.</p><a class="btn btn-gold" data-link="assessment" href="contact.html">Book Free Assessment</a></div>
+<div class="card"><h3>Free assessment</h3><p>Pick a time for a free 15-minute session on Google Meet. Assessments are Fridays, 4:30 to 6:00 PM Pacific.</p><a class="btn btn-gold" data-link="assessment" href="contact.html">Book Free Assessment</a></div>
 <div class="card"><h3>Current subscribers</h3><p>Book an included session, or update payment details, change or cancel your plan.</p>
 <a class="btn btn-outline" data-link="bookSubscriber" href="contact.html" style="margin-bottom:10px">Book a Session</a>
 <a class="btn btn-outline" data-link="customerPortal" href="contact.html">Manage My Plan</a></div>
