@@ -276,7 +276,7 @@ PAGES["terms.html"] = ("Terms of Service", page_head("Terms of Service") + """
 <p>Welcome to Mathified.com. By using our website, booking services, or purchasing a subscription, you agree to the following Terms of Service. Please read them carefully.</p>
 <h2>1. Overview</h2>
 <p>Mathified.com ("Mathified," "we," "our," "us") provides online math tutoring services for K-12 students. All tutoring sessions are delivered virtually through Google Classroom and Google Meet.</p>
-<p>By accessing or using our services, you confirm that you are at least 18 years old or are using the services under the supervision of a parent or guardian.</p>
+<p>By accessing or using our services, you confirm that you are at least 18 years old, or that a parent or guardian has given permission for you to use the services and make purchases.</p>
 <h2>2. Tutoring Services</h2>
 <p>Mathified provides:</p>
 <ul><li>1-on-1 online tutoring sessions</li><li>Multi-session packs</li><li>Free 15-minute assessments</li><li>Monthly subscription plans with a set number of tutoring hours</li><li>Single-session bookings</li></ul>
@@ -412,6 +412,7 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
     <form id="mm-profile" style="display:grid;gap:10px">
       <label>Your name (parent or adult student) <input name="name" required autocomplete="name"></label>
       <label>Your phone <input name="phone" type="tel" placeholder="(555) 555-5555" autocomplete="tel"></label>
+      <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400"><input type="checkbox" name="terms" required style="width:auto;margin-top:5px"> <span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a>. I am 18 or older, or a parent or guardian has given permission.</span></label>
       <button class="btn btn-navy" type="submit">Save my details</button>
       <p id="mm-profile-msg" class="small" role="status"></p>
     </form>
@@ -434,7 +435,7 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
   </div>
 </div>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=14"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=15"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
 
 PAGES["admin.html"] = ("Admin", """
 <section style="padding-top:36px"><div class="wrap admin-wrap">

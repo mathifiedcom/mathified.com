@@ -69,6 +69,7 @@
     <form id="mm-profile" style="display:grid;gap:10px">
       <label>Your name (parent or adult student) <input name="name" required autocomplete="name"></label>
       <label>Your phone <input name="phone" type="tel" placeholder="(555) 555-5555" autocomplete="tel"></label>
+      <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400"><input type="checkbox" name="terms" required style="width:auto;margin-top:5px"> <span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a>. I am 18 or older, or a parent or guardian has given permission.</span></label>
       <button class="btn btn-navy" type="submit">Save my details</button>
       <p id="mm-profile-msg" class="small" role="status"></p>
     </form>
@@ -126,7 +127,7 @@
 <script src="assets/links.js?v=9"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
-<script src="assets/portal.js?v=14"></script>
+<script src="assets/portal.js?v=15"></script>
 <script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById("mm-paid");if(pd)pd.hidden=false}</script>
 </body>
 </html>

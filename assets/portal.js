@@ -23,11 +23,12 @@
     $("mm-credits").textContent = (bal.data && bal.data.credits_left) || 0;
     var adm = await sb.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
     $("mm-admin").hidden = !adm.data;
-    var fam = await sb.from("families").select("parent_name,phone").eq("id", user.id).maybeSingle();
+    var fam = await sb.from("families").select("parent_name,phone,terms_accepted_at").eq("id", user.id).maybeSingle();
     var pf = $("mm-profile");
     if (pf && fam.data) {
       pf.name.value = fam.data.parent_name || m.full_name || m.name || "";
       pf.phone.value = fam.data.phone || "";
+      pf.terms.checked = !!fam.data.terms_accepted_at; pf.dataset.termsAt = fam.data.terms_accepted_at || "";
       $("mm-profile-card").classList.toggle("needs-info", !fam.data.phone);
       $("mm-profile-hint").hidden = !!fam.data.phone;
     }
@@ -137,7 +138,7 @@
   if (prof) prof.addEventListener("submit", async function (e) {
     e.preventDefault();
     var u = (await sb.auth.getUser()).data.user;
-    var r = await sb.from("families").update({ parent_name: prof.name.value.trim(), phone: prof.phone.value.trim() || null }).eq("id", u.id);
+    var r = await sb.from("families").update({ parent_name: prof.name.value.trim(), phone: prof.phone.value.trim() || null, terms_accepted_at: prof.dataset.termsAt || new Date().toISOString() }).eq("id", u.id);
     var ok = $("mm-profile-msg");
     ok.textContent = r.error ? "Could not save: " + r.error.message : "Saved. Thank you!";
     if (!r.error) { $("mm-name").textContent = prof.name.value.trim() || $("mm-name").textContent; $("mm-profile-card").classList.toggle("needs-info", !prof.phone.value.trim()); $("mm-profile-hint").hidden = !!prof.phone.value.trim(); }
