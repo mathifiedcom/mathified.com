@@ -27,9 +27,21 @@
     }).join("") || "<li>No students yet. Add one below.</li>";
   }
 
-  $("mm-google").addEventListener("click", function () {
-    sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
-  });
+  // Google's own Sign in with Google button: the Google window runs from this site's
+  // address (mathified.com), not supabase.co. Google returns an ID token; Supabase verifies it.
+  var GOOGLE_CLIENT_ID = "76301688220-8nujd5tgsar6d7rm1fagli4ng6jk95aq.apps.googleusercontent.com";
+  function renderGoogle() {
+    if (!(window.google && google.accounts && google.accounts.id)) return setTimeout(renderGoogle, 200);
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: async function (resp) {
+        var r = await sb.auth.signInWithIdToken({ provider: "google", token: resp.credential });
+        if (r.error) alert("Sign-in failed: " + r.error.message);
+      }
+    });
+    google.accounts.id.renderButton($("mm-google"), { theme: "filled_blue", size: "large", text: "signin_with", shape: "pill" });
+  }
+  renderGoogle();
   $("mm-signout").addEventListener("click", async function () { await sb.auth.signOut(); show("out"); });
   $("mm-add").addEventListener("submit", async function (e) {
     e.preventDefault();

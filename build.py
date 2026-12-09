@@ -390,7 +390,7 @@ PAGES["my-mathified.html"] = ("My Mathified", page_head("My Mathified", "Sign in
 <div id="mm-signed-out" class="card center" hidden>
   <h3>Sign in to your family account</h3>
   <p>Use the Google account you want us to email about sessions.</p>
-  <button id="mm-google" class="btn btn-navy" type="button">Sign in with Google</button>
+  <div id="mm-google" style="display:flex;justify-content:center"></div>
   <p class="small" style="margin-top:14px">New here? Signing in creates your account. See our <a href="privacy.html">Privacy Policy</a>.</p>
 </div>
 
@@ -420,7 +420,7 @@ PAGES["my-mathified.html"] = ("My Mathified", page_head("My Mathified", "Sign in
   </div>
 </div>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="assets/portal.js?v=1"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=2"></script>')
 
 PAGES["404.html"] = ("Page Not Found", page_head("Page not found", "That page moved when we rebuilt the site.") +
     '<section><div class="wrap center"><div class="btn-row" style="justify-content:center"><a class="btn btn-navy" href="index.html">Go to Home</a><a class="btn btn-outline" href="plans.html">See Tutoring Plans</a></div></div></section>')
