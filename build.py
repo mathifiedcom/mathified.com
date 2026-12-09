@@ -32,7 +32,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=15">{robots}
+<link rel="stylesheet" href="assets/site.css?v=16">{robots}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -378,7 +378,7 @@ PAGES["book.html"] = ("Book a Session", page_head("Book a Session", "Pick a time
   <div id="cal-embed" style="width:100%;min-height:680px"></div>
   <p class="center small" style="margin-top:18px">Trouble with the calendar? <a href="contact.html">Contact us</a> and we will book it for you.</p>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="assets/book.js?v=5"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="assets/book.js?v=6"></script>')
 
 PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compact"><div class="wrap center"><h1>Parent Sign In</h1><p class="sub" style="margin:0 auto">Sign in to see your sessions left, add your students and book sessions.</p></div></section>
 <section><div class="wrap" style="max-width:760px">
@@ -407,6 +407,12 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
       <p id="mm-manage-msg" class="small" role="status" style="margin:6px 0 0"></p>
     </div>
     <div class="mm-count"><span id="mm-credits">0</span><small>sessions left</small></div>
+  </div>
+
+  <div class="card" id="mm-upcoming" hidden>
+    <h3>Upcoming sessions</h3>
+    <ul id="mm-up-list" class="mm-up"></ul>
+    <p class="small" style="margin:6px 0 0">Cancel or reschedule at least 24 hours ahead and your session is returned or kept. Closer than that, the session is used.</p>
   </div>
 
   <div class="card" id="mm-profile-card">
@@ -443,7 +449,7 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
   </div>
 </div>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=17"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=18"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
 
 PAGES["admin.html"] = ("Admin", """
 <section style="padding-top:36px"><div class="wrap admin-wrap">

@@ -10,6 +10,9 @@
     "session-55": "55-minute tutoring session, $55. Paid securely when you book.",
     "member-session": "Plan and pack members: this uses one of your included sessions. No payment at booking."
   };
+  var qs = new URLSearchParams(location.search);
+  var resUid = (qs.get("reschedule") || "").replace(/[^A-Za-z0-9_-]/g, "");
+  var cancelUid = (qs.get("cancel") || "").replace(/[^A-Za-z0-9_-]/g, "");
   var note = document.getElementById("cal-note");
   if (note) note.textContent = NOTE[e];
   var box = document.getElementById("cal-embed");
@@ -18,6 +21,15 @@
     box.style.minHeight = "0";
     box.innerHTML = '<div class="card center" style="max-width:560px;margin:0 auto">' + html + '</div>';
   }
+  if (cancelUid) {
+    // Cal.com's own cancel page, shown inside this page so the family stays on mathified.com.
+    if (note) note.textContent = "Cancel your session. Cancelling 24 or more hours ahead returns your session to your balance.";
+    box.style.minHeight = "560px";
+    box.innerHTML = '<iframe title="Cancel session" src="https://app.cal.com/booking/' + cancelUid + '?cancel=true&embed=true" style="width:100%;height:640px;border:0;border-radius:12px"></iframe>' +
+      '<p class="center small" style="margin-top:12px"><a href="my-mathified.html">Back to My Mathified</a></p>';
+    return;
+  }
+  if (resUid && note) note.textContent = "Pick a new time. Your session stays the same, nothing extra is used.";
   function init(who) {
   (function (C, A, L) { var p = function (a, ar) { a.q.push(ar); }; var d = C.document;
     C.Cal = C.Cal || function () { var cal = C.Cal; var ar = arguments;
@@ -30,7 +42,8 @@
   var cfg = { layout: "month_view" };
   if (who && who.email) { cfg.email = who.email; if (who.name) cfg.name = who.name; }
   if (who && who.guest && who.guest.toLowerCase() !== (who.email || "").toLowerCase()) cfg.guests = [who.guest];
-  Cal("inline", { elementOrSelector: "#cal-embed", calLink: "mathified/" + e, layout: "month_view", config: cfg });
+  if (resUid) cfg.rescheduleUid = resUid;
+  Cal("inline", { elementOrSelector: "#cal-embed", calLink: "mathified/" + e + (resUid ? "?rescheduleUid=" + resUid : ""), layout: "month_view", config: cfg });
   Cal("ui", { hideEventTypeDetails: false, layout: "month_view" });
   }
   if (!window.supabase) { init(); return; }
@@ -38,7 +51,7 @@
     "https://fijgmqeqgzhngewtsqhg.supabase.co",
     "sb_publishable_KZd7iG67eWt_nXC5EhZu1Q_M_N3wMdx"
   );
-  var gated = e === "member-session";
+  var gated = e === "member-session" && !resUid;
   if (gated) box.innerHTML = '<p class="center">Checking your sessions...</p>';
   (async function () {
     var who = null;

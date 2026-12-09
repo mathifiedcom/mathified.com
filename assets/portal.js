@@ -27,6 +27,25 @@
     $("mm-add-toggle").hidden = !(count > 0 && !addOpen);
     $("mm-add-cancel").hidden = count === 0;
   }
+  var TYPE = { "member-session": "Tutoring session", "session-30": "30-minute session", "session-55": "55-minute session", "assessment": "Free assessment", "group": "Group session" };
+  async function loadUpcoming(user) {
+    var r = await sb.from("bookings").select("cal_uid,event_type,starts_at").eq("family_id", user.id).eq("status", "booked")
+      .gte("starts_at", new Date().toISOString()).order("starts_at");
+    var list = r.data || [];
+    $("mm-upcoming").hidden = !list.length;
+    $("mm-up-list").innerHTML = list.map(function (x) {
+      var when = new Date(x.starts_at);
+      var txt = when.toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+      var far = when.getTime() - Date.now() >= 24 * 3600 * 1000;
+      var ev = encodeURIComponent(x.event_type), uid = encodeURIComponent(x.cal_uid);
+      return "<li><span><strong>" + esc(txt) + "</strong> <span class=\"small\">" + esc(TYPE[x.event_type] || "Session") + "</span></span>" +
+        '<span class="btn-row">' +
+        (far ? '<a class="btn btn-outline btn-sm" href="book.html?e=' + ev + "&reschedule=" + uid + '">Reschedule</a>' : "") +
+        '<a class="btn btn-outline btn-sm" href="book.html?cancel=' + uid + '">Cancel</a>' +
+        (far ? "" : '<span class="small">Under 24 hours: cancelling uses the session.</span>') +
+        "</span></li>";
+    }).join("");
+  }
   async function load(user) {
     show("in");
     try { localStorage.setItem("mm_email", user.email); } catch (e) {}
@@ -35,6 +54,7 @@
     $("mm-email").textContent = user.email;
     var bal = await sb.from("family_balance").select("credits_left").maybeSingle();
     $("mm-credits").textContent = (bal.data && bal.data.credits_left) || 0;
+    await loadUpcoming(user);
     var adm = await sb.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
     $("mm-admin").hidden = !adm.data;
     var fam = await sb.from("families").select("parent_name,phone,terms_accepted_at").eq("id", user.id).maybeSingle();

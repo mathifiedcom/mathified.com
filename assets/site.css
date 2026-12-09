@@ -182,3 +182,5 @@ header.site .lang-strip .wrap{display:block;min-height:0}
 #mm-signed-in .warn-note{padding:10px 14px;font-size:.9rem;margin:2px 0}
 #mm-signed-in .warn-note strong{font-size:1rem;margin-bottom:2px}
 #mm-profile-card.needs-info{border:2px solid var(--gold);background:var(--gold-soft)}
+
+.mm-up{list-style:none;margin:6px 0 4px;padding:0}.mm-up li{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid #e3e8ef}.mm-up li:first-child{border-top:0}.mm-up .btn-row{gap:6px;align-items:center}
