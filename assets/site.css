@@ -217,7 +217,7 @@ header.site .lang-strip .wrap{display:block;min-height:0}
 .mm-prog.mm-prog-pinned{max-width:760px;margin:6px auto;box-shadow:0 6px 18px rgba(21,43,77,.18)}
 
 /* admin tabs */
-.ad-tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--line);margin:4px 0 20px}
+.ad-tabs{display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;flex:none;border-bottom:2px solid var(--line);margin:4px 0 20px}
 .ad-tabs button{flex:none;border:0;background:transparent;cursor:pointer;font-family:Poppins;font-weight:600;font-size:.95rem;color:var(--muted);padding:10px 16px;border-bottom:3px solid transparent;margin-bottom:-2px}
 .ad-tabs button[aria-selected="true"]{color:var(--navy);border-bottom-color:var(--gold)}
 @media (max-width:520px){.ad-tabs button{padding:9px 9px;font-size:.85rem}}
