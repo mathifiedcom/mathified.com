@@ -472,12 +472,19 @@ PAGES["admin.html"] = ("Admin", """
   <div class="card"><h3>Needs attention</h3><div class="tbl-wrap"><table class="tbl">
     <thead><tr><th>When (PT)</th><th>Session</th><th>Family</th><th>Issue</th></tr></thead><tbody id="ad-flags"></tbody></table></div></div>
 
-  <div class="card" id="ad-block-card"><h3>Blocked dates</h3>
-    <p class="small" style="margin-top:0">Days you do not want to work. Families cannot book them. Pacific time. Pick one day, or a first and last day for a stretch.</p>
+  <div class="card" id="ad-block-card"><h3>Days off and special hours</h3>
+    <p class="small" style="margin:0 0 8px">Change your availability for specific dates. Families cannot book what you block. Pacific time.</p>
     <div class="btn-row" style="align-items:flex-end;flex-wrap:wrap;gap:10px">
       <label class="small">First day<br><input type="date" id="ad-bl-from" style="font-size:1rem;padding:6px"></label>
       <label class="small">Last day (optional)<br><input type="date" id="ad-bl-to" style="font-size:1rem;padding:6px"></label>
-      <button class="btn-sm" id="ad-bl-add" type="button">Block these days</button>
+      <label class="small">What<br><select id="ad-bl-mode" style="font-size:1rem;padding:7px">
+        <option value="off">Off all day</option>
+        <option value="block">Off for certain hours</option>
+        <option value="only">Available only certain hours</option></select></label>
+      <span id="ad-bl-times" hidden style="display:none;gap:10px;align-items:flex-end">
+        <label class="small">From<br><input type="time" id="ad-bl-start" value="16:30" style="font-size:1rem;padding:6px"></label>
+        <label class="small">To<br><input type="time" id="ad-bl-end" value="20:30" style="font-size:1rem;padding:6px"></label></span>
+      <button class="btn-sm" id="ad-bl-add" type="button">Save</button>
     </div>
     <p class="small" id="ad-bl-msg" role="status" style="margin:8px 0 6px"></p>
     <div id="ad-bl-list" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>
@@ -511,7 +518,7 @@ PAGES["admin.html"] = ("Admin", """
   <div class="btn-row"><button class="btn btn-navy" type="submit">Save</button><button class="btn btn-outline" type="button" id="adj-cancel">Cancel</button></div>
 </form></dialog>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=1"></script>\n<script src="assets/admin.js?v=8"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=1"></script>\n<script src="assets/admin.js?v=9"></script>')
 
 PAGES["404.html"] = ("Page Not Found", page_head("Page not found", "That page moved when we rebuilt the site.") +
     '<section><div class="wrap center"><div class="btn-row" style="justify-content:center"><a class="btn btn-navy" href="index.html">Go to Home</a><a class="btn btn-outline" href="plans.html">See Tutoring Plans</a></div></div></section>')

@@ -258,15 +258,23 @@
   $("ad-signout").addEventListener("click", async function () { await sb.auth.signOut(); show("ad-signed-out"); });
 
 
-  // ---- Blocked dates (Cal.com date overrides through the "blackout" Edge Function) ----
+  // ---- Days off and special hours (Cal.com date overrides through the "blackout" Edge Function) ----
   function prettyDay(d) {
     return new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
   }
-  function drawBlocked(dates) {
-    $("ad-bl-list").innerHTML = dates.length ? dates.map(function (d) {
-      return '<span style="background:var(--gold-soft);border-radius:999px;padding:4px 6px 4px 12px;font-size:.9rem">' + prettyDay(d) +
-        ' <button type="button" data-unblock="' + d + '" title="Unblock" aria-label="Unblock ' + d + '" style="border:0;background:transparent;cursor:pointer;font-size:1rem">&times;</button></span>';
-    }).join("") : '<span class="small">No blocked dates.</span>';
+  function t12(t) {
+    var p = t.split(":"), h = +p[0], m = p[1], ap = h >= 12 ? "PM" : "AM";
+    return ((h % 12) || 12) + ":" + m + " " + ap;
+  }
+  function labelFor(rs) {
+    if (rs.length === 1 && rs[0][0] === "00:00" && rs[0][1] === "00:00") return "off all day";
+    return rs.map(function (r) { return t12(r[0]) + " to " + t12(r[1]); }).join(", ");
+  }
+  function drawBlocked(items) {
+    $("ad-bl-list").innerHTML = items.length ? items.map(function (it) {
+      return '<span style="background:var(--gold-soft);border-radius:999px;padding:4px 6px 4px 12px;font-size:.9rem"><strong>' + prettyDay(it.date) + "</strong>: " + labelFor(it.ranges) +
+        ' <button type="button" data-unblock="' + it.date + '" title="Remove" aria-label="Remove ' + it.date + '" style="border:0;background:transparent;cursor:pointer;font-size:1rem">&times;</button></span>';
+    }).join("") : '<span class="small">Nothing set. Your normal weekly hours apply.</span>';
   }
   async function blackout(body) {
     var r = await sb.functions.invoke("blackout", { body: body });
@@ -277,29 +285,37 @@
   }
   async function loadBlocked() {
     var d = await blackout({ action: "list" });
-    if (d) { $("ad-bl-msg").textContent = ""; drawBlocked(d.dates); }
+    if (d) { $("ad-bl-msg").textContent = ""; drawBlocked(d.items); }
   }
+  function syncMode() {
+    var on = $("ad-bl-mode").value !== "off";
+    $("ad-bl-times").style.display = on ? "flex" : "none";
+  }
+  $("ad-bl-mode").addEventListener("change", syncMode);
+  syncMode();
   $("ad-bl-add").addEventListener("click", async function () {
-    var from = $("ad-bl-from").value, to = $("ad-bl-to").value || from;
+    var from = $("ad-bl-from").value, to = $("ad-bl-to").value || from, mode = $("ad-bl-mode").value;
     if (!from) { $("ad-bl-msg").textContent = "Pick the first day."; return; }
-    $("ad-bl-msg").textContent = "Blocking…";
-    var d = await blackout({ action: "add", from: from, to: to });
+    var body = { action: "add", from: from, to: to, mode: mode };
+    if (mode !== "off") { body.start = $("ad-bl-start").value; body.end = $("ad-bl-end").value; }
+    $("ad-bl-msg").textContent = "Saving…";
+    var d = await blackout(body);
     if (!d) return;
-    drawBlocked(d.dates);
+    drawBlocked(d.items);
     $("ad-bl-from").value = ""; $("ad-bl-to").value = "";
-    // Sessions already booked on those days stay booked: tell Grace.
+    // Sessions already booked in that stretch stay booked: tell Grace.
     var lo = new Date(from + "T00:00:00-08:00").toISOString(), hi = new Date(new Date(to + "T23:59:59-08:00").getTime() + 36e5).toISOString();
     var bk = await sb.from("bookings").select("starts_at").eq("status", "booked").gte("starts_at", lo).lte("starts_at", hi);
     var n = (bk.data || []).length;
-    $("ad-bl-msg").textContent = "Blocked " + d.added + (d.added === 1 ? " day." : " days.") +
-      (n ? " Note: " + n + " session" + (n === 1 ? " is" : "s are") + " already booked in that stretch. Those stay booked until you or the family cancel them." : "");
+    $("ad-bl-msg").textContent = "Saved " + d.added + (d.added === 1 ? " day." : " days.") +
+      (n && mode !== "only" ? " Note: " + n + " session" + (n === 1 ? " is" : "s are") + " already booked in that stretch. Those stay booked until you or the family cancel them." : "");
   });
   document.addEventListener("click", async function (e) {
     var u = e.target.getAttribute && e.target.getAttribute("data-unblock");
     if (!u) return;
-    $("ad-bl-msg").textContent = "Unblocking…";
+    $("ad-bl-msg").textContent = "Removing…";
     var d = await blackout({ action: "remove", dates: [u] });
-    if (d) { drawBlocked(d.dates); $("ad-bl-msg").textContent = "Unblocked " + prettyDay(u) + "."; }
+    if (d) { drawBlocked(d.items); $("ad-bl-msg").textContent = "Back to normal hours for " + prettyDay(u) + "."; }
   });
 
   sb.auth.onAuthStateChange(async function (_ev, session) {

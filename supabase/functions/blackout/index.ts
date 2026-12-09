@@ -2,14 +2,16 @@
 // Supabase Edge Function "blackout". Deploy with legacy JWT verification OFF;
 // the code checks the caller against Supabase Auth and the admins table itself.
 //
-// Grace (admin only) blocks or unblocks whole days on the Cal.com calendar, so nobody can book them.
-// Works by Cal.com "date overrides" (a day with hours 00:00 to 00:00 is unavailable all day),
-// applied to EVERY availability schedule on the Cal.com account. Other overrides are left alone.
+// Grace (admin only) changes her availability for specific dates on the Cal.com calendar, like the Cal.com app:
+//   off   = unavailable all day (override 00:00 to 00:00)
+//   only  = available only from start to end that day (custom hours, can open a day that is normally off)
+//   block = unavailable from start to end that day, normal hours stay for the rest
+// Works by Cal.com "date overrides", applied to EVERY availability schedule on the Cal.com account.
 // Secret needed: CAL_API_KEY (Cal.com > Settings > Developer > API keys, starts with cal_).
 //
-// POST {action:"list"}                         -> {result:"ok", dates:["2026-12-24", ...]}
-// POST {action:"add", from:"YYYY-MM-DD", to:"YYYY-MM-DD"}   (to optional) -> {result:"ok", added:n, dates:[...]}
-// POST {action:"remove", dates:["YYYY-MM-DD", ...]}         -> {result:"ok", dates:[...]}
+// POST {action:"list"}  -> {result:"ok", items:[{date, ranges:[["HH:MM","HH:MM"],...]}]}   (ranges [["00:00","00:00"]] = all day off)
+// POST {action:"add", from, to?, mode:"off"|"only"|"block", start?, end?}   -> {result:"ok", added:n, items}
+// POST {action:"remove", dates:["YYYY-MM-DD", ...]}   -> {result:"ok", items}
 
 import postgres from "npm:postgres@3.4.5";
 
@@ -25,9 +27,9 @@ const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { ...CORS, "content-type": "application/json" } });
 
 type Override = { date: string; startTime: string; endTime: string };
-type Schedule = { id: number; isDefault?: boolean; overrides?: Override[] };
+type Avail = { days: string[]; startTime: string; endTime: string };
+type Schedule = { id: number; isDefault?: boolean; availability?: Avail[]; overrides?: Override[] };
 
-const isBlock = (o: Override) => o.startTime === "00:00" && o.endTime === "00:00";
 const day = (d: string) => String(d).slice(0, 10);
 
 async function admin(req: Request): Promise<boolean> {
@@ -63,11 +65,37 @@ async function setOverrides(id: number, overrides: Override[]) {
   }
 }
 
-function blockedDates(all: Schedule[]): string[] {
+function items(all: Schedule[]) {
   const today = new Date().toISOString().slice(0, 10);
-  const set = new Set<string>();
-  for (const s of all) for (const o of s.overrides ?? []) if (isBlock(o) && day(o.date) >= today) set.add(day(o.date));
-  return [...set].sort();
+  const by = new Map<string, string[][]>();
+  for (const s of all) {
+    const mine = new Map<string, string[][]>();
+    for (const o of s.overrides ?? []) {
+      const d = day(o.date);
+      if (d < today) continue;
+      mine.set(d, [...(mine.get(d) ?? []), [o.startTime, o.endTime]]);
+    }
+    for (const [d, r] of mine) if (!by.has(d)) by.set(d, r);
+  }
+  return [...by.keys()].sort().map((d) => ({ date: d, ranges: by.get(d)!.sort() }));
+}
+
+const mins = (t: string) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+const hhmm = (n: number) => String(Math.floor(n / 60)).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0");
+const WEEK = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+// Normal hours for a date from the weekly schedule, minus the blocked window.
+function remaining(s: Schedule, d: string, bs: number, be: number): [number, number][] {
+  const wd = WEEK[new Date(d + "T12:00:00Z").getUTCDay()];
+  const out: [number, number][] = [];
+  for (const a of s.availability ?? []) {
+    if (!a.days.includes(wd)) continue;
+    const from = mins(a.startTime), to = mins(a.endTime);
+    if (be <= from || bs >= to) { out.push([from, to]); continue; }
+    if (bs > from) out.push([from, bs]);
+    if (be < to) out.push([be, to]);
+  }
+  return out;
 }
 
 function range(from: string, to: string): string[] {
@@ -87,7 +115,7 @@ Deno.serve(async (req) => {
     const action = body.action;
     let all = await schedules();
 
-    if (action === "list") return json({ result: "ok", dates: blockedDates(all) });
+    if (action === "list") return json({ result: "ok", items: items(all) });
 
     if (action === "add") {
       const from = day(body.from ?? ""), to = day(body.to || body.from || "");
@@ -95,25 +123,39 @@ Deno.serve(async (req) => {
         return json({ result: "error", error: "Pick a start date, and an end date that is the same or later." });
       }
       const days = range(from, to);
-      if (days.length > 120) return json({ result: "error", error: "That is more than 120 days. Block a shorter stretch." });
+      if (days.length > 120) return json({ result: "error", error: "That is more than 120 days. Pick a shorter stretch." });
+      const mode = body.mode ?? "off";
+      const okT = (t: unknown) => typeof t === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+      if (mode !== "off" && (!okT(body.start) || !okT(body.end) || mins(body.start) >= mins(body.end))) {
+        return json({ result: "error", error: "Pick a start time and a later end time." });
+      }
       for (const s of all) {
         const keep = (s.overrides ?? []).filter((o) => !days.includes(day(o.date)));
-        const add = days.map((d) => ({ date: d, startTime: "00:00", endTime: "00:00" }));
+        const add: Override[] = [];
+        for (const d of days) {
+          if (mode === "off") add.push({ date: d, startTime: "00:00", endTime: "00:00" });
+          else if (mode === "only") add.push({ date: d, startTime: body.start, endTime: body.end });
+          else {
+            const left = remaining(s, d, mins(body.start), mins(body.end));
+            if (!left.length) add.push({ date: d, startTime: "00:00", endTime: "00:00" });
+            else for (const [x, y] of left) add.push({ date: d, startTime: hhmm(x), endTime: hhmm(y) });
+          }
+        }
         await setOverrides(s.id, [...keep, ...add]);
       }
       all = await schedules();
-      return json({ result: "ok", added: days.length, dates: blockedDates(all) });
+      return json({ result: "ok", added: days.length, items: items(all) });
     }
 
     if (action === "remove") {
       const drop: string[] = (Array.isArray(body.dates) ? body.dates : []).map(day);
       if (!drop.length) return json({ result: "error", error: "No dates given" });
       for (const s of all) {
-        const next = (s.overrides ?? []).filter((o) => !(isBlock(o) && drop.includes(day(o.date))));
+        const next = (s.overrides ?? []).filter((o) => !drop.includes(day(o.date)));
         if (next.length !== (s.overrides ?? []).length) await setOverrides(s.id, next);
       }
       all = await schedules();
-      return json({ result: "ok", dates: blockedDates(all) });
+      return json({ result: "ok", items: items(all) });
     }
 
     return json({ result: "error", error: "unknown action" }, 400);
