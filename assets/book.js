@@ -106,9 +106,25 @@
   Cal("ui", { hideEventTypeDetails: false, layout: "month_view" });
   if (who) {
     // Signed-in family: once the booking (or reschedule) is confirmed, go back to My Mathified.
-    var done = false, calOk = false;
+    var done = false, calOk = false, payBar = null;
+    // Paid session, time just chosen: pin a tracker inside the sticky header so it stays in view while paying.
+    var paying = function () {
+      if (done || payBar || !window.MMProg) return;
+      var head = document.querySelector("header");
+      if (!head) return;
+      payBar = MMProg.create(head, ["Time chosen", "Pay in the box below", "Opening My Mathified"], {});
+      payBar.el.classList.add("mm-prog-pinned");
+      payBar.set(1); payBar.note("We move you to your sessions after payment.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
     var go = function () {
       if (done) return; done = true;
+      if (payBar) {
+        // Paid session: the pinned bar is already showing. Finish it and leave Cal.com's receipt on screen.
+        payBar.set(2); payBar.note("Booked. Taking you there now.");
+        setTimeout(function () { location.href = "my-mathified.html"; }, 900);
+        return;
+      }
       if (note) note.innerHTML = "<strong>" + (resUid ? "Rescheduled." : "Booked.") + "</strong> Taking you back to My Mathified&hellip;";
       if (window.MMProg && box) { box.style.minHeight = "0"; box.innerHTML = ""; var pg = MMProg.create(box, ["Time chosen", resUid ? "Reschedule confirmed by Cal.com" : "Booking confirmed by Cal.com", "Opening My Mathified"], {}); pg.set(2); }
       setTimeout(function () { location.href = "my-mathified.html"; }, 900);
@@ -124,16 +140,14 @@
     // pull the family away before they can pay. For those, only the database check below sends them back,
     // and the database hears about the booking only after payment.
     var needsPay = !resUid && (e === "session-30" || e === "session-55");
-    if (!needsPay) {
-      try {
-        Cal("on", { action: "bookingSuccessfulV2", callback: back });
-        Cal("on", { action: "bookingSuccessful", callback: back });
-      } catch (err) {}
-    }
+    try {
+      Cal("on", { action: "bookingSuccessfulV2", callback: needsPay ? paying : back });
+      Cal("on", { action: "bookingSuccessful", callback: needsPay ? paying : back });
+    } catch (err) {}
     // Backup: our database records the booking within seconds of Cal.com confirming it.
     var t0 = new Date(Date.now() - 5000).toISOString(), n = 0;
     var poll = setInterval(async function () {
-      if (done || ++n > 400) { clearInterval(poll); return; }
+      if (done || ++n > 600) { clearInterval(poll); return; }
       try {
         var hit = false;
         if (resUid) {
@@ -145,7 +159,7 @@
         }
         if (hit) { clearInterval(poll); go(); }
       } catch (err) {}
-    }, 1500);
+    }, 1000);
   }
   }
   if (!window.supabase) { block('<h3>Booking did not load</h3><p>Refresh this page, or email support@mathified.com.</p>'); return; }
