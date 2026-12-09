@@ -231,3 +231,4 @@ header.site .lang-strip .wrap{display:block;min-height:0}
 .bl-pick{border:1px solid #c9ced6;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:.95rem;display:flex;gap:6px;align-items:center}
 .bl-pick:has(input:checked){border-color:var(--navy,#1f3b63);background:#eef3fa;font-weight:600}
 .bl-sum{margin:0;font-weight:600;color:var(--navy,#1f3b63)}
+.bl-row select,.bl-row input[type=date]{width:auto;display:inline-block;margin:0}
