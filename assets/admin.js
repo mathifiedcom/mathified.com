@@ -331,6 +331,22 @@
     if (d) { drawBlocked(d.items); $("ad-bl-msg").textContent = "Back to normal hours for " + prettyDay(u) + "."; }
   });
 
+  // ---- Tabs: one section at a time; the address remembers it (#families) so a refresh stays put ----
+  function openTab(k) {
+    var panels = document.querySelectorAll("[data-panel]");
+    if (!document.querySelector('[data-panel="' + k + '"]')) k = "home";
+    Array.prototype.forEach.call(panels, function (p) { p.hidden = p.getAttribute("data-panel") !== k; });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"), function (t) { t.setAttribute("aria-selected", t.getAttribute("data-tab") === k ? "true" : "false"); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"), function (t) {
+    t.addEventListener("click", function () {
+      var k = t.getAttribute("data-tab");
+      history.replaceState(null, "", k === "home" ? location.pathname : "#" + k);
+      openTab(k);
+    });
+  });
+  openTab(location.hash.slice(1));
+
   sb.auth.onAuthStateChange(async function (_ev, session) {
     if (!(session && session.user)) return show("ad-signed-out");
     me = session.user;

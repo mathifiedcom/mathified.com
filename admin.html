@@ -11,7 +11,7 @@
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=24">
+<link rel="stylesheet" href="assets/site.css?v=25">
 <meta name="robots" content="noindex,nofollow">
 </head>
 <body>
@@ -54,14 +54,31 @@
       <button class="btn-sm" id="ad-refresh" type="button">Refresh</button>
       <button class="btn-sm" id="ad-signout" type="button">Sign out</button></div></div>
   <p id="ad-msg" class="small" role="status"></p>
+  <nav class="ad-tabs" role="tablist" aria-label="Admin sections"><button type="button" role="tab" data-tab="home" aria-selected="true">Dashboard</button><button type="button" role="tab" data-tab="families" aria-selected="false">Families</button><button type="button" role="tab" data-tab="activity" aria-selected="false">Activity</button><button type="button" role="tab" data-tab="timeoff" aria-selected="false">Time off</button><button type="button" role="tab" data-tab="money" aria-selected="false">Money</button></nav>
+  <div data-panel="home" role="tabpanel">
   <div class="card"><h3 style="margin-bottom:10px">Upcoming sessions</h3><div class="ad-cal-wrap"><div id="ad-cal"></div><div class="ad-up-list"><div class="tbl-wrap"><table class="tbl">
     <thead><tr><th>When (PT)</th><th>Session</th><th>Family</th><th>Booked by</th></tr></thead><tbody id="ad-upcoming"></tbody></table></div><p class="small" id="ad-cal-hint" style="margin:6px 0 0">Tap a day on the calendar to highlight its sessions. The list shows the next 6 weeks.</p><p class="mmcal-legend"><i style="background:#fde4e4;border:1px solid #9b2c2c"></i>Off all day <i style="background:#fff;border-bottom:3px solid #d98a1f"></i>Special hours <i style="background:#fff;border:1px solid #c9ced6"></i>Grey: no open times</p></div></div></div>
-
   <div class="tiles" id="ad-tiles"></div>
-
   <div class="card"><h3>Needs attention</h3><div class="tbl-wrap"><table class="tbl">
     <thead><tr><th>When (PT)</th><th>Session</th><th>Family</th><th>Issue</th></tr></thead><tbody id="ad-flags"></tbody></table></div></div>
+  </div>
+  <div data-panel="families" role="tabpanel" hidden>
+  <div class="card"><h3>Families</h3><div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Parent</th><th>Students</th><th>Sessions left</th><th></th></tr></thead><tbody id="ad-families"></tbody></table></div></div>
+  <div class="btn-row" style="margin:8px 0 24px"><button class="btn-sm" id="ad-newclass" type="button">Put ticked students in a shared class</button>
+    <button class="btn-sm" id="ad-joined" type="button">Check who joined Classroom</button></div>
+  <div class="card"><h3>Paid but not signed in yet</h3><p class="small">Their sessions move to their account automatically the first time they sign in to My Mathified with the same email.</p>
+    <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Email</th><th>Sessions</th><th>Type</th><th>Paid</th></tr></thead><tbody id="ad-pending"></tbody></table></div></div>
+  </div>
+  <div data-panel="activity" role="tabpanel" hidden>
+  <div class="card"><h3>Past 2 weeks: mark completed or no-show</h3><div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>When (PT)</th><th>Session</th><th>Family</th><th>Status</th></tr></thead><tbody id="ad-recent"></tbody></table></div></div>
 
+  <div class="card"><h3>Recent session activity</h3><div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Date</th><th>Family</th><th>Change</th><th>Type</th><th>Note</th></tr></thead><tbody id="ad-ledger"></tbody></table></div></div>
+  </div>
+  <div data-panel="timeoff" role="tabpanel" hidden>
   <div class="card" id="ad-block-card"><h3>Days off and special hours</h3>
     <p class="small" style="margin:0 0 8px">Change your availability for specific dates. Families cannot book what you block. Pacific time.</p>
     <div class="btn-row" style="align-items:flex-end;flex-wrap:wrap;gap:10px">
@@ -78,21 +95,17 @@
     </div>
     <p class="small" id="ad-bl-msg" role="status" style="margin:8px 0 6px"></p>
     <div id="ad-bl-list" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>
-  <div class="card"><h3>Families</h3><div class="tbl-wrap"><table class="tbl">
-    <thead><tr><th>Parent</th><th>Students</th><th>Sessions left</th><th></th></tr></thead><tbody id="ad-families"></tbody></table></div></div>
-  <div class="btn-row" style="margin:8px 0 24px"><button class="btn-sm" id="ad-newclass" type="button">Put ticked students in a shared class</button>
-    <button class="btn-sm" id="ad-joined" type="button">Check who joined Classroom</button></div>
-
-  <div class="card"><h3>Past 2 weeks: mark completed or no-show</h3><div class="tbl-wrap"><table class="tbl">
-    <thead><tr><th>When (PT)</th><th>Session</th><th>Family</th><th>Status</th></tr></thead><tbody id="ad-recent"></tbody></table></div></div>
-
-  <div class="card"><h3>Recent session activity</h3><div class="tbl-wrap"><table class="tbl">
-    <thead><tr><th>Date</th><th>Family</th><th>Change</th><th>Type</th><th>Note</th></tr></thead><tbody id="ad-ledger"></tbody></table></div></div>
-
-  <div class="card"><h3>Paid but not signed in yet</h3><p class="small">Their sessions move to their account automatically the first time they sign in to My Mathified with the same email.</p>
-    <div class="tbl-wrap"><table class="tbl">
-    <thead><tr><th>Email</th><th>Sessions</th><th>Type</th><th>Paid</th></tr></thead><tbody id="ad-pending"></tbody></table></div></div>
-  <p class="small" style="margin-top:22px">Money, refunds and subscriptions: <a href="https://dashboard.stripe.com" target="_blank" rel="noopener">Stripe</a>. Calendar changes: <a href="https://app.cal.com/bookings/upcoming" target="_blank" rel="noopener">Cal.com</a>.</p>
+  </div>
+  <div data-panel="money" role="tabpanel" hidden>
+  <div class="card"><h3>Money</h3><p class="small" style="margin:0 0 12px">These open in a new tab. Stripe asks you to sign in if you are not already.</p>
+    <div class="btn-row" style="flex-wrap:wrap;gap:10px">
+      <a class="btn btn-navy btn-sm2" href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener">Payments and refunds</a>
+      <a class="btn btn-outline btn-sm2" href="https://dashboard.stripe.com/subscriptions" target="_blank" rel="noopener">Monthly plans</a>
+      <a class="btn btn-outline btn-sm2" href="https://dashboard.stripe.com/customers" target="_blank" rel="noopener">Customers</a>
+      <a class="btn btn-outline btn-sm2" href="https://dashboard.stripe.com/payouts" target="_blank" rel="noopener">Payouts to bank</a>
+      <a class="btn btn-outline btn-sm2" href="https://app.cal.com/bookings/upcoming" target="_blank" rel="noopener">Cal.com bookings</a>
+    </div></div>
+  </div>
 </div>
 
 <dialog id="adj-dialog"><form id="adj-form" style="display:grid;gap:12px">
@@ -139,6 +152,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="assets/cal-month.js?v=3"></script>
-<script src="assets/admin.js?v=13"></script>
+<script src="assets/admin.js?v=14"></script>
 </body>
 </html>
