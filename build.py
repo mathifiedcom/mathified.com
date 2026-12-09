@@ -32,7 +32,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=17">{robots}
+<link rel="stylesheet" href="assets/site.css?v=18">{robots}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -372,11 +372,11 @@ PAGES["data-deletion.html"] = ("Data Deletion Policy", page_head("Data Deletion 
 <p>We will confirm and delete your information from our systems, including data received through Facebook or Instagram (Meta) login or messaging, except records we must keep for legal, tax or accounting purposes.</p>
 </div></section>""")
 
-PAGES["book.html"] = ("Book a Session", page_head("Book a Session", "Pick a time below. You stay right here on Mathified.") + """
+PAGES["book.html"] = ("Book a Session", page_head("Book a Session", "Pick a time below. You stay right here on Mathified.").replace('class="page-head"','class="page-head compact"') + """
 <section><div class="wrap">
-  <div id="cal-note" class="center" style="margin-bottom:16px"></div>
+  <div id="cal-note" class="center small" style="margin-bottom:8px"></div>
   <div id="cal-embed" style="width:100%;min-height:680px"></div>
-  <p class="center small" style="margin-top:18px">Trouble with the calendar? <a href="contact.html">Contact us</a> and we will book it for you.</p>
+  <p class="center small" style="margin-top:8px">Trouble with the calendar? <a href="contact.html">Contact us</a> and we will book it for you.</p>
 </div></section>
 """, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="assets/book.js?v=8"></script>')
 
