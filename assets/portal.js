@@ -56,7 +56,7 @@
     var u = (await sb.auth.getUser()).data.user;
     var body;
     if (a) {
-      var em = prompt("New Google email for this student:");
+      var em = prompt("New Google email for this student. Use a personal Google account, not a school-issued one (schools block outside invitations).");
       if (!em || !em.trim()) return;
       body = { action: "change_email", student_id: a, email: em.trim() };
     } else {
