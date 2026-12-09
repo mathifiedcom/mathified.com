@@ -98,7 +98,7 @@
         if (r.error) alert("Sign-in failed: " + r.error.message);
       }
     });
-    google.accounts.id.renderButton($("mm-google"), { theme: "filled_blue", size: "large", text: "signin_with", shape: "pill" });
+    google.accounts.id.renderButton($("mm-google"), { theme: "filled_blue", size: "large", text: "signin_with", shape: "pill", width: 360 });
   }
   renderGoogle();
   $("mm-signout").addEventListener("click", async function () { await sb.auth.signOut(); show("out"); });

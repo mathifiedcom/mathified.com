@@ -136,3 +136,10 @@ dialog::backdrop{background:rgba(21,43,77,.45)}
 .msg-wait{background:#e8f0fb;border-color:#2f5fa8;color:#1b3a6b}
 #ad-msg:not(:empty){font-size:1.1rem;font-weight:700;padding:14px 16px;border-radius:10px;margin:12px 0;border:2px solid #2f5fa8;background:#e8f0fb;color:#1b3a6b}
 .grid>.card+.card{margin-top:0}
+
+.page-head.compact{padding:30px 0 22px}
+.page-head.compact h1{font-size:clamp(2rem,5vw,2.8rem)}
+.signin-card{padding:48px 28px 40px;border-top:8px solid var(--gold);box-shadow:0 12px 32px rgba(21,43,77,.12);margin-top:8px}
+.signin-card h2{font-size:clamp(1.8rem,5vw,2.4rem);margin:0 0 10px}
+.signin-lead{font-size:1.15rem;margin:0 0 4px}
+.signin-help{font-size:1.05rem;margin:14px 0 0}

@@ -32,7 +32,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=8">{robots}
+<link rel="stylesheet" href="assets/site.css?v=9">{robots}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -376,15 +376,16 @@ PAGES["book.html"] = ("Book a Session", page_head("Book a Session", "Pick a time
 </div></section>
 """, '<script src="assets/book.js?v=1"></script>')
 
-PAGES["my-mathified.html"] = ("My Mathified", page_head("My Mathified", "Sign in to see your credits, add your students and book sessions.") + """
+PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compact"><div class="wrap center"><h1>Parent Sign In</h1><p class="sub" style="margin:0 auto">Sign in to see your sessions left, add your students and book sessions.</p></div></section>
 <section><div class="wrap" style="max-width:760px">
 <div id="mm-loading" class="card"><p>Loading&hellip;</p></div>
 
-<div id="mm-signed-out" class="card center" hidden>
-  <h3>Sign in to your family account</h3>
-  <p>Use the Google account you want us to email about sessions.</p>
-  <div id="mm-google" style="display:flex;justify-content:center"></div>
-  <p class="small" style="margin-top:14px">New here? Signing in creates your account. See our <a href="privacy.html">Privacy Policy</a>.</p>
+<div id="mm-signed-out" class="card center signin-card" hidden>
+  <h2>Sign in with Google</h2>
+  <p class="signin-lead">Use the Google account you want us to email about sessions.</p>
+  <div id="mm-google" style="display:flex;justify-content:center;margin:26px 0 8px"></div>
+  <p class="signin-help">No Google account? <a href="https://accounts.google.com/signup" target="_blank" rel="noopener">Create one here</a>, then come back and sign in.</p>
+  <p class="small" style="margin-top:18px">New here? Signing in creates your account. See our <a href="privacy.html">Privacy Policy</a>.</p>
 </div>
 
 <div id="mm-signed-in" hidden>
@@ -415,7 +416,7 @@ PAGES["my-mathified.html"] = ("My Mathified", page_head("My Mathified", "Sign in
   </div>
 </div>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=10"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/portal.js?v=11"></script>')
 
 PAGES["admin.html"] = ("Admin", """
 <section style="padding-top:36px"><div class="wrap admin-wrap">
