@@ -94,16 +94,16 @@ CTA = """<section class="cta"><div class="wrap">
 PLANS = [
     ("planLite", "Mathified Lite", 105, 2, False,
      "Steady, consistent support for homework help, skill review and weekly check-ins.",
-     ["2 total hours every month", "Two 55-minute sessions a month", "Live, 1:1 sessions in Google Classroom", "Personalized lesson plans", "Parent progress updates"]),
+     ["Two 55-minute sessions every month", "Live, 1:1 sessions in Google Classroom", "Screen sharing and iPad writing tools", "Personalized lesson plans", "Parent progress updates"]),
     ("planStandard", "Mathified Standard", 155, 3, False,
      "Regular weekly math help for deeper support and steady progress.",
-     ["3 total hours every month", "Flexible scheduling", "Live, 1:1 online tutoring", "Skill-building and homework help", "Google Classroom sessions"]),
+     ["Three 55-minute sessions every month", "Live, 1:1 sessions in Google Classroom", "Screen sharing and iPad writing tools", "Personalized lesson plans", "Parent progress updates"]),
     ("planCore", "Mathified Core", 210, 4, False,
      "Consistent weekly 55-minute support with personalized instruction.",
-     ["4 total hours every month", "Weekly 55-minute session most common", "Personalized instruction", "Google Classroom with screen sharing and iPad"]),
+     ["Four 55-minute sessions every month", "Live, 1:1 sessions in Google Classroom", "Screen sharing and iPad writing tools", "Personalized lesson plans", "Parent progress updates"]),
     ("planIntensive", "Mathified Intensive", 315, 6, False,
      "Strong, consistent support for struggling learners, test prep or accelerated growth.",
-     ["6 total hours every month", "55-minute sessions recommended", "Weekly progress reviews", "Google Classroom sessions"]),
+     ["Six 55-minute sessions every month", "Live, 1:1 sessions in Google Classroom", "Screen sharing and iPad writing tools", "Personalized lesson plans", "Parent progress updates"]),
 ]
 
 def plan_cards():
