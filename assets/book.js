@@ -29,6 +29,7 @@
   Cal("init", { origin: "https://app.cal.com" });
   var cfg = { layout: "month_view" };
   if (who && who.email) { cfg.email = who.email; if (who.name) cfg.name = who.name; }
+  if (who && who.guest) cfg.guests = [who.guest];
   Cal("inline", { elementOrSelector: "#cal-embed", calLink: "mathified/" + e, layout: "month_view", config: cfg });
   Cal("ui", { hideEventTypeDetails: false, layout: "month_view" });
   }
@@ -47,6 +48,8 @@
       if (sess) {
         var m = sess.user.user_metadata || {};
         who = { email: sess.user.email, name: m.full_name || m.name || "" };
+        var st = await sb.from("students").select("name,google_email").order("created_at");
+        who.students = (st.data || []).filter(function (x) { return x.google_email; });
       }
       if (gated) {
         // Member sessions use credits, so only signed-in families with credits left can book here.
@@ -63,6 +66,20 @@
         box.innerHTML = "";
       }
     } catch (err) { if (gated) box.innerHTML = ""; }
+    var kids = (who && who.students) || [];
+    if (kids.length === 1) { who.guest = kids[0].google_email; init(who); return; }
+    if (kids.length > 1) {
+      if (note) note.textContent = "";
+      box.style.minHeight = "0";
+      box.innerHTML = '<div class="card center" style="max-width:560px;margin:0 auto"><h3>Who is this session for?</h3><p><select id="cal-kid" style="font-size:1rem;padding:8px">' +
+        kids.map(function (k, i) { return '<option value="' + i + '">' + k.name.replace(/</g, "&lt;") + "</option>"; }).join("") +
+        '</select></p><p class="small">We add your student to the session so it appears on their calendar.</p><p><button id="cal-go" class="btn btn-gold" type="button">Continue to pick a time</button></p></div>';
+      document.getElementById("cal-go").addEventListener("click", function () {
+        who.guest = kids[+document.getElementById("cal-kid").value].google_email;
+        box.innerHTML = ""; box.style.minHeight = "680px"; if (note) note.textContent = NOTE[e]; init(who);
+      });
+      return;
+    }
     init(who);
   })();
 })();
