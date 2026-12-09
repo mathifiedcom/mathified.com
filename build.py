@@ -32,7 +32,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=5">{robots}
+<link rel="stylesheet" href="assets/site.css?v=6">{robots}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -415,7 +415,7 @@ PAGES["my-mathified.html"] = ("My Mathified", page_head("My Mathified", "Sign in
     <form id="mm-add" style="display:grid;gap:10px;margin-top:12px">
       <label>Student name <input name="name" required></label>
       <label>Grade <input name="grade" placeholder="e.g. 7"></label>
-      <p class="note small" style="margin:6px 0 0"><strong>Use a personal Google account, not a school account.</strong> Accounts issued by your child\u2019s school are managed by the school, which blocks outside invitations, so we can\u2019t set up Google Classroom or the session room for them. A Gmail address works, or any Google account you created yourself.</p>
+      <div class="warn-note" role="note"><strong><span class="warn-icon" aria-hidden="true">\u26a0\ufe0f</span>Use a personal Google account, not a school account.</strong> Accounts issued by your child\u2019s school are managed by the school, which blocks outside invitations, so we can\u2019t set up Google Classroom or the session room for them. A Gmail address works, or any Google account you created yourself.</div>
       <label>Student's personal Google email (for Google Classroom) <input name="google_email" type="email" placeholder="student@gmail.com"></label>
       <p class="small">No Google account? <a href="https://accounts.google.com/signup" target="_blank" rel="noopener">Create one</a>. Students under 13 need a parent-managed account through <a href="https://families.google/familylink/" target="_blank" rel="noopener">Google Family Link</a>.</p>
       <button class="btn btn-navy" type="submit">Add Student</button>
