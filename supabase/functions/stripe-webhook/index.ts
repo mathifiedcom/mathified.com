@@ -25,9 +25,12 @@ const PACK5_CREDITS = 5;
 const PACK5_MONTHS = 6;
 
 // One-time payment links -> session credits (Tyne, 2026-12-10: 55-minute singles moved from Cal.com to Stripe).
-const ONE_TIME: Record<string, { credits: number; kind: string; months: number; name: string }> = {
+const ONE_TIME: Record<string, { credits: number; kind: string; months: number; name: string; perUnitCents?: number }> = {
   [PACK5_LINK]: { credits: PACK5_CREDITS, kind: "pack5", months: PACK5_MONTHS, name: "5-Session Pack" },
   plink_1UlBLTPIpUFhfgE7V6dZlaVs: { credits: 1, kind: "single", months: 6, name: "55-Minute Session" },
+  plink_1UlBblPIpUFhfgE7g8osmv6E: { credits: 1, kind: "single30", months: 6, name: "30-Minute Session" },
+  // Group seats: the family picks 1 to 4 seats, $30 each, so credits = subtotal / $30.
+  plink_1UlBcPPIpUFhfgE75iCdoR0i: { credits: 1, kind: "group", months: 6, name: "Group Session seat", perUnitCents: 3000 },
 };
 
 // Only new subscriptions and monthly renewals add credits. Mid-month upgrade
@@ -95,8 +98,11 @@ Deno.serve(async (req) => {
       // $0 checkout = promo code "pay at the lesson": tell Grace (admin Needs attention) to collect at the lesson.
       const owed = (o.amount_total ?? 0) === 0 ? (o.amount_subtotal ?? 0) / 100 : 0;
       const note = `${one.name}, use within ${one.months} months` + (owed > 0 ? `. Promo code: collect $${owed} at the lesson` : "");
+      const credits = one.perUnitCents
+        ? Math.max(1, Math.round((o.amount_subtotal ?? one.perUnitCents) / one.perUnitCents))
+        : one.credits;
       results.push(await grant(o.customer_details?.email ?? o.customer_email, o.customer,
-        one.credits, one.kind, end, o.id, note));
+        credits, one.kind, end, o.id, credits > 1 ? `${credits} x ${note}` : note));
     }
   } catch (e) {
     console.error(event.type, event.id, e);
