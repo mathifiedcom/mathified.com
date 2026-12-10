@@ -299,7 +299,7 @@ FAQ = [
  ("Do unused tutoring hours roll over?", "<p>Not at this time. Hours renew on your monthly billing date.</p>"),
  ("Can I change my subscription plan later?", "<p>Yes. Upgrade or downgrade anytime through your account or by contacting support.</p>"),
  ("Do you offer sibling discounts?", "<p>Yes. Additional students receive discounted monthly subscriptions. <a href=\"contact.html\">Contact us</a> for details.</p>"),
- ("Can I book a single session instead of a subscription?", "<p>Yes. Single 30-minute and 55-minute sessions, and a 5-session pack, are available without a subscription. See <a href=\"plans.html#single\">single sessions</a>.</p>"),
+ ("Can I book a single session instead of a subscription?", "<p>Yes. Single 30-minute and 55-minute sessions, group sessions (2 to 4 students) and a 5-session pack are available without a subscription. Pay online, then pick your time. See <a href=\"single-sessions.html\">single sessions</a>.</p>"),
 ]
 PAGES["faq.html"] = ("FAQ", page_head("Frequently Asked Questions") +
     '<section><div class="wrap prose faq">' +
