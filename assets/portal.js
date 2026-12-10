@@ -31,7 +31,9 @@
   var TYPE = { "member-session": "Tutoring session", "member-session-30": "30-minute session", "session-30": "30-minute session", "session-55": "55-minute session", "assessment": "Free assessment", "group": "Group session" };
   var calw = null;
   async function loadUpcoming(user) {
-    var r = await sb.from("bookings").select("cal_uid,event_type,starts_at").eq("family_id", user.id).eq("status", "booked")
+    var sr = await sb.from("students").select("name,google_email").eq("family_id", user.id);
+    var who = {}; (sr.data || []).forEach(function (s) { if (s.google_email) who[s.google_email.toLowerCase()] = s.name.split(" ")[0]; });
+    var r = await sb.from("bookings").select("cal_uid,event_type,starts_at,attendee_email").eq("family_id", user.id).eq("status", "booked")
       .gte("starts_at", new Date().toISOString()).order("starts_at");
     var list = r.data || [];
     $("mm-upcoming").hidden = !list.length;
@@ -50,12 +52,14 @@
       var txt = when.toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
       var far = when.getTime() - Date.now() >= 24 * 3600 * 1000;
       var ev = encodeURIComponent(x.event_type), uid = encodeURIComponent(x.cal_uid);
-      return '<li data-day="' + (window.MMCal ? MMCal.dayKey(x.starts_at) : "") + '"><span><strong>' + esc(txt) + "</strong> <span class=\"small\">" + esc(TYPE[x.event_type] || "Session") + "</span></span>" +
+      return '<li data-day="' + (window.MMCal ? MMCal.dayKey(x.starts_at) : "") + '"><span><strong>' + esc(txt) + "</strong> <span class=\"small\">" + esc(TYPE[x.event_type] || "Session") +
+        (x.event_type === "group" ? " &middot; " + esc(who[(x.attendee_email || "").toLowerCase()] || "you") : "") + "</span></span>" +
+        (x.event_type === "group" ? '<span class="small">To change a group seat, <a href="contact.html">contact us</a>.</span></li>' :
         '<span class="btn-row">' +
         (far ? '<a class="btn btn-outline btn-sm" href="book.html?e=' + ev + "&reschedule=" + uid + '">Reschedule</a>' : "") +
         '<a class="btn btn-outline btn-sm" href="book.html?cancel=' + uid + '">Cancel</a>' +
         (far ? "" : '<span class="small">Under 24 hours: cancelling uses the session.</span>') +
-        "</span></li>";
+        "</span></li>");
     }).join("");
     return list;
   }
