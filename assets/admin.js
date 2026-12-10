@@ -64,7 +64,7 @@
       return true;
     });
     var week = upcoming.filter(function (b) { return new Date(b.starts_at) < now + 7 * 864e5; });
-    // Families who registered but have never had a session added (cash, Zelle or check families): add sessions once paid.
+    // Families who registered but have never had a session added (families paying in person): add sessions once paid.
     var fresh = data.families.filter(function (f) { return data.bal[f.id] === undefined && now - new Date(f.created_at) < 90 * 864e5; });
 
     $("ad-tiles").innerHTML = [
@@ -77,7 +77,7 @@
 
     $("ad-flags").innerHTML = (flagged.length || fresh.length) ? fresh.map(function (f) {
       return "<tr><td>Signed up " + esc(day(f.created_at)) + "</td><td>New family</td><td>" + esc(f.parent_name || f.email) +
-        "</td><td>No sessions yet. Once they pay (cash, Zelle, check), add their sessions with Adjust on the Students tab.</td></tr>";
+        "</td><td>No sessions yet. Once they pay in person, add their sessions with Adjust on the Students tab.</td></tr>";
     }).join("") + flagged.map(function (b) {
       return "<tr><td>" + when(b.starts_at) + "</td><td>" + esc(TYPES[b.event_type] || b.event_type) + "</td><td>" +
         esc(famName(b.family_id, b.attendee_email)) + "</td><td>" + esc(b.note || "Late cancel (session used)") + "</td></tr>";
