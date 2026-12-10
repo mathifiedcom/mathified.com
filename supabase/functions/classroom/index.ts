@@ -17,6 +17,7 @@
 //   {action:"status"}            family: own students; admin: all. Updates joined + "Show me the math"
 //                                turn-in state; admin call also posts the assignment in any private class missing it.
 //   {action:"welcome", student_id, force}                    admin: (re)send the welcome email
+//   {action:"update_work_text"}                              admin: push WORK_TEXT to every posted assignment
 //
 // 2026-12-10 (UAT Part 10): provision also posts the upload assignment and sends the welcome email once
 // (Gmail API as grace@, scope gmail.send). Room events are created with sendUpdates=none (no invite email).
@@ -173,7 +174,7 @@ async function createRoom(studentName: string, email: string) {
 const WORK_TITLE = "Show me the math you're currently working on";
 const WORK_TEXT = "Take a photo of 2 pieces of math you're working on right now: homework, a quiz or a test. " +
   "Tap Add or create, then Camera, and snap each page. A PDF or scan works too. " +
-  "In the comment box, tell me what you're studying and when your next test is. " +
+  "Under Private comments, tell me what you're studying and when your next test is. " +
   "Tap Turn in when you're done. I'll look it over before our first session. Grace";
 
 // Posts the assignment once per private class (ungraded, no due date). Returns the class row.
@@ -463,6 +464,15 @@ Deno.serve(async (req) => {
     }
     if (b.action === "refresh") return reply(await refresh());
     if (b.action === "welcome") return reply(await sendWelcome(b.student_id, !!b.force));
+    if (b.action === "update_work_text") { // rewrite the instructions on every posted "Show me the math"
+      const cs = await sql`select course_id, start_work_id from public.classes where start_work_id is not null`;
+      let ok = 0; const errs: string[] = [];
+      for (const c of cs) {
+        const r = await g("PATCH", `https://classroom.googleapis.com/v1/courses/${c.course_id}/courseWork/${c.start_work_id}?updateMask=description`, { description: WORK_TEXT });
+        if (r.ok) ok++; else errs.push(errMsg(r));
+      }
+      return reply({ result: "ok", updated: ok, errors: errs });
+    }
     return reply({ result: "unknown_action" }, 400);
   } catch (e) {
     console.error(e);
