@@ -8,7 +8,7 @@
     "assessment": "Free 15-minute assessment. We offer assessments every Friday, 4:30 to 6:00 PM Pacific.",
     "session-30": "30-minute tutoring session, $35. Paid securely when you book.",
     "session-55": "55-minute tutoring session, $55. Paid securely when you book.",
-    "group": "Group session for 2 to 4 students (minimum 2), 55 minutes, $30 per student. Online or in person. Pay online or in person, at the lesson.",
+    "group": "Group session for 2 to 4 students (minimum 2), 55 minutes, $30 per student. If only one student books, it becomes a private session at $55, or you can cancel. Online or in person. Pay online or in person, at the lesson.",
     "member-session": "Plan and pack members: this uses one of your included sessions. No payment at booking."
   };
   var qs = new URLSearchParams(location.search);
