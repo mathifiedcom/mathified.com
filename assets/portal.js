@@ -85,6 +85,9 @@
   async function load(user) {
     show("in");
     try { localStorage.setItem("mm_email", user.email); } catch (e) {}
+    var qs = new URLSearchParams(location.search), nx = qs.get("next"), L = window.MATHIFIED_LINKS || {};
+    if (nx && L[nx] && L[nx].indexOf("https://buy.stripe.com/") === 0) { location.replace(L[nx] + "?prefilled_email=" + encodeURIComponent(user.email)); return; }
+    if ($("mm-next")) $("mm-next").hidden = true;
     var m = user.user_metadata || {};
     $("mm-name").textContent = m.full_name || m.name || user.email;
     $("mm-email").textContent = user.email;
@@ -237,6 +240,12 @@
   });
 
   sb.auth.onAuthStateChange(function (_ev, session) {
-    if (session && session.user) load(session.user); else show("out");
+    if (session && session.user) load(session.user);
+    else { try { localStorage.removeItem("mm_email"); } catch (e) {} show("out"); }
   });
+  (function () {
+    var qs = new URLSearchParams(location.search);
+    if (qs.get("offline") === "1" && $("mm-offline")) $("mm-offline").hidden = false;
+    if (qs.get("next") && $("mm-next")) $("mm-next").hidden = false;
+  })();
 })();

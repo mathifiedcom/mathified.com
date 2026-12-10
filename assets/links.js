@@ -22,7 +22,10 @@ window.MATHIFIED_LINKS = {
     if (url) {
       // Signed-in parents: prefill their email at Stripe so they do not retype it.
       if (url.indexOf("https://buy.stripe.com/") === 0 || url.indexOf("https://billing.stripe.com/p/login/") === 0) {
-        try { var em = localStorage.getItem("mm_email"); if (em) url += "?prefilled_email=" + encodeURIComponent(em); } catch (e) {}
+        var em = null; try { em = localStorage.getItem("mm_email"); } catch (e) {}
+        if (em) url += "?prefilled_email=" + encodeURIComponent(em);
+        // Plans and packs need a sign-in first: signed-out visitors go to My Mathified, then on to Stripe.
+        else if (url.indexOf("https://buy.stripe.com/") === 0) url = "my-mathified.html?next=" + encodeURIComponent(a.getAttribute("data-link"));
       }
       a.href = url; a.removeAttribute("target");
     }

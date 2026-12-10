@@ -32,7 +32,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=30">{robots}
+<link rel="stylesheet" href="assets/site.css?v=31">{robots}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -76,7 +76,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
   </div>
   <div class="legal">&copy; <span id="year">2026</span> Mathified Co. All rights reserved.</div>
 </div></footer>
-<script src="assets/links.js?v=10"></script>
+<script src="assets/links.js?v=11"></script>
 {scripts}
 </body>
 </html>
@@ -184,6 +184,7 @@ PAGES["index.html"] = ("Mathified", f"""
   <h2>Plans and prices</h2>
   <p class="sub">Monthly plans: a set number of 55-minute 1:1 sessions every month. Upgrade, downgrade or cancel anytime.</p>
   <div class="grid g4" style="text-align:left">{plan_cards()}</div>
+  <p class="center cash-note">Paying by cash, Zelle or check? <a href="my-mathified.html?offline=1">Register free here</a>. No card needed now.</p>
   <h3 class="dense-sub">Single sessions and the 5-pack <span>No subscription needed</span></h3>
   <div class="grid g4" style="text-align:left">{SINGLE_CARDS}</div>
 </div></section>
@@ -385,6 +386,8 @@ PAGES["book.html"] = ("Book a Session", page_head("Book a Session", "Pick a time
 
 PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compact"><div class="wrap center"><h1>Parent Portal</h1><p class="sub" id="mm-sub" style="margin:0 auto">Sign in to see your sessions left, add your students and book sessions.</p></div></section>
 <section><div class="wrap" style="max-width:760px">
+<div id="mm-offline" class="card center signin-card" style="padding:18px 20px;border:2px solid var(--gold)" hidden><h3 style="margin:0 0 4px">Paying by cash, Zelle or check?</h3><p style="margin:0">Sign in, add your student and fill in your details. No payment now. Your sessions are added to your account as soon as your payment is received.</p></div>
+<div id="mm-next" class="card center signin-card" style="padding:18px 20px" hidden><h3 style="margin:0 0 4px">One quick step before checkout</h3><p style="margin:0">Sign in with Google first so your sessions land in your account. You go straight on to secure checkout after.</p></div>
 <div id="mm-paid" class="card center signin-card" style="padding:26px 24px" hidden><h3 style="margin:0 0 6px">Thank you! Payment received.</h3><p style="margin:0">Your sessions appear below in a moment. Sign in with the same Google account you paid with. A receipt is on its way to your email.</p></div>
 <div id="mm-loading" class="card"><p>Loading&hellip;</p></div>
 
@@ -452,7 +455,7 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
   </div>
 </div>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/progress.js?v=2"></script>\n<script src="assets/portal.js?v=25"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/progress.js?v=2"></script>\n<script src="assets/portal.js?v=26"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
 
 PAGES["admin.html"] = ("Admin", """
 <section style="padding-top:36px"><div class="wrap admin-wrap">
@@ -534,7 +537,7 @@ PAGES["admin.html"] = ("Admin", """
   <div class="btn-row"><button class="btn btn-navy" type="submit">Save</button><button class="btn btn-outline" type="button" id="adj-cancel">Cancel</button></div>
 </form></dialog>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/admin.js?v=16"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/admin.js?v=17"></script>')
 
 PAGES["404.html"] = ("Page Not Found", page_head("Page not found", "That page moved when we rebuilt the site.") +
     '<section><div class="wrap center"><div class="btn-row" style="justify-content:center"><a class="btn btn-navy" href="index.html">Go to Home</a><a class="btn btn-outline" href="plans.html">See Tutoring Plans</a></div></div></section>')
