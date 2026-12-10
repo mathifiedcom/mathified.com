@@ -4,6 +4,9 @@
   var ALLOWED = { "assessment": 1, "session-30": 1, "session-55": 1, "member-session": 1, "group": 1 };
   var e = new URLSearchParams(location.search).get("e") || "assessment";
   if (!ALLOWED[e]) e = "assessment";
+  // 55-minute singles are bought on Stripe first (1 session), then booked as a plan/pack session.
+  // Only reschedules of older paid 55-minute bookings still use this page.
+  if (e === "session-55" && !new URLSearchParams(location.search).get("reschedule")) { location.replace("single-sessions.html"); return; }
   var NOTE = {
     "assessment": "Free 15-minute assessment. We offer assessments every Friday, 4:30 to 6:00 PM Pacific.",
     "session-30": "30-minute tutoring session, $35. Paid securely when you book.",
@@ -190,7 +193,7 @@
         var bal = await sb.from("family_balance").select("credits_left").eq("family_id", sess.user.id).maybeSingle();
         var left = (bal.data && bal.data.credits_left) || 0;
         if (left <= 0) {
-          block('<h3>You have no sessions left</h3><p>Get a 5-session pack or a monthly plan to book more sessions, or book a single session below.</p><p><a class="btn btn-gold" href="plans.html">See plans and packs</a> <a class="btn btn-outline" href="book.html?e=session-55">Book a single session</a></p><p class="fine">Already paid? It can take a minute to show up. Refresh My Mathified, or email support@mathified.com.</p>');
+          block('<h3>You have no sessions left</h3><p>Get a 5-session pack or a monthly plan to book more sessions, or book a single session below.</p><p><a class="btn btn-gold" href="plans.html">See plans and packs</a> <a class="btn btn-outline" href="single-sessions.html">Get a single session</a></p><p class="fine">Already paid? It can take a minute to show up. Refresh My Mathified, or email support@mathified.com.</p>');
           return;
         }
         box.innerHTML = "";

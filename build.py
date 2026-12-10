@@ -77,7 +77,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
   </div>
   <div class="legal">&copy; <span id="year">2026</span> Mathified Co. All rights reserved.</div>
 </div></footer>
-<script src="assets/links.js?v=12"></script>
+<script src="assets/links.js?v=13"></script>
 {scripts}
 </body>
 </html>
@@ -149,7 +149,8 @@ SINGLE_CARDS = """    <div class="card">
       <h3>55-Minute Session</h3><p class="price">$55<small> / session</small></p>
       <p>Full, deep support with time for thorough explanations, guided practice and meaningful progress.</p>
       <ul class="checks"><li>Homework, concepts, quizzes and test prep</li><li>Live, 1:1 session in Google Classroom</li><li>Screen sharing and iPad writing tools</li><li>Practice problems with immediate feedback</li><li>Parent progress updates after every session</li></ul>
-      <a class="btn btn-navy" data-link="single60" href="contact.html">Book 55 Minutes</a>
+      <p class="fine">Pay online with card or Apple Pay, then pick your time.</p>
+      <a class="btn btn-navy" data-link="single60" href="contact.html">Get 55 Minutes</a>
     </div>
     <div class="card">
       <h3>Group Session</h3><p class="price">$30<small> / person</small></p>
@@ -182,7 +183,7 @@ COMPARE = """<section class="dense" id="compare"><div class="wrap">
     <tr><td><strong>Intensive</strong></td><td>$315 / month</td><td>6 a month</td><td>$52.50</td><td>Renews monthly</td><td>Catching up, test prep, acceleration</td><td><a data-link="planIntensive" href="contact.html">Choose</a></td></tr>
     <tr class="cmp-h"><td colspan="7">No subscription</td></tr>
     <tr class="cmp-pop"><td><strong>5-Session Pack</strong> <span class="min-pill">Most popular</span></td><td>$250 once</td><td>5 (use within 6 months)</td><td>$50</td><td>One payment</td><td>Flexible schedule, no commitment</td><td><a data-link="pack5" href="contact.html">Buy</a></td></tr>
-    <tr><td><strong>55-Minute Session</strong> (1:1)</td><td>$55</td><td>1</td><td>$55</td><td>When you book</td><td>Trying us out, one-off help</td><td><a data-link="single60" href="contact.html">Book</a></td></tr>
+    <tr><td><strong>55-Minute Session</strong> (1:1)</td><td>$55</td><td>1</td><td>$55</td><td>Online, then pick your time</td><td>Trying us out, one-off help</td><td><a data-link="single60" href="contact.html">Book</a></td></tr>
     <tr><td><strong>30-Minute Session</strong> (1:1)</td><td>$35</td><td>1 (30 min)</td><td>$35</td><td>When you book</td><td>A quick question before a test</td><td><a data-link="single30" href="contact.html">Book</a></td></tr>
     <tr><td><strong>Group Session</strong> (2 to 4 students)</td><td>$30 per student</td><td>1</td><td>$30 per student</td><td>Online or in person, at the lesson</td><td>Siblings, friends, study groups</td><td><a data-link="group" href="contact.html">Book</a></td></tr>
     <tr><td><strong>Free Math Assessment</strong></td><td>$0</td><td>1 (15 min, Fridays)</td><td>Free</td><td>None</td><td>Finding where your student stands</td><td><a data-link="assessment" href="contact.html">Book</a></td></tr>
@@ -424,13 +425,13 @@ PAGES["book.html"] = ("Book a Session", page_head("Book a Session", "Pick a time
   <div id="cal-embed" style="width:100%;min-height:680px"></div>
   <p class="center small" style="margin-top:8px"><a href="my-mathified.html"><strong>&larr; Back to My Mathified</strong></a> &nbsp;&middot;&nbsp; Trouble with the calendar? <a href="contact.html">Contact us</a> and we will book it for you.</p>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/progress.js?v=2"></script>\n<script src="assets/book.js?v=26"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/progress.js?v=2"></script>\n<script src="assets/book.js?v=27"></script>')
 
 PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compact"><div class="wrap center"><h1>Parent Portal</h1><p class="sub" id="mm-sub" style="margin:0 auto">Sign in to see your sessions left, add your students and book sessions.</p></div></section>
 <section><div class="wrap" style="max-width:760px">
 <div id="mm-offline" class="card center signin-card" style="padding:18px 20px;border:2px solid var(--gold)" hidden><h3 style="margin:0 0 4px">Paying in person?</h3><p style="margin:0">Sign in, add your student and fill in your details. No payment now. Your sessions are added to your account as soon as your payment is received.</p></div>
 <div id="mm-next" class="card center signin-card" style="padding:18px 20px" hidden><h3 style="margin:0 0 4px">One quick step before checkout</h3><p style="margin:0">Sign in with Google first so your sessions land in your account. You go straight on to secure checkout after.</p></div>
-<div id="mm-paid" class="card center signin-card" style="padding:26px 24px" hidden><h3 style="margin:0 0 6px">Thank you! Payment received.</h3><p style="margin:0">Your sessions appear below in a moment. Sign in with the same Google account you paid with. A receipt is on its way to your email.</p></div>
+<div id="mm-paid" class="card center signin-card" style="padding:26px 24px" hidden><h3 style="margin:0 0 6px">Thank you! You are all set.</h3><p style="margin:0">Your sessions appear below in a moment. Next, press <strong>Book a Session</strong> to pick your time. Sign in with the same Google account you used at checkout.</p></div>
 <div id="mm-loading" class="card"><p>Loading&hellip;</p></div>
 
 <div id="mm-signed-out" class="card center signin-card" hidden>
@@ -579,7 +580,7 @@ PAGES["admin.html"] = ("Admin", """
   <div class="btn-row"><button class="btn btn-navy" type="submit">Save</button><button class="btn btn-outline" type="button" id="adj-cancel">Cancel</button></div>
 </form></dialog>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/admin.js?v=18"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/admin.js?v=19"></script>')
 
 PAGES["404.html"] = ("Page Not Found", page_head("Page not found", "That page moved when we rebuilt the site.") +
     '<section><div class="wrap center"><div class="btn-row" style="justify-content:center"><a class="btn btn-navy" href="index.html">Go to Home</a><a class="btn btn-outline" href="plans.html">See Monthly Tutoring</a></div></div></section>')

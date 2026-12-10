@@ -33,13 +33,14 @@
       sb.from("credit_ledger").select("family_id,delta,kind,expires_at,note,created_at").order("created_at", { ascending: false }).limit(30),
       sb.from("pending_credits").select("email,delta,kind,expires_at,created_at").order("created_at", { ascending: false }),
       sb.from("classes").select("id,name,kind,link").order("created_at"),
-      sb.from("class_members").select("class_id,student_id,status,note")
+      sb.from("class_members").select("class_id,student_id,status,note"),
+      sb.from("credit_ledger").select("family_id,note,created_at").ilike("note", "%collect $%").gte("created_at", new Date(Date.now() - 21 * 864e5).toISOString()).order("created_at", { ascending: false })
     ]);
     var err = r.find(function (x) { return x.error; });
     if (err) { $("ad-msg").textContent = "Could not load: " + err.error.message; return; }
     data.families = r[0].data; data.students = r[1].data; data.bookings = r[3].data;
     data.ledger = r[4].data; data.pending = r[5].data;
-    data.classes = r[6].data; data.members = r[7].data;
+    data.classes = r[6].data; data.members = r[7].data; data.collect = r[8].data || [];
     data.bal = {}; r[2].data.forEach(function (b) { data.bal[b.family_id] = b.credits_left; });
     data.fam = {}; data.families.forEach(function (f) { data.fam[f.id] = f; });
     render();
@@ -69,13 +70,18 @@
 
     $("ad-tiles").innerHTML = [
       ["Families", data.families.length], ["Students", data.students.length],
-      ["Sessions next 7 days", week.length], ["Need attention", flagged.length + fresh.length],
+      ["Sessions next 7 days", week.length], ["Need attention", flagged.length + fresh.length + data.collect.length],
       ["Paid, not signed in", data.pending.length]
     ].map(function (t) {
       return '<div class="tile"><div class="tile-n">' + t[1] + '</div><div class="tile-l">' + t[0] + "</div></div>";
     }).join("");
 
-    $("ad-flags").innerHTML = (flagged.length || fresh.length) ? fresh.map(function (f) {
+    var collectRows = data.collect.map(function (c) {
+      var m = /collect \$(\d+(?:\.\d+)?)/i.exec(c.note || "");
+      return "<tr><td>Bought " + esc(day(c.created_at)) + "</td><td>At the lesson</td><td>" + esc(famName(c.family_id)) +
+        "</td><td>Used the promo code. Collect $" + esc(m ? m[1] : "") + " at the lesson. Sessions are already in their account.</td></tr>";
+    }).join("");
+    $("ad-flags").innerHTML = (flagged.length || fresh.length || collectRows) ? collectRows + fresh.map(function (f) {
       return "<tr><td>Signed up " + esc(day(f.created_at)) + "</td><td>New family</td><td>" + esc(f.parent_name || f.email) +
         "</td><td>No sessions yet. Once they pay in person, add their sessions with Adjust on the Students tab.</td></tr>";
     }).join("") + flagged.map(function (b) {

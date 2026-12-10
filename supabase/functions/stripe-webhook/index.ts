@@ -24,6 +24,12 @@ const PACK5_LINK = "plink_1UkZKCPIpUFhfgE72tGacmFW";
 const PACK5_CREDITS = 5;
 const PACK5_MONTHS = 6;
 
+// One-time payment links -> session credits (Tyne, 2026-12-10: 55-minute singles moved from Cal.com to Stripe).
+const ONE_TIME: Record<string, { credits: number; kind: string; months: number; name: string }> = {
+  [PACK5_LINK]: { credits: PACK5_CREDITS, kind: "pack5", months: PACK5_MONTHS, name: "5-Session Pack" },
+  plink_1UlBLTPIpUFhfgE7V6dZlaVs: { credits: 1, kind: "single", months: 6, name: "55-Minute Session" },
+};
+
 // Only new subscriptions and monthly renewals add credits. Mid-month upgrade
 // proration invoices are skipped; Grace adds those by hand if needed.
 const PLAN_REASONS = new Set(["subscription_create", "subscription_cycle"]);
@@ -81,12 +87,16 @@ Deno.serve(async (req) => {
       }
     }
 
-    if (event.type === "checkout.session.completed" && o.mode === "payment" &&
-        o.payment_status === "paid" && o.payment_link === PACK5_LINK) {
+    const one = ONE_TIME[o.payment_link as string];
+    if (event.type === "checkout.session.completed" && o.mode === "payment" && one &&
+        (o.payment_status === "paid" || o.payment_status === "no_payment_required")) {
       const end = new Date();
-      end.setMonth(end.getMonth() + PACK5_MONTHS);
+      end.setMonth(end.getMonth() + one.months);
+      // $0 checkout = promo code "pay at the lesson": tell Grace (admin Needs attention) to collect at the lesson.
+      const owed = (o.amount_total ?? 0) === 0 ? (o.amount_subtotal ?? 0) / 100 : 0;
+      const note = `${one.name}, use within ${one.months} months` + (owed > 0 ? `. Promo code: collect $${owed} at the lesson` : "");
       results.push(await grant(o.customer_details?.email ?? o.customer_email, o.customer,
-        PACK5_CREDITS, "pack5", end, o.id, `5-Session Pack, use within ${PACK5_MONTHS} months`));
+        one.credits, one.kind, end, o.id, note));
     }
   } catch (e) {
     console.error(event.type, event.id, e);

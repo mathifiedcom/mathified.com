@@ -5,7 +5,7 @@
 window.MATHIFIED_LINKS = {
   assessment:      "book.html?e=assessment",  // on-site page with Cal.com embedded (free 15-min assessment)
   single30:        "book.html?e=session-30",  // on-site page with Cal.com embedded (30-min, $35)
-  single60:        "book.html?e=session-55",  // on-site page with Cal.com embedded (55-min, $55)
+  single60:        "https://buy.stripe.com/dRm00lgmYbRy4Mub69fUQ05",  // Stripe: 55-Minute Session $55 -> 1 session credit (plink_1UlBLTPIpUFhfgE7V6dZlaVs)
   group:           "book.html?e=group",       // on-site page with Cal.com embedded (group, 55 min, $30 per person, up to 4)
   pack5:           "https://buy.stripe.com/fZubJ3eeQbRydj0gqtfUQ00",  // Stripe Payment Link: 5-session pack, 55 min each ($250)
   planLite:        "https://buy.stripe.com/9B67sN9YA6xe6UC1vzfUQ01",  // Stripe Payment Link: Lite, 2 hrs/month ($105)
