@@ -114,7 +114,7 @@
     $("ad-upcoming").innerHTML = upSoon.length ? upSoon.map(function (b) {
       return '<tr data-day="' + (window.MMCal ? MMCal.dayKey(b.starts_at, TZ) : "") + '"><td>' + when(b.starts_at) + "</td><td>" + esc(TYPES[b.event_type] || b.event_type) + "</td><td>" +
         esc(famName(b.family_id, b.attendee_email)) + '</td><td class="small">' + esc(b.attendee_email) +
-        '</td><td><button class="btn-sm" type="button" data-cancel="' + esc(b.cal_uid) + '" data-what="' + esc((TYPES[b.event_type] || "session") + ", " + when(b.starts_at) + ", " + famName(b.family_id, b.attendee_email)) + '">Cancel</button></td></tr>';
+        '</td><td><button class="btn-sm" type="button" data-cancel="' + esc(b.cal_uid) + '" data-type="' + esc(b.event_type || "") + '" data-what="' + esc((TYPES[b.event_type] || "session") + ", " + when(b.starts_at) + ", " + famName(b.family_id, b.attendee_email)) + '">Cancel</button></td></tr>';
     }).join("") : '<tr><td colspan="5">No sessions booked in the next 6 weeks.</td></tr>';
 
     $("ad-recent").innerHTML = recent.length ? recent.map(function (b) {
@@ -403,11 +403,15 @@
   document.addEventListener("click", async function (e) {
     var u = e.target.getAttribute && e.target.getAttribute("data-cancel");
     if (!u) return;
-    if (!confirm("Cancel this booking?\n\n" + e.target.getAttribute("data-what") + "\n\nThe family gets an email from Cal.com and the session goes back to their account.")) return;
+    var ty = e.target.getAttribute("data-type") || "";
+    var credit = /^(member-session|member-session-30|group)$/.test(ty);
+    var paidCal = /^session-(30|55)$/.test(ty);
+    var after = credit ? "The session goes back to their account." : paidCal ? "They paid on Cal.com, so refund them in Stripe." : "The time opens up again.";
+    if (!confirm("Cancel this booking?\n\n" + e.target.getAttribute("data-what") + "\n\nThe family gets an email from Cal.com. " + after)) return;
     e.target.disabled = true; e.target.textContent = "Cancelling…";
     var r = await sb.functions.invoke("blackout", { body: { action: "cancel", uid: u } });
     var d = r.data || {};
-    if (d.result === "ok") { $("ad-msg").textContent = "Cancelled. The session is back in the family's account."; load(); }
+    if (d.result === "ok") { $("ad-msg").textContent = "Cancelled. " + after; load(); }
     else { e.target.disabled = false; e.target.textContent = "Cancel"; alert("Could not cancel: " + (d.error || (r.error && r.error.message) || "unknown error") + "\n\nYou can cancel it in the Cal.com tab instead."); }
   });
 
