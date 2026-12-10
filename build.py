@@ -183,9 +183,9 @@ COMPARE = """<section class="dense" id="compare"><div class="wrap">
     <tr><td><strong>Intensive</strong></td><td>$315 / month</td><td>6 a month</td><td>Renews monthly</td><td>Catching up, test prep, acceleration</td><td><a data-link="planIntensive" href="contact.html">Choose</a></td></tr>
     <tr class="cmp-h"><td colspan="6">No subscription</td></tr>
     <tr class="cmp-pop"><td><strong>5-Session Pack</strong> <span class="min-pill">Most popular</span></td><td>$250 once</td><td>5 (use within 6 months)</td><td>One payment</td><td>Flexible schedule, no commitment</td><td><a data-link="pack5" href="contact.html">Buy</a></td></tr>
-    <tr><td><strong>55-Minute Session</strong> (1:1)</td><td>1</td><td>$55</td><td>Online, then pick your time</td><td>Trying us out, one-off help</td><td><a data-link="single60" href="contact.html">Book</a></td></tr>
-    <tr><td><strong>30-Minute Session</strong> (1:1)</td><td>1 (30 min)</td><td>$35</td><td>When you book</td><td>A quick question before a test</td><td><a data-link="single30" href="contact.html">Book</a></td></tr>
-    <tr><td><strong>Group Session</strong> (2 to 4 students)</td><td>1</td><td>$30 per student</td><td>Online or in person, at the lesson</td><td>Siblings, friends, study groups</td><td><a data-link="group" href="contact.html">Book</a></td></tr>
+    <tr><td><strong>55-Minute Session</strong> (1:1)</td><td>$55</td><td>1</td><td>Online, then pick your time</td><td>Trying us out, one-off help</td><td><a data-link="single60" href="contact.html">Book</a></td></tr>
+    <tr><td><strong>30-Minute Session</strong> (1:1)</td><td>$35</td><td>1 (30 min)</td><td>When you book</td><td>A quick question before a test</td><td><a data-link="single30" href="contact.html">Book</a></td></tr>
+    <tr><td><strong>Group Session</strong> (2 to 4 students)</td><td>$30 per student</td><td>1</td><td>Online or in person, at the lesson</td><td>Siblings, friends, study groups</td><td><a data-link="group" href="contact.html">Book</a></td></tr>
     <tr><td><strong>Free Math Assessment</strong></td><td>$0</td><td>1 (15 min, Fridays)</td><td>None</td><td>Finding where your student stands</td><td><a data-link="assessment" href="contact.html">Book</a></td></tr>
     </tbody></table></div>
   <p class="center small" style="margin-top:10px">Cancel or reschedule at least 24 hours before a session. Plans: cancel anytime; sessions reset each billing month.</p>
