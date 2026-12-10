@@ -240,7 +240,7 @@ section.dense .grid{gap:14px}
 section.dense .g4{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
 section.dense .card{padding:16px 18px}
 section.dense .card h3{font-size:1.15rem;margin-bottom:0}
-section.dense .price{font-size:1.75rem}
+section.dense .card p.price{font-size:1.75rem;margin:.15em 0 0}
 section.dense .card p{font-size:.93rem;margin:.3em 0}
 section.dense ul.checks{margin-bottom:.8em}
 section.dense ul.checks li{font-size:.9rem;margin-bottom:.2em;padding-left:22px}
