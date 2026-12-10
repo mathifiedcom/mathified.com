@@ -266,3 +266,8 @@ section{padding:36px 0}
 .pay-note{margin:14px 0 0;font-size:.95rem}
 .min-pill{display:inline-block;background:var(--gold);color:var(--navy-dark);font-weight:700;font-size:.85rem;padding:2px 10px;border-radius:999px;margin-right:6px}
 .card .fine{margin:0 0 10px}
+/* Compare table */
+.cmp td,.cmp th{padding:8px 10px;vertical-align:top}
+.cmp .cmp-h td{background:var(--navy);color:#fff;font-weight:700;font-size:.9rem;letter-spacing:.02em}
+.cmp .cmp-pop td{background:#fdf6e3}
+.cmp td:last-child a{font-weight:700;white-space:nowrap}

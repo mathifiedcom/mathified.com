@@ -10,7 +10,7 @@ LOGO = (ROOT / "assets" / "logo-mark.svg").read_text().replace('<svg ', '<svg cl
 SITE = "Mathified"
 DESC = "Personalized one-on-one online K-12 math tutoring with experienced teachers. Free 15-minute math assessment."
 
-NAV = [("index.html", "Home"), ("plans.html", "Tutoring Plans"), ("how-it-works.html", "How It Works"),
+NAV = [("index.html", "Home"), ("plans.html", "Monthly Tutoring"), ("single-sessions.html", "Single Sessions"), ("how-it-works.html", "How It Works"),
        ("about.html", "About"), ("faq.html", "FAQ"), ("contact.html", "Contact"), ("my-mathified.html", "My Mathified")]
 
 def layout(fname, title, body, desc=DESC, scripts=""):
@@ -32,7 +32,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=34">{robots}
+<link rel="stylesheet" href="assets/site.css?v=35">{robots}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -62,8 +62,9 @@ def layout(fname, title, body, desc=DESC, scripts=""):
       </div>
     </div>
     <div><h4>Tutoring</h4><ul>
-      <li><a href="plans.html">Tutoring Plans</a></li>
-      <li><a href="plans.html#single">Single Sessions</a></li>
+      <li><a href="plans.html">Monthly Tutoring</a></li>
+      <li><a href="single-sessions.html">Single Sessions</a></li>
+      <li><a href="compare.html">Compare Options</a></li>
       <li><a data-link="assessment" href="contact.html">Free Assessment</a></li>
       <li><a data-link="customerPortal" href="contact.html">Manage My Plan</a></li>
     </ul></div>
@@ -168,6 +169,27 @@ SINGLE_CARDS = """    <div class="card">
     </div>
 """
 
+COMPARE = """<section class="dense" id="compare"><div class="wrap">
+  <h2 class="center">Compare all options</h2>
+  <p class="sub center">Every option is live tutoring in Google Classroom with parent progress updates after every session.</p>
+  <div class="tbl-wrap"><table class="tbl cmp">
+    <thead><tr><th>Option</th><th>Price</th><th>Sessions</th><th>Cost per session</th><th>Payment</th><th>Best for</th><th></th></tr></thead>
+    <tbody>
+    <tr class="cmp-h"><td colspan="7">Monthly tutoring (1:1, 55 minutes)</td></tr>
+    <tr><td><strong>Lite</strong></td><td>$105 / month</td><td>2 a month</td><td>$52.50</td><td>Renews monthly</td><td>Steady check-ins, homework help</td><td><a data-link="planLite" href="contact.html">Choose</a></td></tr>
+    <tr><td><strong>Standard</strong></td><td>$155 / month</td><td>3 a month</td><td>$51.67</td><td>Renews monthly</td><td>Regular weekly support</td><td><a data-link="planStandard" href="contact.html">Choose</a></td></tr>
+    <tr><td><strong>Core</strong></td><td>$210 / month</td><td>4 a month</td><td>$52.50</td><td>Renews monthly</td><td>One session every week</td><td><a data-link="planCore" href="contact.html">Choose</a></td></tr>
+    <tr><td><strong>Intensive</strong></td><td>$315 / month</td><td>6 a month</td><td>$52.50</td><td>Renews monthly</td><td>Catching up, test prep, acceleration</td><td><a data-link="planIntensive" href="contact.html">Choose</a></td></tr>
+    <tr class="cmp-h"><td colspan="7">No subscription</td></tr>
+    <tr class="cmp-pop"><td><strong>5-Session Pack</strong> <span class="min-pill">Most popular</span></td><td>$250 once</td><td>5 (use within 6 months)</td><td>$50</td><td>One payment</td><td>Flexible schedule, no commitment</td><td><a data-link="pack5" href="contact.html">Buy</a></td></tr>
+    <tr><td><strong>55-Minute Session</strong> (1:1)</td><td>$55</td><td>1</td><td>$55</td><td>When you book</td><td>Trying us out, one-off help</td><td><a data-link="single60" href="contact.html">Book</a></td></tr>
+    <tr><td><strong>30-Minute Session</strong> (1:1)</td><td>$35</td><td>1 (30 min)</td><td>$35</td><td>When you book</td><td>A quick question before a test</td><td><a data-link="single30" href="contact.html">Book</a></td></tr>
+    <tr><td><strong>Group Session</strong> (2 to 4 students)</td><td>$30 per student</td><td>1</td><td>$30 per student</td><td>Online or in person, at the lesson</td><td>Siblings, friends, study groups</td><td><a data-link="group" href="contact.html">Book</a></td></tr>
+    <tr><td><strong>Free Math Assessment</strong></td><td>$0</td><td>1 (15 min, Fridays)</td><td>Free</td><td>None</td><td>Finding where your student stands</td><td><a data-link="assessment" href="contact.html">Book</a></td></tr>
+    </tbody></table></div>
+  <p class="center small" style="margin-top:10px">Cancel or reschedule at least 24 hours before a session. Plans: cancel anytime; sessions reset each billing month. Prefer to pay in person, at your lesson? <a href="my-mathified.html?offline=1">Register free here</a>.</p>
+</div></section>"""
+
 PAGES = {}
 
 PAGES["index.html"] = ("Mathified", f"""
@@ -178,7 +200,7 @@ PAGES["index.html"] = ("Mathified", f"""
     <p class="lead" style="margin-top:-6px"><strong>Every session runs through Google Classroom</strong>, the platform students and parents already know.</p>
     <div class="btn-row">
       <a class="btn btn-gold" data-link="assessment" href="contact.html">Book a Free 15-Minute Assessment</a>
-      <a class="btn btn-outline" href="plans.html">View Tutoring Plans</a>
+      <a class="btn btn-outline" href="#plans">See Plans and Prices</a>
     </div>
   </div>
   <div class="hero-mark">{LOGO}</div>
@@ -206,21 +228,32 @@ PAGES["index.html"] = ("Mathified", f"""
 {CTA}
 """)
 
-PAGES["plans.html"] = ("Tutoring Plans", f"""
-{page_head("Tutoring Plans", "Monthly memberships, single sessions and packs. All tutoring is live and runs through Google Classroom.")}
+PAGES["plans.html"] = ("Monthly Tutoring", f"""
+{page_head("Monthly Tutoring", "Mathified Plus+ plans: a set number of live 1:1 55-minute sessions every month in Google Classroom. Cancel anytime.")}
 <section class="dense"><div class="wrap">
-  <h2 class="center">Mathified Plus+ monthly plans</h2>
-  <p class="sub center">Hours reset on your monthly billing date. Each plan hour is one 55-minute session. Sibling discounts available; <a href="contact.html">contact us</a> for details.</p>
+  <p class="sub center">Sessions reset on your monthly billing date. Sibling discounts available; <a href="contact.html">contact us</a> for details.</p>
   <div class="grid g4">{plan_cards()}</div>
-  <p class="center" style="margin-top:24px">Prefer no subscription? Our most popular option is the <a href="#single">5-session pack</a>: one payment, nothing renews.<br>Already a subscriber? <a data-link="bookSubscriber" href="contact.html">Book your included session</a> or <a data-link="customerPortal" href="contact.html">manage your plan</a>.</p>
+  <p class="center" style="margin-top:20px">No subscription? See <a href="single-sessions.html">single sessions, groups and the 5-pack</a>, or <a href="#compare">compare every option</a>.<br>Already a subscriber? <a data-link="bookSubscriber" href="contact.html">Book your included session</a> or <a data-link="customerPortal" href="contact.html">manage your plan</a>.</p>
 </div></section>
-<section class="alt dense" id="single"><div class="wrap">
-  <h2 class="center">Single sessions and groups</h2>
-  <p class="sub center">No subscription needed.</p>
+{COMPARE}
+<script>if (location.hash === "#single") location.replace("single-sessions.html");</script>
+{CTA}
+""")
+
+PAGES["single-sessions.html"] = ("Single Sessions", f"""
+{page_head("Single Sessions", "One-on-one sessions, group sessions and the 5-session pack. No subscription needed.")}
+<section class="dense"><div class="wrap">
   <div class="grid g4">{SINGLE_CARDS}  </div>
   <p class="center pay-note">Prefer to pay in person, at your lesson? <a href="my-mathified.html?offline=1">Register free here</a>. No card needed now.</p>
-  </div>
+  <p class="center" style="margin-top:8px">Want a set schedule? <a href="plans.html">Monthly tutoring</a> starts at $105 a month, or <a href="#compare">compare every option</a>.</p>
 </div></section>
+{COMPARE}
+{CTA}
+""")
+
+PAGES["compare.html"] = ("Compare Options", f"""
+{page_head("Compare Options", "Every Mathified option side by side.")}
+{COMPARE}
 {CTA}
 """)
 
@@ -549,7 +582,7 @@ PAGES["admin.html"] = ("Admin", """
 """, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/admin.js?v=18"></script>')
 
 PAGES["404.html"] = ("Page Not Found", page_head("Page not found", "That page moved when we rebuilt the site.") +
-    '<section><div class="wrap center"><div class="btn-row" style="justify-content:center"><a class="btn btn-navy" href="index.html">Go to Home</a><a class="btn btn-outline" href="plans.html">See Tutoring Plans</a></div></div></section>')
+    '<section><div class="wrap center"><div class="btn-row" style="justify-content:center"><a class="btn btn-navy" href="index.html">Go to Home</a><a class="btn btn-outline" href="plans.html">See Monthly Tutoring</a></div></div></section>')
 
 if __name__ == "__main__":
     for fname, page in PAGES.items():
@@ -566,10 +599,10 @@ REDIRECTS = {
     "policies/privacy-policy": "privacy.html", "policies/terms-of-service": "terms.html",
     "policies/refund-policy": "refund.html",
     "collections": "plans.html", "collections/all": "plans.html",
-    "collections/tutoring-plans": "plans.html", "collections/mathified-single-sessions": "plans.html#single",
-    "products/free-15-minute-math-assessment": "plans.html#single",
-    "products/30-minute-online-tutoring-session-single-1": "plans.html#single",
-    "products/60-min-online-tutoring-session-single-1": "plans.html#single",
+    "collections/tutoring-plans": "plans.html", "collections/mathified-single-sessions": "single-sessions.html",
+    "products/free-15-minute-math-assessment": "single-sessions.html",
+    "products/30-minute-online-tutoring-session-single-1": "single-sessions.html",
+    "products/60-min-online-tutoring-session-single-1": "single-sessions.html",
     "products/mathified-light-2-hours-per-month": "plans.html",
     "products/mathified-standard-plan-3-hours-per-month": "plans.html",
     "products/mathified-core-plan-4-hours-per-month": "plans.html",
