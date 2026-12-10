@@ -32,7 +32,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=28">{robots}
+<link rel="stylesheet" href="assets/site.css?v=29">{robots}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -131,55 +131,7 @@ HOW_STEPS = """<div class="grid g3">
 <div class="card"><div class="num">3</div><h3>Track Progress and Build Confidence</h3><p>We regularly assess improvement and help your student feel more capable and confident with math.</p></div>
 </div>"""
 
-PAGES = {}
-
-PAGES["index.html"] = ("Mathified", f"""
-<section class="hero"><div class="wrap">
-  <div>
-    <h1>Personalized Online Math Tutoring That Builds Confidence</h1>
-    <p class="lead">Math doesn't have to feel stressful. With personalized one-on-one online tutoring, your student gets the clarity and confidence they deserve.</p>
-    <p class="lead" style="margin-top:-6px"><strong>Every session runs through Google Classroom</strong>, the platform students and parents already know.</p>
-    <div class="btn-row">
-      <a class="btn btn-gold" data-link="assessment" href="contact.html">Book a Free 15-Minute Assessment</a>
-      <a class="btn btn-outline" href="plans.html">View Tutoring Plans</a>
-    </div>
-  </div>
-  <div class="hero-mark">{LOGO}</div>
-</div></section>
-<section><div class="wrap center">
-  <h2>How it works</h2>
-  <p class="sub">Three simple steps from first call to real confidence.</p>
-  {HOW_STEPS}
-</div></section>
-<section class="alt"><div class="wrap center">
-  <h2>Monthly tutoring plans</h2>
-  <p class="sub">A set number of 55-minute 1:1 sessions every month. Upgrade, downgrade or cancel anytime.</p>
-  <div class="grid g4" style="text-align:left">{plan_cards()}</div>
-  <p style="margin-top:28px">Prefer no subscription? Our most popular option is the <a href="plans.html#single">5-session pack</a> at $50 a session, with one payment and nothing to renew. <a href="plans.html#single">Single sessions</a> are also available from $35.</p>
-</div></section>
-<section><div class="wrap">
-  <div class="grid g3">
-    <div><h3>Grades K-12</h3><p>Sessions are tailored to each student's current level, classwork and goals.</p></div>
-    <div><h3>Run through Google Classroom</h3><p>Every student gets their own Google Classroom. Live sessions use Google Meet with screen sharing and iPad writing tools for clear, step-by-step explanations.</p></div>
-    <div><h3>Bring any homework</h3><p>Homework, test prep, class assignments and skill-building are all welcome in every session.</p></div>
-  </div>
-</div></section>
-{CTA}
-""")
-
-PAGES["plans.html"] = ("Tutoring Plans", f"""
-{page_head("Tutoring Plans", "Monthly memberships, single sessions and packs. All tutoring is live and runs through Google Classroom.")}
-<section><div class="wrap">
-  <h2 class="center">Mathified Plus+ monthly plans</h2>
-  <p class="sub center">Hours reset on your monthly billing date. Each plan hour is one 55-minute session. Sibling discounts available; <a href="contact.html">contact us</a> for details.</p>
-  <div class="grid g4">{plan_cards()}</div>
-  <p class="center" style="margin-top:24px">Prefer no subscription? Our most popular option is the <a href="#single">5-session pack</a>: one payment, nothing renews.<br>Already a subscriber? <a data-link="bookSubscriber" href="contact.html">Book your included session</a> or <a data-link="customerPortal" href="contact.html">manage your plan</a>.</p>
-</div></section>
-<section class="alt" id="single"><div class="wrap">
-  <h2 class="center">Single sessions</h2>
-  <p class="sub center">No subscription needed.</p>
-  <div class="grid g4">
-    <div class="card">
+SINGLE_CARDS = """    <div class="card">
       <h3>Free Math Assessment</h3><p class="price">$0<small> / 15 min</small></p>
       <p class="per">Every Friday, 4:30 to 6:00 PM Pacific</p>
       <p>A quick, friendly way to understand exactly where your student is in math and what support they may need.</p>
@@ -206,6 +158,57 @@ PAGES["plans.html"] = ("Tutoring Plans", f"""
       <a class="btn btn-gold" data-link="pack5" href="contact.html">Buy 5-Pack</a>
       <p class="fine">One-time payment. No subscription, nothing renews.</p>
     </div>
+"""
+
+PAGES = {}
+
+PAGES["index.html"] = ("Mathified", f"""
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>Personalized Online Math Tutoring That Builds Confidence</h1>
+    <p class="lead">Math doesn't have to feel stressful. With personalized one-on-one online tutoring, your student gets the clarity and confidence they deserve.</p>
+    <p class="lead" style="margin-top:-6px"><strong>Every session runs through Google Classroom</strong>, the platform students and parents already know.</p>
+    <div class="btn-row">
+      <a class="btn btn-gold" data-link="assessment" href="contact.html">Book a Free 15-Minute Assessment</a>
+      <a class="btn btn-outline" href="plans.html">View Tutoring Plans</a>
+    </div>
+  </div>
+  <div class="hero-mark">{LOGO}</div>
+</div></section>
+<section><div class="wrap center">
+  <h2>How it works</h2>
+  <p class="sub">Three simple steps from first call to real confidence.</p>
+  {HOW_STEPS}
+</div></section>
+<section class="alt dense" id="plans"><div class="wrap center">
+  <h2>Plans and prices</h2>
+  <p class="sub">Monthly plans: a set number of 55-minute 1:1 sessions every month. Upgrade, downgrade or cancel anytime.</p>
+  <div class="grid g4" style="text-align:left">{plan_cards()}</div>
+  <h3 class="dense-sub">Single sessions and the 5-pack <span>No subscription needed</span></h3>
+  <div class="grid g4" style="text-align:left">{SINGLE_CARDS}</div>
+</div></section>
+<section><div class="wrap">
+  <div class="grid g3">
+    <div><h3>Grades K-12</h3><p>Sessions are tailored to each student's current level, classwork and goals.</p></div>
+    <div><h3>Run through Google Classroom</h3><p>Every student gets their own Google Classroom. Live sessions use Google Meet with screen sharing and iPad writing tools for clear, step-by-step explanations.</p></div>
+    <div><h3>Bring any homework</h3><p>Homework, test prep, class assignments and skill-building are all welcome in every session.</p></div>
+  </div>
+</div></section>
+{CTA}
+""")
+
+PAGES["plans.html"] = ("Tutoring Plans", f"""
+{page_head("Tutoring Plans", "Monthly memberships, single sessions and packs. All tutoring is live and runs through Google Classroom.")}
+<section class="dense"><div class="wrap">
+  <h2 class="center">Mathified Plus+ monthly plans</h2>
+  <p class="sub center">Hours reset on your monthly billing date. Each plan hour is one 55-minute session. Sibling discounts available; <a href="contact.html">contact us</a> for details.</p>
+  <div class="grid g4">{plan_cards()}</div>
+  <p class="center" style="margin-top:24px">Prefer no subscription? Our most popular option is the <a href="#single">5-session pack</a>: one payment, nothing renews.<br>Already a subscriber? <a data-link="bookSubscriber" href="contact.html">Book your included session</a> or <a data-link="customerPortal" href="contact.html">manage your plan</a>.</p>
+</div></section>
+<section class="alt dense" id="single"><div class="wrap">
+  <h2 class="center">Single sessions</h2>
+  <p class="sub center">No subscription needed.</p>
+  <div class="grid g4">{SINGLE_CARDS}  </div>
   </div>
 </div></section>
 {CTA}

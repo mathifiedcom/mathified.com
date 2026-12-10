@@ -232,3 +232,18 @@ header.site .lang-strip .wrap{display:block;min-height:0}
 .bl-pick:has(input:checked){border-color:var(--navy,#1f3b63);background:#eef3fa;font-weight:600}
 .bl-sum{margin:0;font-weight:600;color:var(--navy,#1f3b63)}
 .bl-row select,.bl-row input[type=date]{width:auto;display:inline-block;margin:0}
+/* Dense plan grids (home + plans): fit more across, less scrolling */
+section.dense{padding:36px 0}
+section.dense .wrap{max-width:1320px}
+section.dense .sub{margin-bottom:14px}
+section.dense .grid{gap:14px}
+section.dense .g4{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+section.dense .card{padding:16px 18px}
+section.dense .card h3{font-size:1.15rem;margin-bottom:0}
+section.dense .price{font-size:1.75rem}
+section.dense .card p{font-size:.93rem;margin:.3em 0}
+section.dense ul.checks{margin-bottom:.8em}
+section.dense ul.checks li{font-size:.9rem;margin-bottom:.2em;padding-left:22px}
+section.dense .btn{padding:10px 14px}
+.dense-sub{margin:26px 0 12px}
+.dense-sub span{font-size:.9rem;font-weight:500;color:var(--muted);margin-left:8px}
