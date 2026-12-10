@@ -56,7 +56,8 @@
       <button class="btn-sm" id="ad-refresh" type="button">Refresh</button>
       <button class="btn-sm" id="ad-signout" type="button">Sign out</button></div></div>
   <p id="ad-msg" class="small" role="status"></p>
-  <nav class="ad-tabs" role="tablist" aria-label="Admin sections"><button type="button" role="tab" data-tab="home" aria-selected="true">Dashboard</button><button type="button" role="tab" data-tab="families" aria-selected="false">Students</button><button type="button" role="tab" data-tab="activity" aria-selected="false">Activity</button><button type="button" role="tab" data-tab="timeoff" aria-selected="false">Time off</button><button type="button" role="tab" data-tab="money" aria-selected="false">Stripe</button></nav>
+  <nav class="ad-tabs" role="tablist" aria-label="Admin sections"><button type="button" role="tab" data-tab="home" aria-selected="true">Dashboard</button><button type="button" role="tab" data-tab="families" aria-selected="false">Students</button><button type="button" role="tab" data-tab="activity" aria-selected="false">Activity</button><button type="button" role="tab" data-tab="timeoff" aria-selected="false">Time off</button><button type="button" role="tab" data-tab="money" aria-selected="false">Stripe</button>
+      <button type="button" role="tab" data-tab="cal" aria-selected="false">Cal.com</button></nav>
   <div data-panel="home" role="tabpanel">
   <div class="card"><h3 style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px">Upcoming sessions<a class="small" href="https://app.cal.com/bookings/upcoming" target="_blank" rel="noopener" style="font-weight:400">Open Cal.com bookings</a></h3><div class="ad-cal-wrap"><div id="ad-cal"></div><div class="ad-up-list"><div class="tbl-wrap"><table class="tbl">
     <thead><tr><th>When (PT)</th><th>Session</th><th>Family</th><th>Booked by</th></tr></thead><tbody id="ad-upcoming"></tbody></table></div><p class="small" id="ad-cal-hint" style="margin:6px 0 0">Tap a day on the calendar to highlight its sessions. The list shows the next 6 weeks.</p><p class="mmcal-legend"><i style="background:#fde4e4;border:1px solid #9b2c2c"></i>Off all day <i style="background:#fff;border-bottom:3px solid #d98a1f"></i>Special hours <i style="background:#fff;border:1px solid #c9ced6"></i>Grey: no open times</p></div></div></div>
@@ -110,6 +111,18 @@
       <a class="btn btn-outline btn-sm2" href="https://dashboard.stripe.com/payouts" target="_blank" rel="noopener">Payouts to bank</a>
     </div></div>
   </div>
+  <div data-panel="cal" role="tabpanel" hidden>
+  <div class="card"><h3>Cal.com</h3><p class="small" style="margin:0 0 12px">These open Cal.com in a new tab. Sign in once as cal@mathified.com and that browser stays signed in. Cancelling a booking there updates Mathified on its own, and sessions 24+ hours out go back to the family.</p>
+    <div class="btn-row" style="flex-wrap:wrap;gap:10px">
+      <a class="btn btn-navy btn-sm2" href="https://app.cal.com/bookings/upcoming" target="_blank" rel="noopener">Upcoming bookings</a>
+      <a class="btn btn-outline btn-sm2" href="https://app.cal.com/bookings/unconfirmed" target="_blank" rel="noopener">Unconfirmed</a>
+      <a class="btn btn-outline btn-sm2" href="https://app.cal.com/bookings/past" target="_blank" rel="noopener">Past</a>
+      <a class="btn btn-outline btn-sm2" href="https://app.cal.com/bookings/cancelled" target="_blank" rel="noopener">Cancelled</a>
+      <a class="btn btn-outline btn-sm2" href="https://app.cal.com/availability" target="_blank" rel="noopener">Weekly hours</a>
+      <a class="btn btn-outline btn-sm2" href="https://app.cal.com/event-types" target="_blank" rel="noopener">Session types</a>
+    </div>
+    <p class="small" style="margin:12px 0 0">To cancel: open Upcoming bookings, press the three dots on the booking, then Cancel event. For one seat in a group, use Remove seats instead.</p></div>
+  </div>
 </div>
 
 <dialog id="adj-dialog"><form id="adj-form" style="display:grid;gap:12px">
@@ -157,6 +170,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="assets/cal-month.js?v=3"></script>
-<script src="assets/admin.js?v=21"></script>
+<script src="assets/admin.js?v=22"></script>
 </body>
 </html>

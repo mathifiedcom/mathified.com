@@ -44,6 +44,17 @@ Deno.serve(async (req) => {
   const oldUid = p.rescheduleUid ?? p.fromReschedule ?? null;
 
   try {
+    // Group (seats): a cancel can cover several seats, one per attendee email. Cancel each of them.
+    if (trigger === "BOOKING_CANCELLED" && type === "group" && Array.isArray(p.attendees) && p.attendees.length > 1) {
+      const out: string[] = [];
+      for (const a of p.attendees) {
+        const [r] = await sql`select public.cal_booking(${trigger}, ${p.uid}, ${oldUid}, ${type},
+                                ${p.startTime}::timestamptz, ${a.email ?? null}) as result`;
+        out.push(`${a.email}: ${r.result}`);
+      }
+      console.log(`${trigger} ${type} ${p.uid}: ${out.join(", ")}`);
+      return new Response(JSON.stringify({ received: trigger, result: out }), { headers: { "content-type": "application/json" } });
+    }
     const [row] = await sql`
       select public.cal_booking(${trigger}, ${p.uid}, ${oldUid}, ${type},
                                 ${p.startTime}::timestamptz, ${email}) as result`;
