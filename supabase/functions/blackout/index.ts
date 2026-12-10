@@ -115,7 +115,9 @@ async function openDays() {
   const er = await fetch(`${API}/event-types`, { headers: { ...calHeaders, "cal-api-version": "2024-06-14" } });
   const ej = await er.json();
   if (!er.ok || !Array.isArray(ej.data)) return json({ result: "error", error: "Cal.com event types unavailable" });
-  const ids: number[] = ej.data.filter((e: { hidden?: boolean }) => !e.hidden).map((e: { id: number }) => e.id);
+  // Every bookable Mathified event (all are hidden in Cal.com now; families book them on mathified.com).
+  const BOOKABLE = new Set(["member-session", "member-session-30", "group", "assessment"]);
+  const ids: number[] = ej.data.filter((e: { slug?: string }) => BOOKABLE.has(e.slug ?? "")).map((e: { id: number }) => e.id);
   const fmt = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
   const start = new Date();
   const from = fmt(start), to = fmt(new Date(start.getTime() + 92 * 864e5));
