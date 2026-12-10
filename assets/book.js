@@ -114,6 +114,9 @@
   var cfg = { layout: "month_view" };
   if (who && who.email) { cfg.email = who.email; if (who.name) cfg.name = who.name; }
   // Seated group events take one person per seat, so no guest invite there.
+  // Group seats: Cal.com takes one seat per email, so each seat is booked in the student's own name and
+  // Google email (the student gets the invite). The seat still comes from the parent's account.
+  if (e === "group" && who && who.guest) { cfg.email = who.guest; if (who.guestName) cfg.name = who.guestName; }
   if (e !== "group" && who && who.guest && who.guest.toLowerCase() !== (who.email || "").toLowerCase()) cfg.guests = [who.guest];
   if (resUid) cfg.rescheduleUid = resUid;
   Cal("inline", { elementOrSelector: "#cal-embed", calLink: "mathified/" + e + (resUid ? "?rescheduleUid=" + resUid : ""), layout: "month_view", config: cfg });
@@ -214,7 +217,7 @@
       }
     } catch (err) { gate(); return; }
     var kids = (who && who.students) || [];
-    if (kids.length === 1) { who.guest = kids[0].google_email; init(who); return; }
+    if (kids.length === 1) { who.guest = kids[0].google_email; who.guestName = kids[0].name; init(who); return; }
     if (kids.length > 1) {
       if (note) note.textContent = "";
       box.style.minHeight = "0";
@@ -222,7 +225,7 @@
         kids.map(function (k, i) { return '<option value="' + i + '">' + k.name.replace(/</g, "&lt;") + "</option>"; }).join("") +
         '</select></p><p class="small">We add your student to the session so it appears on their calendar.</p><p><button id="cal-go" class="btn btn-gold" type="button">Continue to pick a time</button></p></div>';
       document.getElementById("cal-go").addEventListener("click", function () {
-        who.guest = kids[+document.getElementById("cal-kid").value].google_email;
+        who.guest = kids[+document.getElementById("cal-kid").value].google_email; who.guestName = kids[+document.getElementById("cal-kid").value].name;
         box.innerHTML = ""; box.style.minHeight = "680px"; if (note) note.textContent = NOTE[e]; init(who);
       });
       return;

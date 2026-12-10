@@ -28,7 +28,7 @@
     $("mm-add-toggle").hidden = !(count > 0 && !addOpen);
     $("mm-add-cancel").hidden = count === 0;
   }
-  var TYPE = { "member-session": "Tutoring session", "session-30": "30-minute session", "session-55": "55-minute session", "assessment": "Free assessment", "group": "Group session" };
+  var TYPE = { "member-session": "Tutoring session", "member-session-30": "30-minute session", "session-30": "30-minute session", "session-55": "55-minute session", "assessment": "Free assessment", "group": "Group session" };
   var calw = null;
   async function loadUpcoming(user) {
     var r = await sb.from("bookings").select("cal_uid,event_type,starts_at").eq("family_id", user.id).eq("status", "booked")
