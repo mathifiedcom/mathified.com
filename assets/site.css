@@ -24,7 +24,7 @@ nav.main ul{list-style:none;display:flex;gap:22px;margin:0;padding:0;align-items
 nav.main a{text-decoration:none;color:var(--ink);font-weight:600;font-size:.95rem}
 nav.main a:hover,nav.main a[aria-current=page]{color:var(--navy);text-decoration:underline;text-underline-offset:6px}
 .menu-btn{display:none;background:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:1rem;cursor:pointer}
-@media (max-width:860px){
+@media (max-width:1000px){
   .menu-btn{display:block}
   nav.main{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border-bottom:1px solid var(--line)}
   nav.main.open{display:block}
@@ -271,3 +271,6 @@ section{padding:36px 0}
 .cmp .cmp-h td{background:var(--navy);color:#fff;font-weight:700;font-size:.9rem;letter-spacing:.02em}
 .cmp .cmp-pop td{background:#fdf6e3}
 .cmp td:last-child a{font-weight:700;white-space:nowrap}
+/* Nav: never wrap a label; tighten on smaller laptops (hamburger below 1000px) */
+nav.main a{white-space:nowrap}
+@media (max-width:1240px){nav.main ul{gap:14px} nav.main a{font-size:.88rem}}

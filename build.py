@@ -32,7 +32,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=35">{robots}
+<link rel="stylesheet" href="assets/site.css?v=36">{robots}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -188,7 +188,7 @@ COMPARE = """<section class="dense" id="compare"><div class="wrap">
     <tr><td><strong>Group Session</strong> (2 to 4 students)</td><td>$30 per student</td><td>1</td><td>$30 per student</td><td>Online or in person, at the lesson</td><td>Siblings, friends, study groups</td><td><a data-link="group" href="contact.html">Book</a></td></tr>
     <tr><td><strong>Free Math Assessment</strong></td><td>$0</td><td>1 (15 min, Fridays)</td><td>Free</td><td>None</td><td>Finding where your student stands</td><td><a data-link="assessment" href="contact.html">Book</a></td></tr>
     </tbody></table></div>
-  <p class="center small" style="margin-top:10px">Cancel or reschedule at least 24 hours before a session. Plans: cancel anytime; sessions reset each billing month. Prefer to pay in person, at your lesson? <a href="my-mathified.html?offline=1">Register free here</a>.</p>
+  <p class="center small" style="margin-top:10px">Cancel or reschedule at least 24 hours before a session. Plans: cancel anytime; sessions reset each billing month.</p>
 </div></section>"""
 
 PAGES = {}
@@ -215,7 +215,6 @@ PAGES["index.html"] = ("Mathified", f"""
   <h2>Plans and prices</h2>
   <p class="sub">Monthly plans: a set number of 55-minute 1:1 sessions every month. Upgrade, downgrade or cancel anytime.</p>
   <div class="grid g4" style="text-align:left">{plan_cards()}</div>
-  <p class="center pay-note">Prefer to pay in person, at your lesson? <a href="my-mathified.html?offline=1">Register free here</a>. No card needed now.</p>
   <h3 class="dense-sub">Single sessions, groups and the 5-pack <span>No subscription needed</span></h3>
   <div class="grid g4" style="text-align:left">{SINGLE_CARDS}</div>
 </div></section>
@@ -245,7 +244,6 @@ PAGES["single-sessions.html"] = ("Single Sessions", f"""
 {page_head("Single Sessions", "One-on-one sessions, group sessions and the 5-session pack. No subscription needed.")}
 <section class="dense"><div class="wrap">
   <div class="grid g4">{SINGLE_CARDS}  </div>
-  <p class="center pay-note">Prefer to pay in person, at your lesson? <a href="my-mathified.html?offline=1">Register free here</a>. No card needed now.</p>
   <p class="center" style="margin-top:8px">Want a set schedule? <a href="plans.html">Monthly tutoring</a> starts at $105 a month, or <a href="#compare">compare every option</a>.</p>
 </div></section>
 {COMPARE}
