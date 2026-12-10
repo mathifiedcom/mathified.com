@@ -32,7 +32,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=33">{robots}
+<link rel="stylesheet" href="assets/site.css?v=34">{robots}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -120,8 +120,8 @@ def plan_cards():
 <p class="per">{hrs} hours per month</p>
 <p>{blurb}</p>
 <ul class="checks">{lis}</ul>
-<a class="btn {btn}" data-link="{key}" href="contact.html">Choose {name.split()[1]}</a>
 <p class="fine">Subscription renews automatically each month. Cancel anytime.</p>
+<a class="btn {btn}" data-link="{key}" href="contact.html">Choose {name.split()[1]}</a>
 </div>""")
     return "\n".join(out)
 
@@ -155,16 +155,16 @@ SINGLE_CARDS = """    <div class="card">
       <p class="per"><span class="min-pill">2 to 4 students</span> 55 minutes</p>
       <p>Learn together with siblings, friends or classmates. Join online or meet in person.</p>
       <ul class="checks"><li>55-minute session for 2 to 4 students</li><li>Online in Google Classroom or in person</li><li>Screen sharing and iPad writing tools</li><li>Homework help, test prep and review together</li><li>Parent progress updates after every session</li></ul>
-      <a class="btn btn-navy" data-link="group" href="contact.html">Book a Group Seat</a>
       <p class="fine"><strong>Minimum 2 students.</strong> $30 per student. Pay online or in person, at the lesson. If only one student books, it becomes a private session at $55, or you can cancel.</p>
+      <a class="btn btn-navy" data-link="group" href="contact.html">Book a Group Seat</a>
     </div>
     <div class="card featured"><span class="badge">Most popular</span>
       <h3>5-Session Pack</h3><p class="price">$250<small> / 5 sessions</small></p>
       <p class="per">$50 per 55-minute session (save $25)</p>
       <p>Five 55-minute 1:1 sessions to use on your schedule. No monthly commitment.</p>
       <ul class="checks"><li>Five 55-minute sessions to book as you like</li><li>Live, 1:1 sessions in Google Classroom</li><li>Screen sharing and iPad writing tools</li><li>Homework, concepts and test prep</li><li>Parent progress updates after every session</li></ul>
-      <a class="btn btn-gold" data-link="pack5" href="contact.html">Buy 5-Pack</a>
       <p class="fine">One-time payment. No subscription, nothing renews.</p>
+      <a class="btn btn-gold" data-link="pack5" href="contact.html">Buy 5-Pack</a>
     </div>
 """
 
