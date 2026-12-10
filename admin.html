@@ -57,10 +57,11 @@
       <button class="btn-sm" id="ad-signout" type="button">Sign out</button></div></div>
   <p id="ad-msg" class="small" role="status"></p>
   <nav class="ad-tabs" role="tablist" aria-label="Admin sections"><button type="button" role="tab" data-tab="home" aria-selected="true">Dashboard</button><button type="button" role="tab" data-tab="families" aria-selected="false">Students</button><button type="button" role="tab" data-tab="activity" aria-selected="false">Activity</button><button type="button" role="tab" data-tab="timeoff" aria-selected="false">Time off</button><button type="button" role="tab" data-tab="money" aria-selected="false">Stripe</button>
-      <button type="button" role="tab" data-tab="cal" aria-selected="false">Cal.com</button></nav>
+      <button type="button" role="tab" data-tab="cal" aria-selected="false">Cal.com</button>
+      <button type="button" role="tab" data-tab="promo" aria-selected="false">Promo codes</button></nav>
   <div data-panel="home" role="tabpanel">
   <div class="card"><h3 style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px">Upcoming sessions<a class="small" href="https://app.cal.com/bookings/upcoming" target="_blank" rel="noopener" style="font-weight:400">Open Cal.com bookings</a></h3><div class="ad-cal-wrap"><div id="ad-cal"></div><div class="ad-up-list"><div class="tbl-wrap"><table class="tbl">
-    <thead><tr><th>When (PT)</th><th>Session</th><th>Family</th><th>Booked by</th></tr></thead><tbody id="ad-upcoming"></tbody></table></div><p class="small" id="ad-cal-hint" style="margin:6px 0 0">Tap a day on the calendar to highlight its sessions. The list shows the next 6 weeks.</p><p class="mmcal-legend"><i style="background:#fde4e4;border:1px solid #9b2c2c"></i>Off all day <i style="background:#fff;border-bottom:3px solid #d98a1f"></i>Special hours <i style="background:#fff;border:1px solid #c9ced6"></i>Grey: no open times</p></div></div></div>
+    <thead><tr><th>When (PT)</th><th>Session</th><th>Family</th><th>Booked by</th><th></th></tr></thead><tbody id="ad-upcoming"></tbody></table></div><p class="small" id="ad-cal-hint" style="margin:6px 0 0">Tap a day on the calendar to highlight its sessions. The list shows the next 6 weeks.</p><p class="mmcal-legend"><i style="background:#fde4e4;border:1px solid #9b2c2c"></i>Off all day <i style="background:#fff;border-bottom:3px solid #d98a1f"></i>Special hours <i style="background:#fff;border:1px solid #c9ced6"></i>Grey: no open times</p></div></div></div>
   <div class="tiles" id="ad-tiles"></div>
   <div class="card" id="ad-holds-card" hidden><h3>Unpaid holds</h3><p class="small" style="margin:0 0 8px">Bookings still waiting for payment. They block the time until released. Release one when a family says a time shows booked, then have them book again.</p><div class="tbl-wrap"><table class="tbl">
     <thead><tr><th>When (PT)</th><th>Session</th><th>Who</th><th>Started</th><th></th></tr></thead><tbody id="ad-holds"></tbody></table></div><p class="small" id="ad-holds-msg" role="status" style="margin:6px 0 0"></p></div>
@@ -110,6 +111,15 @@
       <a class="btn btn-outline btn-sm2" href="https://dashboard.stripe.com/customers" target="_blank" rel="noopener">Customers</a>
       <a class="btn btn-outline btn-sm2" href="https://dashboard.stripe.com/payouts" target="_blank" rel="noopener">Payouts to bank</a>
     </div></div>
+  <div class="card"><h3 style="display:flex;justify-content:space-between;align-items:baseline;gap:10px">Recent payments<button class="btn-sm" id="ad-pay-refresh" type="button">Refresh</button></h3>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Who</th><th>What</th><th>Amount</th><th>Status</th></tr></thead><tbody id="ad-pay"><tr><td colspan="5">Open this tab to load.</td></tr></tbody></table></div></div>
+  </div>
+  <div data-panel="promo" role="tabpanel" hidden>
+  <div class="card"><h3>Promo codes</h3>
+    <p style="margin:0 0 6px"><strong>MATHLESSON</strong> (active): takes the price to $0 so the family pays you in person, at the lesson.</p>
+    <ul class="small" style="margin:0 0 6px;padding-left:18px"><li>Works only on the 55-minute session, the 30-minute session and group seats. Never on the 5-pack or monthly plans.</li><li>Each use shows under Needs attention with the amount to collect.</li><li>Limited to 10 uses, then it stops. Only give it to families you know.</li></ul>
+    <p class="small" id="ad-promo-uses" style="margin:0"></p></div>
+    <p class="small" style="margin:10px 0 0">MATHTEST100 is an internal test code for Tyne. Do not give it out; it is removed before launch.</p>
   </div>
   <div data-panel="cal" role="tabpanel" hidden>
   <div class="card"><h3>Cal.com</h3><p class="small" style="margin:0 0 12px">These open Cal.com in a new tab. Sign in once as cal@mathified.com and that browser stays signed in. Cancelling a booking there updates Mathified on its own, and sessions 24+ hours out go back to the family.</p>
@@ -170,6 +180,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="assets/cal-month.js?v=3"></script>
-<script src="assets/admin.js?v=22"></script>
+<script src="assets/admin.js?v=23"></script>
 </body>
 </html>

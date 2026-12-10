@@ -12,6 +12,8 @@
 // POST {action:"list"}  -> {result:"ok", items:[{date, ranges:[["HH:MM","HH:MM"],...]}]}   (ranges [["00:00","00:00"]] = all day off)
 // POST {action:"add", from, to?, mode:"off"|"only"|"block", start?, end?}   -> {result:"ok", added:n, items}
 // POST {action:"remove", dates:["YYYY-MM-DD", ...]}   -> {result:"ok", items}
+// POST {action:"cancel", uid}   -> admin cancels a booking or one group seat (uid#email); session always returned
+// POST {action:"payments"}      -> recent Stripe purchases/refunds + MATHLESSON uses (read-only restricted key)
 // POST {action:"holds"}   -> {result:"ok", holds:[{uid, title, start, created, name, email}]}   unpaid or unconfirmed future bookings that hold a slot
 // POST {action:"release", uid}   -> {result:"ok", how:"declined"|"cancelled", holds}   frees the slot (decline, else cancel)
 
@@ -175,6 +177,81 @@ async function release(uid: string) {
   throw new Error(c.j?.error?.message ?? c.j?.message ?? d.j?.error?.message ?? `Cal.com error ${c.status}`);
 }
 
+// ---- Admin cancel: Grace cancels a booking (or one group seat) from Mathified admin ----
+// The family always gets the session back when Grace cancels, even inside 24 hours.
+async function cancelBooking(calUid: string) {
+  const [uid, seatEmail] = calUid.split("#");
+  const reason = "Cancelled by Mathified. Your session has been returned to your account.";
+  if (seatEmail) {
+    const g = await calBk(`/bookings/${encodeURIComponent(uid)}`);
+    const d = g.j?.data ?? {};
+    const people: any[] = [...(d.attendees ?? []), ...(d.seats ?? [])];
+    const a = people.find((x) => String(x.email ?? x.attendee?.email ?? "").toLowerCase() === seatEmail.toLowerCase());
+    const seatUid = a?.seatUid ?? a?.referenceUid ?? a?.bookingSeat?.referenceUid ?? a?.uid;
+    if (!seatUid) throw new Error("Could not find that seat in Cal.com. Cancel it there with Remove seats.");
+    const c = await calBk(`/bookings/${encodeURIComponent(uid)}/cancel`, { method: "POST", body: JSON.stringify({ seatUid, cancellationReason: reason }) });
+    if (!c.ok) throw new Error(c.j?.error?.message ?? c.j?.message ?? `Cal.com error ${c.status}`);
+  } else {
+    const c = await calBk(`/bookings/${encodeURIComponent(uid)}/cancel`, { method: "POST", body: JSON.stringify({ cancellationReason: reason }) });
+    if (!c.ok) throw new Error(c.j?.error?.message ?? c.j?.message ?? `Cal.com error ${c.status}`);
+  }
+  // Update Mathified now (the Cal.com webhook may also arrive; both are safe to repeat).
+  const [b] = await sql`select id, family_id, event_type, starts_at, attendee_email, status from bookings where cal_uid = ${calUid}`;
+  if (!b) return "cancelled";
+  const [r] = await sql`select public.cal_booking('BOOKING_CANCELLED', ${uid}, null, ${b.event_type}, ${b.starts_at}, ${b.attendee_email}) as result`;
+  if (r?.result === "late_cancel" && b.family_id) {
+    const pool = b.event_type === "member-session-30" ? "30" : b.event_type === "group" ? "group" : b.event_type === "member-session" ? "55" : null;
+    await sql`update bookings set status = 'cancelled' where id = ${b.id}`;
+    if (pool) await sql`insert into credit_ledger (family_id, delta, kind, pool, cal_ref, note)
+      values (${b.family_id}, 1, 'cancel_return', ${pool}, ${calUid}, 'Cancelled by Mathified, session returned')
+      on conflict (cal_ref, kind) where cal_ref is not null do nothing`;
+  }
+  return "cancelled";
+}
+
+// ---- Stripe, read only: recent payments and the pay-at-the-lesson code (restricted key needs read access) ----
+const STRIPE_KEY = Deno.env.get("STRIPE_SECRET_KEY") ?? "";
+async function stripeGet(path: string) {
+  const r = await fetch(`https://api.stripe.com/v1/${path}`, { headers: { authorization: `Bearer ${STRIPE_KEY}` } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j?.error?.message ?? `Stripe error ${r.status}`);
+  return j;
+}
+async function payments() {
+  const out: any[] = [];
+  const sess = await stripeGet("checkout/sessions?limit=30&status=complete&expand[]=data.line_items");
+  const seenPi = new Set<string>();
+  for (const x of sess.data ?? []) {
+    if (x.payment_intent) seenPi.add(x.payment_intent);
+    const item = x.line_items?.data?.[0];
+    out.push({ at: x.created, who: x.customer_details?.name ?? "", email: x.customer_details?.email ?? "",
+      what: (item?.description ?? "Purchase") + (item?.quantity > 1 ? ` x ${item.quantity}` : ""),
+      amount: (x.amount_total ?? 0) / 100, list: (x.amount_subtotal ?? 0) / 100, pi: x.payment_intent ?? null, status: (x.amount_total ?? 0) === 0 ? "promo" : "paid" });
+  }
+  const ch = await stripeGet("charges?limit=40");
+  const byPi = new Map<string, any>();
+  for (const c of ch.data ?? []) {
+    if (c.payment_intent) byPi.set(c.payment_intent, c);
+    if (c.status === "succeeded" && c.payment_intent && !seenPi.has(c.payment_intent)) {
+      out.push({ at: c.created, who: c.billing_details?.name ?? "", email: c.billing_details?.email ?? c.receipt_email ?? "",
+        what: c.description ?? "Monthly plan payment", amount: c.amount / 100, list: c.amount / 100, pi: c.payment_intent, status: "paid" });
+    }
+  }
+  for (const o of out) {
+    const c = o.pi ? byPi.get(o.pi) : null;
+    if (c?.refunded) o.status = "refunded"; else if (c?.amount_refunded > 0) o.status = "part refunded";
+    delete o.pi;
+  }
+  out.sort((a, b) => b.at - a.at);
+  let promo = null;
+  try {
+    const pc = await stripeGet("promotion_codes?code=MATHLESSON&active=true&limit=1");
+    const p0 = pc.data?.[0];
+    if (p0) promo = { code: p0.code, used: p0.times_redeemed, max: p0.max_redemptions };
+  } catch (_) { /* promo read not allowed: fine */ }
+  return { items: out.slice(0, 30), promo };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ result: "error", error: "POST only" }, 405);
@@ -188,6 +265,12 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => ({}));
     const action = body.action;
+    if (action === "cancel") return json({ result: "ok", how: await cancelBooking(String(body.uid ?? "")) });
+    if (action === "payments") {
+      if (!STRIPE_KEY) return json({ result: "error", error: "Stripe key not set" });
+      try { return json({ result: "ok", ...(await payments()) }); }
+      catch (e) { return json({ result: "error", error: String((e as Error).message ?? e) }); }
+    }
     if (action === "holds") return json({ result: "ok", holds: await holds() });
     if (action === "release") {
       const uid = String(body.uid ?? "");

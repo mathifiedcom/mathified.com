@@ -113,8 +113,9 @@
     var upSoon = upcoming.filter(function (b) { return new Date(b.starts_at) < now + 42 * 864e5; });
     $("ad-upcoming").innerHTML = upSoon.length ? upSoon.map(function (b) {
       return '<tr data-day="' + (window.MMCal ? MMCal.dayKey(b.starts_at, TZ) : "") + '"><td>' + when(b.starts_at) + "</td><td>" + esc(TYPES[b.event_type] || b.event_type) + "</td><td>" +
-        esc(famName(b.family_id, b.attendee_email)) + '</td><td class="small">' + esc(b.attendee_email) + "</td></tr>";
-    }).join("") : '<tr><td colspan="4">No sessions booked in the next 6 weeks.</td></tr>';
+        esc(famName(b.family_id, b.attendee_email)) + '</td><td class="small">' + esc(b.attendee_email) +
+        '</td><td><button class="btn-sm" type="button" data-cancel="' + esc(b.cal_uid) + '" data-what="' + esc((TYPES[b.event_type] || "session") + ", " + when(b.starts_at) + ", " + famName(b.family_id, b.attendee_email)) + '">Cancel</button></td></tr>';
+    }).join("") : '<tr><td colspan="5">No sessions booked in the next 6 weeks.</td></tr>';
 
     $("ad-recent").innerHTML = recent.length ? recent.map(function (b) {
       var sel = '<select data-booking="' + b.id + '">' + ["booked", "completed", "no_show", "cancelled", "late_cancel"].map(function (s) {
@@ -396,6 +397,42 @@
     var d = r.data || {};
     if (d.result === "ok") { drawHolds(d.holds || []); $("ad-holds-card").hidden = false; $("ad-holds-msg").textContent = "Released. The time is open again; tell the family to book again."; if (!(d.holds || []).length) setTimeout(function () { $("ad-holds-card").hidden = true; }, 6000); }
     else { e.target.disabled = false; $("ad-holds-msg").textContent = "Could not release: " + (d.error || (r.error && r.error.message) || "unknown error"); }
+  });
+
+  // ---- Cancel a booking from admin (Cal.com + Mathified). The family always gets the session back. ----
+  document.addEventListener("click", async function (e) {
+    var u = e.target.getAttribute && e.target.getAttribute("data-cancel");
+    if (!u) return;
+    if (!confirm("Cancel this booking?\n\n" + e.target.getAttribute("data-what") + "\n\nThe family gets an email from Cal.com and the session goes back to their account.")) return;
+    e.target.disabled = true; e.target.textContent = "Cancelling…";
+    var r = await sb.functions.invoke("blackout", { body: { action: "cancel", uid: u } });
+    var d = r.data || {};
+    if (d.result === "ok") { $("ad-msg").textContent = "Cancelled. The session is back in the family's account."; load(); }
+    else { e.target.disabled = false; e.target.textContent = "Cancel"; alert("Could not cancel: " + (d.error || (r.error && r.error.message) || "unknown error") + "\n\nYou can cancel it in the Cal.com tab instead."); }
+  });
+
+  // ---- Stripe tab: recent payments and the promo code, read live from Stripe ----
+  var payLoaded = false;
+  async function loadPayments() {
+    payLoaded = true;
+    $("ad-pay").innerHTML = '<tr><td colspan="5">Loading from Stripe…</td></tr>';
+    var r = await sb.functions.invoke("blackout", { body: { action: "payments" } });
+    var d = r.data || {};
+    if (d.result !== "ok") {
+      $("ad-pay").innerHTML = '<tr><td colspan="5">Could not read Stripe: ' + esc(d.error || (r.error && r.error.message) || "unknown") + "</td></tr>";
+      return;
+    }
+    var LABEL = { paid: "Paid", refunded: "Refunded", "part refunded": "Part refunded", promo: "Promo code: collect at lesson" };
+    $("ad-pay").innerHTML = (d.items || []).length ? d.items.map(function (x) {
+      var amt = x.status === "promo" ? "$0 (list $" + x.list.toFixed(2) + ")" : "$" + x.amount.toFixed(2);
+      return "<tr><td>" + esc(day(new Date(x.at * 1000).toISOString())) + "</td><td>" + esc(x.who || "") + '<br><span class="small">' + esc(x.email || "") +
+        "</span></td><td>" + esc(x.what) + '</td><td class="num-cell">' + amt + "</td><td>" + esc(LABEL[x.status] || x.status) + "</td></tr>";
+    }).join("") : '<tr><td colspan="5">No payments yet.</td></tr>';
+    if (d.promo) $("ad-promo-uses").textContent = d.promo.used + " of " + (d.promo.max || "unlimited") + " uses so far.";
+  }
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest('[data-tab="money"], [data-tab="promo"]') && !payLoaded) loadPayments();
+    if (e.target.id === "ad-pay-refresh") loadPayments();
   });
 
   // ---- Tabs: one section at a time; the address remembers it (#families) so a refresh stays put ----
