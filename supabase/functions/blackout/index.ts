@@ -217,6 +217,18 @@ async function stripeGet(path: string) {
   if (!r.ok) throw new Error(j?.error?.message ?? `Stripe error ${r.status}`);
   return j;
 }
+// Charges with no Checkout Session: plan renewals (invoice) or Cal.com Stripe app session payments.
+const SESSION_BY_CENTS: Record<number, string> = { 3500: "30-Minute Session", 5500: "55-Minute Session", 3000: "Group Session (per student)" };
+function chargeLabel(c: any): string {
+  const m = c.metadata ?? {};
+  const t = m.eventTitle ?? m.event_title ?? m.eventTypeTitle;
+  if (t) return String(t);
+  if (c.description) return c.description;
+  if (c.invoice) return "Monthly plan payment";
+  const s = SESSION_BY_CENTS[c.amount];
+  if (s) return s + " (booked on Cal.com)";
+  return "Payment";
+}
 async function payments() {
   const out: any[] = [];
   const sess = await stripeGet("checkout/sessions?limit=30&status=complete&expand[]=data.line_items");
@@ -234,7 +246,7 @@ async function payments() {
     if (c.payment_intent) byPi.set(c.payment_intent, c);
     if (c.status === "succeeded" && c.payment_intent && !seenPi.has(c.payment_intent)) {
       out.push({ at: c.created, who: c.billing_details?.name ?? "", email: c.billing_details?.email ?? c.receipt_email ?? "",
-        what: c.description ?? "Monthly plan payment", amount: c.amount / 100, list: c.amount / 100, pi: c.payment_intent, status: "paid" });
+        what: chargeLabel(c), amount: c.amount / 100, list: c.amount / 100, pi: c.payment_intent, status: "paid" });
     }
   }
   for (const o of out) {
