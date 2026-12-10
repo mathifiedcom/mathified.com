@@ -101,7 +101,8 @@
   Cal("init", { origin: "https://app.cal.com" });
   var cfg = { layout: "month_view" };
   if (who && who.email) { cfg.email = who.email; if (who.name) cfg.name = who.name; }
-  if (who && who.guest && who.guest.toLowerCase() !== (who.email || "").toLowerCase()) cfg.guests = [who.guest];
+  // Seated group events take one person per seat, so no guest invite there.
+  if (e !== "group" && who && who.guest && who.guest.toLowerCase() !== (who.email || "").toLowerCase()) cfg.guests = [who.guest];
   if (resUid) cfg.rescheduleUid = resUid;
   Cal("inline", { elementOrSelector: "#cal-embed", calLink: "mathified/" + e + (resUid ? "?rescheduleUid=" + resUid : ""), layout: "month_view", config: cfg });
   Cal("ui", { hideEventTypeDetails: false, layout: "month_view" });
@@ -141,7 +142,7 @@
     // Paid sessions: Cal.com sends "booking successful" BEFORE the payment step, so leaving on it would
     // pull the family away before they can pay. For those, only the database check below sends them back,
     // and the database hears about the booking only after payment.
-    var needsPay = !resUid && (e === "session-30" || e === "session-55");
+    var needsPay = !resUid && (e === "session-30" || e === "session-55" || e === "group");  // group: Cal.com charges $30 per seat at booking (until pay-in-person is set up)
     try {
       Cal("on", { action: "bookingSuccessfulV2", callback: needsPay ? paying : back });
       Cal("on", { action: "bookingSuccessful", callback: needsPay ? paying : back });
