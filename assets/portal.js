@@ -201,6 +201,15 @@
     });
     google.accounts.id.renderButton($("mm-google"), { theme: "filled_blue", size: "large", text: "signin_with", shape: "pill", width: 360 });
   }
+  // No-popup Google sign-in: the whole page goes to Google and comes back here.
+  // For browsers that block or break the Google window (in-app browsers, strict popup blockers).
+  function googleRedirect(e) {
+    if (e) e.preventDefault();
+    sb.auth.signInWithOAuth({ provider: "google", options: {
+      redirectTo: location.origin + location.pathname + location.search,
+      queryParams: { prompt: "select_account" } } });
+  }
+  if ($("mm-google-redirect")) $("mm-google-redirect").addEventListener("click", googleRedirect);
   renderGoogle();
   $("mm-signout").addEventListener("click", async function () { await sb.auth.signOut(); try { localStorage.removeItem("mm_email"); } catch (e) {} show("out"); });
   var selfBox = $("mm-self");

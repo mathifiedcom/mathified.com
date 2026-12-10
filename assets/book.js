@@ -75,8 +75,16 @@
   function gate() {
     block('<h3>Sign in to book</h3><p>Use your Google account. New here? Signing in creates your Mathified account.</p>' +
       '<div id="book-google" style="display:flex;justify-content:center;min-height:44px;margin:14px 0"></div>' +
+      '<p class="small" style="margin:0 0 10px"><a href="#" id="book-google-redirect">Google window not opening? Sign in here instead</a></p>' +
       '<p class="small">No Google account? <a href="https://accounts.google.com/signup" target="_blank" rel="noopener">Create one here</a>, then come back and sign in.</p>' +
       '<p class="fine">By signing in you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>. Button missing inside Instagram or Facebook? Open this page in Safari or Chrome.</p>');
+    var gr = document.getElementById("book-google-redirect");
+    if (gr) gr.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      sb.auth.signInWithOAuth({ provider: "google", options: {
+        redirectTo: location.origin + location.pathname + location.search,
+        queryParams: { prompt: "select_account" } } });
+    });
     var tries = 0;
     (function render() {
       var el = document.getElementById("book-google");
