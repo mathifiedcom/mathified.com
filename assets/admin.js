@@ -26,13 +26,13 @@
     var now = new Date(), past = new Date(now - 14 * 864e5), soon = new Date(+now + 75 * 864e5);
     var r = await Promise.all([
       sb.from("families").select("id,parent_name,email,phone,created_at").order("created_at", { ascending: false }),
-      sb.from("students").select("id,family_id,name,grade,phone,google_email,classroom_status,classroom_error,meet_link,meeting_mode,schedule_note").order("created_at"),
+      sb.from("students").select("id,family_id,name,grade,phone,google_email,classroom_status,classroom_error,meet_link,meeting_mode,schedule_note,work_state,work_turned_in_at").order("created_at"),
       sb.from("family_pools").select("family_id,pool,credits_left"),
       sb.from("bookings").select("id,family_id,cal_uid,event_type,starts_at,status,attendee_email,note")
         .gte("starts_at", past.toISOString()).lte("starts_at", soon.toISOString()).order("starts_at"),
       sb.from("credit_ledger").select("family_id,delta,kind,expires_at,note,created_at").order("created_at", { ascending: false }).limit(30),
       sb.from("pending_credits").select("email,delta,kind,expires_at,created_at").order("created_at", { ascending: false }),
-      sb.from("classes").select("id,name,kind,link").order("created_at"),
+      sb.from("classes").select("id,name,kind,link,start_work_link").order("created_at"),
       sb.from("class_members").select("class_id,student_id,status,note"),
       sb.from("credit_ledger").select("family_id,note,created_at").ilike("note", "%collect $%").gte("created_at", new Date(Date.now() - 21 * 864e5).toISOString()).order("created_at", { ascending: false })
     ]);
@@ -48,6 +48,20 @@
     });
     data.fam = {}; data.families.forEach(function (f) { data.fam[f.id] = f; });
     render();
+    // Once per visit: ask Google who joined and who turned in "Show me the math" (also posts it in any class missing it).
+    if (!statusAsked) {
+      statusAsked = true;
+      sb.functions.invoke("classroom", { body: { action: "status" } }).then(function (x) {
+        var d = x && x.data; if (d && (d.joined || d.turned_in || d.posted)) load();
+      }).catch(function () {});
+    }
+  }
+  var statusAsked = false;
+  function independent(s) { var f = data.fam[s.family_id]; return !!(f && s.google_email && f.email && s.google_email.toLowerCase() === f.email.toLowerCase()); }
+  function workLink(s) {
+    var m = data.members.find(function (x) { var c = data.classes.find(function (y) { return y.id === x.class_id; }); return x.student_id === s.id && c && c.kind === "private"; });
+    var c = m && data.classes.find(function (y) { return y.id === m.class_id; });
+    return c ? (c.start_work_link || c.link) : "";
   }
 
   function extraPools(id) {
@@ -77,10 +91,12 @@
     var week = upcoming.filter(function (b) { return new Date(b.starts_at) < now + 7 * 864e5; });
     // Families who registered but have never had a session added (families paying in person): add sessions once paid.
     var fresh = data.families.filter(function (f) { return !data.pools[f.id] && now - new Date(f.created_at) < 90 * 864e5; });
+    // Student turned in "Show me the math". Clears when Grace taps Return in Classroom.
+    var uploaded = data.students.filter(function (s) { return s.work_state === "turned_in"; });
 
     $("ad-tiles").innerHTML = [
       ["Families", data.families.length], ["Students", data.students.length],
-      ["Sessions next 7 days", week.length], ["Need attention", flagged.length + fresh.length + data.collect.length],
+      ["Sessions next 7 days", week.length], ["Need attention", flagged.length + fresh.length + data.collect.length + uploaded.length],
       ["Paid, not signed in", data.pending.length]
     ].map(function (t) {
       return '<div class="tile"><div class="tile-n">' + t[1] + '</div><div class="tile-l">' + t[0] + "</div></div>";
@@ -91,7 +107,14 @@
       return "<tr><td>Bought " + esc(day(c.created_at)) + "</td><td>At the lesson</td><td>" + esc(famName(c.family_id)) +
         "</td><td>Used the promo code. Collect $" + esc(m ? m[1] : "") + " at the lesson. Sessions are already in their account.</td></tr>";
     }).join("");
-    $("ad-flags").innerHTML = (flagged.length || fresh.length || collectRows) ? collectRows + fresh.map(function (f) {
+    var upRows = uploaded.map(function (s) {
+      var lk = workLink(s);
+      return "<tr><td>" + esc(day(s.work_turned_in_at)) + "</td><td>Work uploaded</td><td>" + esc(s.name) +
+        (independent(s) ? ' <span class="flag flag-ok">Independent</span>' : " (" + esc(famName(s.family_id)) + ")") +
+        "</td><td>" + (lk ? '<a href="' + esc(lk) + '" target="_blank" rel="noopener">Open it in Classroom</a>. ' : "") +
+        "Tap Return there once you have looked it over to clear this.</td></tr>";
+    }).join("");
+    $("ad-flags").innerHTML = (flagged.length || fresh.length || collectRows || upRows) ? upRows + collectRows + fresh.map(function (f) {
       return "<tr><td>Signed up " + esc(day(f.created_at)) + "</td><td>New family</td><td>" + esc(f.parent_name || f.email) +
         "</td><td>No sessions yet. Once they pay in person, add their sessions with Adjust on the Students tab.</td></tr>";
     }).join("") + flagged.map(function (b) {
@@ -135,7 +158,8 @@
         }).join(", ");
         var addSel = data.classes.filter(function (c) { return c.kind === "shared" && !mine.some(function (m) { return m.class_id === c.id; }); });
         return '<label class="small"><input type="checkbox" data-pick="' + s.id + '"' + (s.google_email ? "" : " disabled") + "> </label>" +
-          esc(s.name) + (s.grade ? " (gr " + esc(s.grade) + ")" : "") + (s.phone ? ' <span class="small">' + esc(s.phone) + "</span>" : "") +
+          esc(s.name) + (s.grade ? " (gr " + esc(s.grade) + ")" : "") + (independent(s) ? ' <span class="flag flag-ok" title="Pays for themselves: account email and student email are the same">Independent</span>' : "") +
+          (s.work_state === "turned_in" ? ' <span class="flag">work uploaded</span>' : s.work_state === "returned" ? ' <span class="small">work reviewed</span>' : "") + (s.phone ? ' <span class="small">' + esc(s.phone) + "</span>" : "") +
           (s.google_email ? "" : ' <span class="flag">no Google email</span>') +
           (s.classroom_status === "error" ? ' <span class="flag" title="' + esc(s.classroom_error) + '">class error</span>' : "") +
           '<div class="small">' + (cls || "No class yet") +

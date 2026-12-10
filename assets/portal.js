@@ -126,9 +126,10 @@
       pf.terms.checked = !!fam.data.terms_accepted_at; pf.dataset.termsAt = fam.data.terms_accepted_at || "";
       profileView(!!(fam.data.parent_name && fam.data.phone && fam.data.terms_accepted_at));
     }
-    var st = await sb.from("students").select("id,name,grade,phone,google_email,classroom_status,meet_link,meeting_mode,schedule_note").eq("family_id", user.id).order("created_at");
-    var cm = await sb.from("class_members").select("student_id,status,classes(name,link,kind)");
+    var st = await sb.from("students").select("id,name,grade,phone,google_email,classroom_status,meet_link,meeting_mode,schedule_note,work_state").eq("family_id", user.id).order("created_at");
+    var cm = await sb.from("class_members").select("student_id,status,classes(name,link,kind,start_work_link)");
     var students = st.data || [];
+    renderSteps(user, students, cm.data || []);
     $("mm-students").innerHTML = students.map(function (s) {
       var cls = (cm.data || []).filter(function (m) { return m.student_id === s.id && m.classes; });
       var extra = "";
@@ -153,6 +154,39 @@
     }
   }
   var tried = {};
+  // Getting-ready checklist: Join your class, Upload your work, Book your first session.
+  // Shown per student with a private class, until all three are done.
+  var statusAsked = false;
+  async function renderSteps(user, students, members) {
+    var box = $("mm-steps"); if (!box) return;
+    var bk = await sb.from("bookings").select("id", { count: "exact", head: true }).eq("family_id", user.id).in("status", ["booked", "completed"]);
+    var booked = (bk.count || 0) > 0, L = window.MATHIFIED_LINKS || {};
+    var rows = students.map(function (s) {
+      var m = members.find(function (x) { return x.student_id === s.id && x.classes && x.classes.kind === "private"; });
+      if (!m) return null;
+      var joined = m.status === "joined", up = s.work_state === "turned_in" || s.work_state === "returned";
+      if (joined && up && booked) return null;
+      var li = function (done, label, act) {
+        return '<li class="' + (done ? "done" : "") + '"><span class="mm-tick" aria-hidden="true">' + (done ? "\u2713" : "") + "</span><span><strong>" + label + "</strong>" + (done ? "" : act) + "</span></li>";
+      };
+      var first = String(s.name || "").split(" ")[0];
+      return '<div class="mm-steps-one">' + (students.length > 1 ? '<p class="mm-steps-who">' + esc(first) + "</p>" : "") + "<ol>" +
+        li(joined, "Join your class", ' <span class="small">Open the Google Classroom invite sent to ' + esc(s.google_email) + ' and tap Join. <a target="_blank" rel="noopener" href="' + esc(m.classes.link) + '">Open Classroom</a></span>') +
+        li(up, "Upload your current work", ' <span class="small">Photos of 2 pieces of current math, so Grace can plan before you meet. ' +
+          (m.classes.start_work_link ? '<a target="_blank" rel="noopener" href="' + esc(m.classes.start_work_link) + '">Open the assignment</a>' : "") + "</span>") +
+        li(booked, "Book your first session", ' <a class="btn btn-gold btn-sm" href="' + esc(L.bookSubscriber || "book.html?e=member-session") + '">Book now</a>') +
+        "</ol></div>";
+    }).filter(Boolean);
+    box.querySelector(".mm-steps-body").innerHTML = rows.join("");
+    box.hidden = !rows.length;
+    // Ask Google once per visit whether the student joined or turned the work in, then redraw if anything changed.
+    if (rows.length && !statusAsked) {
+      statusAsked = true;
+      sb.functions.invoke("classroom", { body: { action: "status" } }).then(function (r) {
+        var d = r && r.data; if (d && (d.joined || d.turned_in)) load(user);
+      }).catch(function () {});
+    }
+  }
   // Big, colored feedback banner at the top of the students card. kind: wait | ok | err
   function say(text, kind) {
     var m = $("mm-msg");
@@ -234,7 +268,7 @@
       google_email: f.google_email.value.trim() || null
     });
     if (r.error) say("\u26a0\ufe0f Could not save: " + r.error.message, "err");
-    else say("\u2705 Student added." + (f.google_email.value.trim() ? " If you have a plan or pack, their Google Classroom invite and private session room are being set up now." : ""), "ok");
+    else say("\u2705 Student added." + (f.google_email.value.trim() ? " If you have a plan or pack, their Google Classroom invite, private session room and welcome email are being set up now." : ""), "ok");
     if (!r.error) { addOpen = false; f.reset(); load(u); }
   });
 

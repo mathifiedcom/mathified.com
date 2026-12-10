@@ -274,3 +274,14 @@ section{padding:36px 0}
 /* Nav: never wrap a label; tighten on smaller laptops (hamburger below 1000px) */
 nav.main a{white-space:nowrap}
 @media (max-width:1240px){nav.main ul{gap:14px} nav.main a{font-size:.88rem}}
+
+/* Getting-ready checklist on My Mathified (2026-12-10) */
+.mm-steps ol{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:6px}
+.mm-steps li{display:flex;gap:10px;align-items:flex-start}
+.mm-steps li.done{color:var(--muted)}.mm-steps li.done strong{text-decoration:line-through;font-weight:600}
+.mm-tick{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #c9d1dc;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;margin-top:2px}
+.mm-steps li.done .mm-tick{background:#2a9d8f;border-color:#2a9d8f;color:#fff}
+.mm-steps-one+.mm-steps-one{margin-top:10px;padding-top:10px;border-top:1px solid #e3e8ef}
+.mm-steps-who{margin:0 0 4px;font-weight:700;color:var(--navy)}
+.mm-steps .btn-sm{margin-left:6px}
+.flag-ok{background:#e3f4f1;color:#1b6e64}

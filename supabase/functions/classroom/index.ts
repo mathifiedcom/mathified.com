@@ -14,6 +14,12 @@
 //   {action:"change_email", student_id, email}  family or admin: swap Google address, redo class + room
 //   {action:"remove_student", student_id}       family or admin: remove from Google, archive class, delete row
 //   {action:"refresh"}                                       admin: mark joined students
+//   {action:"status"}            family: own students; admin: all. Updates joined + "Show me the math"
+//                                turn-in state; admin call also posts the assignment in any private class missing it.
+//   {action:"welcome", student_id, force}                    admin: (re)send the welcome email
+//
+// 2026-12-10 (UAT Part 10): provision also posts the upload assignment and sends the welcome email once
+// (Gmail API as grace@, scope gmail.send). Room events are created with sendUpdates=none (no invite email).
 
 import postgres from "npm:postgres@3.4.5";
 
@@ -36,7 +42,9 @@ const SCOPES = [
   "https://www.googleapis.com/auth/classroom.courses",
   "https://www.googleapis.com/auth/classroom.rosters",
   "https://www.googleapis.com/auth/calendar.events",
+  "https://www.googleapis.com/auth/classroom.coursework.students",
 ];
+const GMAIL_SCOPES = ["https://www.googleapis.com/auth/gmail.send"];
 // Optional, separate token: only works once this scope is added to domain-wide delegation.
 const MEET_SCOPES = ["https://www.googleapis.com/auth/meetings.space.settings"];
 const CORS = {
@@ -126,7 +134,7 @@ function nextSunday6am(): { start: string; end: string } {
 async function createRoom(studentName: string, email: string) {
   const t = nextSunday6am();
   const r = await g("POST",
-    "https://www.googleapis.com/calendar/v3/calendars/primary/events?conferenceDataVersion=1&sendUpdates=all", {
+    "https://www.googleapis.com/calendar/v3/calendars/primary/events?conferenceDataVersion=1&sendUpdates=none", {
       summary: "Mathified Tutoring (room link)",
       description: `${studentName}'s permanent room. Not a scheduled session. ` +
         "Use this same Meet link for every tutoring session with Grace. Only you are invited; the link will not work for anyone else.",
@@ -161,6 +169,122 @@ async function createRoom(studentName: string, email: string) {
   return { link, eventId: r.j.id as string, restricted };
 }
 
+// ---------- "Show me the math" upload assignment ----------
+const WORK_TITLE = "Show me the math you're currently working on";
+const WORK_TEXT = "Take a photo of 2 pieces of math you're working on right now: homework, a quiz or a test. " +
+  "Tap Add or create, then Camera, and snap each page. A PDF or scan works too. " +
+  "In the comment box, tell me what you're studying and when your next test is. " +
+  "Tap Turn in when you're done. I'll look it over before our first session. Grace";
+
+// Posts the assignment once per private class (ungraded, no due date). Returns the class row.
+async function ensureWork(c: any) {
+  if (c.start_work_id || c.kind !== "private") return c;
+  const r = await g("POST", `https://classroom.googleapis.com/v1/courses/${c.course_id}/courseWork`, {
+    title: WORK_TITLE, description: WORK_TEXT, workType: "ASSIGNMENT", state: "PUBLISHED",
+  });
+  if (!r.ok) throw new Error("Upload assignment: " + errMsg(r));
+  const [u] = await sql`update public.classes set start_work_id = ${r.j.id}, start_work_link = ${r.j.alternateLink ?? null}
+    where id = ${c.id} returning *`;
+  return u;
+}
+
+// NEW/CREATED = assigned, TURNED_IN = waiting for Grace, RETURNED = Grace has seen it.
+async function workState(c: any, email: string): Promise<string | null> {
+  if (!c.start_work_id) return null;
+  const r = await g("GET", `https://classroom.googleapis.com/v1/courses/${c.course_id}/courseWork/${c.start_work_id}` +
+    `/studentSubmissions?userId=${encodeURIComponent(email)}`);
+  if (!r.ok) return null; // not joined yet, so no submission
+  const st = r.j.studentSubmissions?.[0]?.state;
+  return st === "TURNED_IN" ? "turned_in" : st === "RETURNED" ? "returned" : st ? "assigned" : null;
+}
+
+async function status(user: { id: string; admin: boolean }) {
+  const rows = user.admin
+    ? await sql`select s.id, s.google_email, s.work_state, m.status, c.id as class_id, c.course_id, c.kind,
+          c.start_work_id, c.start_work_link
+        from public.students s join public.class_members m on m.student_id = s.id
+        join public.classes c on c.id = m.class_id where c.kind = 'private'`
+    : await sql`select s.id, s.google_email, s.work_state, m.status, c.id as class_id, c.course_id, c.kind,
+          c.start_work_id, c.start_work_link
+        from public.students s join public.class_members m on m.student_id = s.id
+        join public.classes c on c.id = m.class_id where c.kind = 'private' and s.family_id = ${user.id}`;
+  let joined = 0, turned = 0, posted = 0;
+  for (const r of rows) {
+    const email = String(r.google_email ?? "").trim().toLowerCase();
+    if (!email) continue;
+    let c: any = { id: r.class_id, course_id: r.course_id, kind: r.kind,
+      start_work_id: r.start_work_id, start_work_link: r.start_work_link };
+    if (user.admin && !c.start_work_id) {
+      try { c = await ensureWork(c); posted++; } catch (e) { console.warn((e as Error).message); }
+    }
+    if (r.status === "invited") {
+      const x = await g("GET", `https://classroom.googleapis.com/v1/courses/${c.course_id}/students/${encodeURIComponent(email)}`);
+      if (x.ok) {
+        joined++;
+        await sql`update public.class_members set status = 'joined' where class_id = ${c.id} and student_id = ${r.id}`;
+        await sql`update public.students set classroom_status = 'joined' where id = ${r.id} and classroom_status = 'invited'`;
+      } else continue;
+    }
+    const w = await workState(c, email);
+    if (w && w !== r.work_state) {
+      if (w === "turned_in") turned++;
+      await sql`update public.students set work_state = ${w},
+        work_turned_in_at = case when ${w} = 'turned_in' then now() else work_turned_in_at end where id = ${r.id}`;
+    }
+  }
+  return { result: "ok", checked: rows.length, joined, turned_in: turned, posted };
+}
+
+// ---------- Welcome email (Gmail API as grace@) ----------
+const enc = new TextEncoder();
+const b64 = (t: string) => { const u = enc.encode(t); let s = ""; for (const x of u) s += String.fromCharCode(x); return btoa(s); };
+const first = (n: string | null | undefined) => String(n ?? "").trim().split(/\s+/)[0] || "";
+const h = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+async function sendWelcome(studentId: string, force = false) {
+  const [s] = await sql`select s.*, f.email as fam_email, f.parent_name from public.students s
+    join public.families f on f.id = s.family_id where s.id = ${studentId}`;
+  if (!s) return { result: "no_student" };
+  if (s.welcome_sent_at && !force) return { result: "already_sent" };
+  const stuEmail = String(s.google_email ?? "").trim().toLowerCase();
+  const famEmail = String(s.fam_email ?? "").trim().toLowerCase();
+  const to = [...new Set([famEmail, stuEmail].filter(Boolean))];
+  if (!to.length) return { result: "no_email" };
+  const independent = !!stuEmail && stuEmail === famEmail;
+  const sn = first(s.name) || "there", pn = first(s.parent_name);
+  const hi = independent || !pn ? `Hi ${sn},` : `Hi ${pn} and ${sn},`;
+  const join = independent ? "Check your email for an invite from Google Classroom and tap Join."
+    : `${sn}, check your email for an invite from Google Classroom and tap Join.`;
+  const MM = "https://mathified.com/my-mathified.html";
+  const text = [hi, "", `Thanks for signing up with Mathified. I'm Grace, and I'll be ${independent ? "your" : sn + "'s"} tutor.`, "",
+    "Three quick steps to get ready:", "",
+    `1. Join your class. ${join}`,
+    `2. Upload your current work. In the class, open the assignment "${WORK_TITLE}" and upload photos of 2 pieces of current work. This lets me plan before we meet.`,
+    `3. Book your first session on My Mathified: ${MM}`, "",
+    "Each session runs on Google Meet. The Join my session button on My Mathified takes you straight in.", "",
+    "Reply to this email any time with questions.", "", "Grace", "Mathified.com"].join("\r\n");
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1d2733;max-width:560px">
+<p>${h(hi)}</p><p>Thanks for signing up with Mathified. I'm Grace, and I'll be ${h(independent ? "your" : sn + "'s")} tutor.</p>
+<p>Three quick steps to get ready:</p><ol>
+<li><b>Join your class.</b> ${h(join).replace("tap Join", "tap <b>Join</b>")}</li>
+<li><b>Upload your current work.</b> In the class, open the assignment &ldquo;${h(WORK_TITLE)}&rdquo; and upload photos of 2 pieces of current work. This lets me plan before we meet.</li>
+<li><b>Book your first session</b> on <a href="${MM}">My Mathified</a>.</li></ol>
+<p>Each session runs on Google Meet. The <b>Join my session</b> button on My Mathified takes you straight in.</p>
+<p>Reply to this email any time with questions.</p><p>Grace<br>Mathified.com</p></div>`;
+  const bnd = "mm" + crypto.randomUUID().replace(/-/g, "");
+  const raw = [`From: Grace at Mathified <${TEACHER}>`, `To: ${to.join(", ")}`,
+    `Subject: =?UTF-8?B?${b64("Welcome to Mathified, " + sn)}?=`, "MIME-Version: 1.0",
+    `Content-Type: multipart/alternative; boundary="${bnd}"`, "",
+    `--${bnd}`, "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "", b64(text),
+    `--${bnd}`, "Content-Type: text/html; charset=UTF-8", "Content-Transfer-Encoding: base64", "", b64(html),
+    `--${bnd}--`, ""].join("\r\n");
+  const r = await g("POST", "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+    { raw: b64(raw).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") }, GMAIL_SCOPES);
+  if (!r.ok) return { result: "error", error: "Welcome email: " + errMsg(r) };
+  await sql`update public.students set welcome_sent_at = now() where id = ${s.id}`;
+  return { result: "ok", to };
+}
+
 // ---------- request handling ----------
 async function whoIs(req: Request): Promise<{ id: string; admin: boolean } | null> {
   const auth = req.headers.get("authorization");
@@ -193,6 +317,7 @@ async function provision(studentId: string, user: { id: string; admin: boolean }
       [own] = await sql`insert into public.classes (course_id, name, kind, link)
         values (${course.id}, ${"Mathified: " + s.name}, 'private', ${course.alternateLink}) returning *`;
     }
+    try { own = await ensureWork(own); } catch (e) { console.warn((e as Error).message); }
     const status = await invite(own.course_id, email);
     await sql`insert into public.class_members (class_id, student_id, status)
       values (${own.id}, ${s.id}, ${status})
@@ -204,8 +329,14 @@ async function provision(studentId: string, user: { id: string; admin: boolean }
       await sql`update public.students set meet_link = ${room.link}, meet_event_id = ${room.eventId}
         where id = ${s.id}`;
     }
-    await sql`update public.students set classroom_status = ${status}, classroom_error = null where id = ${s.id}`;
-    return { result: "ok", status, class_link: own.link, meet_link: meet, meet_restricted: restricted };
+    await sql`update public.students set classroom_status = ${status}, classroom_error = null,
+      work_state = case when work_state = 'none' and ${!!own.start_work_id} then 'assigned' else work_state end where id = ${s.id}`;
+    let welcome: any = null;
+    if (!s.welcome_sent_at) {
+      try { welcome = await sendWelcome(s.id); } catch (e) { welcome = { result: "error", error: (e as Error).message }; }
+      if (welcome?.result === "error") console.warn(welcome.error);
+    }
+    return { result: "ok", status, class_link: own.link, meet_link: meet, meet_restricted: restricted, welcome: welcome?.result ?? "already_sent" };
   } catch (e) {
     const msg = String((e as Error).message ?? e).slice(0, 500);
     await sql`update public.students set classroom_status = 'error', classroom_error = ${msg} where id = ${s.id}`;
@@ -262,7 +393,7 @@ async function unlink(s: any) {
     for (const i of inv.j?.invitations ?? []) await g("DELETE", `https://classroom.googleapis.com/v1/invitations/${i.id}`);
   }
   if (s.meet_event_id) await g("DELETE",
-    `https://www.googleapis.com/calendar/v3/calendars/primary/events/${s.meet_event_id}?sendUpdates=all`);
+    `https://www.googleapis.com/calendar/v3/calendars/primary/events/${s.meet_event_id}?sendUpdates=none`);
   await sql`delete from public.class_members m using public.classes c
     where m.class_id = c.id and m.student_id = ${s.id} and c.kind = 'shared'`;
   await sql`update public.class_members set status = 'invited' where student_id = ${s.id}`;
@@ -284,7 +415,7 @@ async function changeEmail(studentId: string, email: string, user: { id: string;
   const e = String(email ?? "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return { result: "bad_email" };
   try { await unlink(s); } catch (x) { console.warn("unlink:", (x as Error).message); }
-  await sql`update public.students set google_email = ${e} where id = ${s.id}`;
+  await sql`update public.students set google_email = ${e}, work_state = 'none' where id = ${s.id}`;
   return await provision(s.id, user);
 }
 
@@ -319,6 +450,7 @@ Deno.serve(async (req) => {
     if (b.action === "provision") return reply(await provision(b.student_id, user));
     if (b.action === "change_email") return reply(await changeEmail(b.student_id, b.email, user));
     if (b.action === "remove_student") return reply(await removeStudent(b.student_id, user));
+    if (b.action === "status") return reply(await status(user));
     if (!user.admin) return reply({ result: "forbidden" }, 403);
     if (b.action === "add_to_class") return reply(await addToClass(b.student_id, b.class_id));
     if (b.action === "new_shared_class") {
@@ -330,6 +462,7 @@ Deno.serve(async (req) => {
       return reply({ result: "ok", class_id: c.id, link: c.link, results });
     }
     if (b.action === "refresh") return reply(await refresh());
+    if (b.action === "welcome") return reply(await sendWelcome(b.student_id, !!b.force));
     return reply({ result: "unknown_action" }, 400);
   } catch (e) {
     console.error(e);
