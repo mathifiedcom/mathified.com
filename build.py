@@ -76,7 +76,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
   </div>
   <div class="legal">&copy; <span id="year">2026</span> Mathified Co. All rights reserved.</div>
 </div></footer>
-<script src="assets/links.js?v=11"></script>
+<script src="assets/links.js?v=12"></script>
 {scripts}
 </body>
 </html>
@@ -150,6 +150,14 @@ SINGLE_CARDS = """    <div class="card">
       <ul class="checks"><li>Homework, concepts, quizzes and test prep</li><li>Live, 1:1 session in Google Classroom</li><li>Screen sharing and iPad writing tools</li><li>Practice problems with immediate feedback</li><li>Parent progress updates after every session</li></ul>
       <a class="btn btn-navy" data-link="single60" href="contact.html">Book 55 Minutes</a>
     </div>
+    <div class="card">
+      <h3>Group Session</h3><p class="price">$30<small> / person</small></p>
+      <p class="per">55 minutes, up to 4 students</p>
+      <p>Learn together with siblings, friends or classmates. Join online or meet in person.</p>
+      <ul class="checks"><li>55-minute session, up to 4 students</li><li>Online in Google Classroom or in person</li><li>Screen sharing and iPad writing tools</li><li>Homework help, test prep and review together</li><li>Parent progress updates after every session</li></ul>
+      <a class="btn btn-navy" data-link="group" href="contact.html">Book a Group Seat</a>
+      <p class="fine">$30 per student. Pay online or in person, at the lesson.</p>
+    </div>
     <div class="card featured"><span class="badge">Most popular</span>
       <h3>5-Session Pack</h3><p class="price">$250<small> / 5 sessions</small></p>
       <p class="per">$50 per 55-minute session (save $25)</p>
@@ -185,7 +193,7 @@ PAGES["index.html"] = ("Mathified", f"""
   <p class="sub">Monthly plans: a set number of 55-minute 1:1 sessions every month. Upgrade, downgrade or cancel anytime.</p>
   <div class="grid g4" style="text-align:left">{plan_cards()}</div>
   <p class="center pay-note">Prefer to pay in person, at your lesson? <a href="my-mathified.html?offline=1">Register free here</a>. No card needed now.</p>
-  <h3 class="dense-sub">Single sessions and the 5-pack <span>No subscription needed</span></h3>
+  <h3 class="dense-sub">Single sessions, groups and the 5-pack <span>No subscription needed</span></h3>
   <div class="grid g4" style="text-align:left">{SINGLE_CARDS}</div>
 </div></section>
 <section><div class="wrap">
@@ -207,7 +215,7 @@ PAGES["plans.html"] = ("Tutoring Plans", f"""
   <p class="center" style="margin-top:24px">Prefer no subscription? Our most popular option is the <a href="#single">5-session pack</a>: one payment, nothing renews.<br>Already a subscriber? <a data-link="bookSubscriber" href="contact.html">Book your included session</a> or <a data-link="customerPortal" href="contact.html">manage your plan</a>.</p>
 </div></section>
 <section class="alt dense" id="single"><div class="wrap">
-  <h2 class="center">Single sessions</h2>
+  <h2 class="center">Single sessions and groups</h2>
   <p class="sub center">No subscription needed.</p>
   <div class="grid g4">{SINGLE_CARDS}  </div>
   <p class="center pay-note">Prefer to pay in person, at your lesson? <a href="my-mathified.html?offline=1">Register free here</a>. No card needed now.</p>
@@ -383,7 +391,7 @@ PAGES["book.html"] = ("Book a Session", page_head("Book a Session", "Pick a time
   <div id="cal-embed" style="width:100%;min-height:680px"></div>
   <p class="center small" style="margin-top:8px"><a href="my-mathified.html"><strong>&larr; Back to My Mathified</strong></a> &nbsp;&middot;&nbsp; Trouble with the calendar? <a href="contact.html">Contact us</a> and we will book it for you.</p>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/progress.js?v=2"></script>\n<script src="assets/book.js?v=21"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/progress.js?v=2"></script>\n<script src="assets/book.js?v=22"></script>')
 
 PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compact"><div class="wrap center"><h1>Parent Portal</h1><p class="sub" id="mm-sub" style="margin:0 auto">Sign in to see your sessions left, add your students and book sessions.</p></div></section>
 <section><div class="wrap" style="max-width:760px">

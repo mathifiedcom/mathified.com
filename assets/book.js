@@ -1,13 +1,14 @@
 // On-site booking page: embeds Cal.com inline so visitors stay on mathified.com.
 // ?e=assessment | session-30 | session-55 | member-session
 (function () {
-  var ALLOWED = { "assessment": 1, "session-30": 1, "session-55": 1, "member-session": 1 };
+  var ALLOWED = { "assessment": 1, "session-30": 1, "session-55": 1, "member-session": 1, "group": 1 };
   var e = new URLSearchParams(location.search).get("e") || "assessment";
   if (!ALLOWED[e]) e = "assessment";
   var NOTE = {
     "assessment": "Free 15-minute assessment. We offer assessments every Friday, 4:30 to 6:00 PM Pacific.",
     "session-30": "30-minute tutoring session, $35. Paid securely when you book.",
     "session-55": "55-minute tutoring session, $55. Paid securely when you book.",
+    "group": "Group session, 55 minutes, $30 per student, up to 4 students. Online or in person. Pay online or in person, at the lesson.",
     "member-session": "Plan and pack members: this uses one of your included sessions. No payment at booking."
   };
   var qs = new URLSearchParams(location.search);
