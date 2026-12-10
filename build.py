@@ -77,7 +77,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
   </div>
   <div class="legal">&copy; <span id="year">2026</span> Mathified Co. All rights reserved.</div>
 </div></footer>
-<script src="assets/links.js?v=13"></script>
+<script src="assets/links.js?v=14"></script>
 {scripts}
 </body>
 </html>
@@ -143,7 +143,8 @@ SINGLE_CARDS = """    <div class="card">
       <h3>30-Minute Session</h3><p class="price">$35<small> / session</small></p>
       <p>Quick support, targeted problem review and efficient practice. Ideal for busy schedules.</p>
       <ul class="checks"><li>Focused help on homework or upcoming tests</li><li>Live, 1:1 session in Google Classroom</li><li>Screen sharing and iPad writing tools</li><li>Tailored to the student's goals</li><li>Parent progress updates after every session</li></ul>
-      <a class="btn btn-navy" data-link="single30" href="contact.html">Book 30 Minutes</a>
+      <p class="fine">Pay online with card or Apple Pay, then pick your time.</p>
+      <a class="btn btn-navy" data-link="single30" href="contact.html">Get 30 Minutes</a>
     </div>
     <div class="card">
       <h3>55-Minute Session</h3><p class="price">$55<small> / session</small></p>
@@ -157,8 +158,8 @@ SINGLE_CARDS = """    <div class="card">
       <p class="per"><span class="min-pill">2 to 4 students</span> 55 minutes</p>
       <p>Learn together with siblings, friends or classmates. Join online or meet in person.</p>
       <ul class="checks"><li>55-minute session for 2 to 4 students</li><li>Online in Google Classroom or in person</li><li>Screen sharing and iPad writing tools</li><li>Homework help, test prep and review together</li><li>Parent progress updates after every session</li></ul>
-      <p class="fine"><strong>Minimum 2 students.</strong> $30 per student. Pay online or in person, at the lesson. If only one student books, it becomes a private session at $55, or you can cancel.</p>
-      <a class="btn btn-navy" data-link="group" href="contact.html">Book a Group Seat</a>
+      <p class="fine"><strong>Minimum 2 students.</strong> $30 per student. Get one seat per student online, then pick the time. If only one student books, it becomes a private session at $55, or you can cancel.</p>
+      <a class="btn btn-navy" data-link="group" href="contact.html">Get Group Seats</a>
     </div>
     <div class="card featured"><span class="badge">Most popular</span>
       <h3>5-Session Pack</h3><p class="price">$250<small> / 5 sessions</small></p>
@@ -184,8 +185,8 @@ COMPARE = """<section class="dense" id="compare"><div class="wrap">
     <tr class="cmp-h"><td colspan="6">No subscription</td></tr>
     <tr class="cmp-pop"><td><strong>5-Session Pack</strong> <span class="min-pill">Most popular</span></td><td>$250 once</td><td>5 (use within 6 months)</td><td>One payment</td><td>Flexible schedule, no commitment</td><td><a data-link="pack5" href="contact.html">Buy</a></td></tr>
     <tr><td><strong>55-Minute Session</strong> (1:1)</td><td>$55</td><td>1</td><td>Online, then pick your time</td><td>Trying us out, one-off help</td><td><a data-link="single60" href="contact.html">Book</a></td></tr>
-    <tr><td><strong>30-Minute Session</strong> (1:1)</td><td>$35</td><td>1 (30 min)</td><td>When you book</td><td>A quick question before a test</td><td><a data-link="single30" href="contact.html">Book</a></td></tr>
-    <tr><td><strong>Group Session</strong> (2 to 4 students)</td><td>$30 per student</td><td>1</td><td>Online or in person, at the lesson</td><td>Siblings, friends, study groups</td><td><a data-link="group" href="contact.html">Book</a></td></tr>
+    <tr><td><strong>30-Minute Session</strong> (1:1)</td><td>$35</td><td>1 (30 min)</td><td>Online, then pick your time</td><td>A quick question before a test</td><td><a data-link="single30" href="contact.html">Book</a></td></tr>
+    <tr><td><strong>Group Session</strong> (2 to 4 students)</td><td>$30 per student</td><td>1 seat per student</td><td>Online, then pick your time</td><td>Siblings, friends, study groups</td><td><a data-link="group" href="contact.html">Book</a></td></tr>
     <tr><td><strong>Free Math Assessment</strong></td><td>$0</td><td>1 (15 min, Fridays)</td><td>None</td><td>Finding where your student stands</td><td><a data-link="assessment" href="contact.html">Book</a></td></tr>
     </tbody></table></div>
   <p class="center small" style="margin-top:10px">Cancel or reschedule at least 24 hours before a session. Plans: cancel anytime; sessions reset each billing month.</p>
@@ -423,7 +424,7 @@ PAGES["book.html"] = ("Book a Session", page_head("Book a Session", "Pick a time
   <div id="cal-embed" style="width:100%;min-height:680px"></div>
   <p class="center small" style="margin-top:8px"><a href="my-mathified.html"><strong>&larr; Back to My Mathified</strong></a> &nbsp;&middot;&nbsp; Trouble with the calendar? <a href="contact.html">Contact us</a> and we will book it for you.</p>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/progress.js?v=2"></script>\n<script src="assets/book.js?v=27"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/progress.js?v=2"></script>\n<script src="assets/book.js?v=28"></script>')
 
 PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compact"><div class="wrap center"><h1>Parent Portal</h1><p class="sub" id="mm-sub" style="margin:0 auto">Sign in to see your sessions left, add your students and book sessions.</p></div></section>
 <section><div class="wrap" style="max-width:760px">
@@ -454,6 +455,7 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
       <p id="mm-manage-msg" class="small" role="status" style="margin:6px 0 0"></p>
     </div>
     <div class="mm-count"><span id="mm-credits">0</span><small>sessions left</small></div>
+    <p id="mm-other" class="small" style="flex-basis:100%;margin:8px 0 0" hidden></p>
   </div>
 
   <div class="card" id="mm-upcoming" hidden>
@@ -496,7 +498,7 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
   </div>
 </div>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/progress.js?v=2"></script>\n<script src="assets/portal.js?v=27"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/progress.js?v=2"></script>\n<script src="assets/portal.js?v=28"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
 
 PAGES["admin.html"] = ("Admin", """
 <section style="padding-top:36px"><div class="wrap admin-wrap">
@@ -579,7 +581,7 @@ PAGES["admin.html"] = ("Admin", """
   <div class="btn-row"><button class="btn btn-navy" type="submit">Save</button><button class="btn btn-outline" type="button" id="adj-cancel">Cancel</button></div>
 </form></dialog>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/admin.js?v=19"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/admin.js?v=20"></script>')
 
 PAGES["404.html"] = ("Page Not Found", page_head("Page not found", "That page moved when we rebuilt the site.") +
     '<section><div class="wrap center"><div class="btn-row" style="justify-content:center"><a class="btn btn-navy" href="index.html">Go to Home</a><a class="btn btn-outline" href="plans.html">See Monthly Tutoring</a></div></div></section>')

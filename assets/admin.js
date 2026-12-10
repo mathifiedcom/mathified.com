@@ -7,7 +7,7 @@
   );
   var $ = function (id) { return document.getElementById(id); };
   var TZ = "America/Los_Angeles";
-  var TYPES = { "member-session": "Plan/Pack session", "session-55": "55-min (paid)", "session-30": "30-min (paid)",
+  var TYPES = { "member-session": "Plan/Pack session", "member-session-30": "30-min (prepaid)", "session-55": "55-min (paid)", "session-30": "30-min (paid)",
                 "group": "Group", "assessment": "Free assessment", "in-person": "In person" };
   var KINDS = { plan_monthly: "Plan sessions", pack5: "5-pack", booking: "Booked", cancel_return: "Cancelled, returned",
                 manual: "Manual", single: "Single", group: "Group" };
@@ -27,7 +27,7 @@
     var r = await Promise.all([
       sb.from("families").select("id,parent_name,email,phone,created_at").order("created_at", { ascending: false }),
       sb.from("students").select("id,family_id,name,grade,phone,google_email,classroom_status,classroom_error,meet_link,meeting_mode,schedule_note").order("created_at"),
-      sb.from("family_balance").select("family_id,credits_left"),
+      sb.from("family_pools").select("family_id,pool,credits_left"),
       sb.from("bookings").select("id,family_id,cal_uid,event_type,starts_at,status,attendee_email,note")
         .gte("starts_at", past.toISOString()).lte("starts_at", soon.toISOString()).order("starts_at"),
       sb.from("credit_ledger").select("family_id,delta,kind,expires_at,note,created_at").order("created_at", { ascending: false }).limit(30),
@@ -41,11 +41,21 @@
     data.families = r[0].data; data.students = r[1].data; data.bookings = r[3].data;
     data.ledger = r[4].data; data.pending = r[5].data;
     data.classes = r[6].data; data.members = r[7].data; data.collect = r[8].data || [];
-    data.bal = {}; r[2].data.forEach(function (b) { data.bal[b.family_id] = b.credits_left; });
+    data.bal = {}; data.pools = {};
+    r[2].data.forEach(function (b) {
+      (data.pools[b.family_id] = data.pools[b.family_id] || {})[b.pool] = b.credits_left;
+      if (b.pool === "55") data.bal[b.family_id] = b.credits_left;
+    });
     data.fam = {}; data.families.forEach(function (f) { data.fam[f.id] = f; });
     render();
   }
 
+  function extraPools(id) {
+    var p = data.pools[id] || {}, s = [];
+    if (p["30"]) s.push(p["30"] + " x 30-min");
+    if (p["group"]) s.push(p["group"] + " group");
+    return s.length ? '<br><span class="small">' + s.join(", ") + "</span>" : "";
+  }
   function famName(id, fallback) {
     var f = data.fam[id];
     return f ? (f.parent_name || f.email) : (fallback || "Unknown");
@@ -61,12 +71,12 @@
     var flagged = data.bookings.filter(function (b) {
       if (b.status === "late_cancel") return true;
       if (!b.note || b.status === "cancelled") return false;
-      if (b.note.indexOf("NO CREDITS") === 0) return b.family_id ? (data.bal[b.family_id] || 0) < 0 : true;
+      if (b.note.indexOf("NO CREDITS") === 0) { var pl = b.event_type === "member-session-30" ? "30" : b.event_type === "group" ? "group" : "55"; return b.family_id ? ((data.pools[b.family_id] || {})[pl] || 0) < 0 : true; }
       return true;
     });
     var week = upcoming.filter(function (b) { return new Date(b.starts_at) < now + 7 * 864e5; });
     // Families who registered but have never had a session added (families paying in person): add sessions once paid.
-    var fresh = data.families.filter(function (f) { return data.bal[f.id] === undefined && now - new Date(f.created_at) < 90 * 864e5; });
+    var fresh = data.families.filter(function (f) { return !data.pools[f.id] && now - new Date(f.created_at) < 90 * 864e5; });
 
     $("ad-tiles").innerHTML = [
       ["Families", data.families.length], ["Students", data.students.length],
@@ -142,7 +152,7 @@
           '<button class="btn-sm" data-rmstu="' + s.id + '">Remove student</button></div>';
       }).join("<br>") || '<span class="small">No students yet</span>';
       return "<tr><td><strong>" + esc(f.parent_name || "") + "</strong><br><span class=\"small\">" + esc(f.email) +
-        (f.phone ? "<br>" + esc(f.phone) : "") + "</span></td><td>" + kids + '</td><td class="num-cell">' + (data.bal[f.id] || 0) +
+        (f.phone ? "<br>" + esc(f.phone) : "") + "</span></td><td>" + kids + '</td><td class="num-cell">' + (data.bal[f.id] || 0) + extraPools(f.id) +
         '</td><td><button class="btn-sm" data-adjust="' + f.id + '">Adjust</button></td></tr>';
     }).join("") : '<tr><td colspan="4">No families yet.</td></tr>';
 

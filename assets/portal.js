@@ -75,12 +75,21 @@
       n++;
       try {
         var l = await loadUpcoming(user);
-        var bal = await sb.from("family_balance").select("credits_left").eq("family_id", user.id).maybeSingle();
-        $("mm-credits").textContent = (bal.data && bal.data.credits_left) || 0;
+        await refreshBal(user);
         if (sig(l) !== s0) { clearInterval(iv); if (prog) { prog.finish("Your sessions are up to date."); setTimeout(function () { prog.remove(); }, 3500); } return; }
       } catch (e) {}
       if (n >= 20) { clearInterval(iv); if (prog) prog.note("Still syncing. Refresh this page in a few seconds to see the change."); }
     }, 1500);
+  }
+  // Sessions left by type: 55-minute (the big number), plus 30-minute and group seats when the family has any.
+  async function refreshBal(user) {
+    var r = await sb.from("family_pools").select("pool,credits_left").eq("family_id", user.id);
+    var by = {}; (r.data || []).forEach(function (x) { by[x.pool] = x.credits_left; });
+    $("mm-credits").textContent = by["55"] || 0;
+    var L = window.MATHIFIED_LINKS || {}, parts = [];
+    if ((by["30"] || 0) > 0) parts.push("<strong>" + by["30"] + "</strong> 30-minute session" + (by["30"] === 1 ? "" : "s") + ' &middot; <a href="' + (L.book30 || "book.html?e=member-session-30") + '">Book one</a>');
+    if ((by["group"] || 0) > 0) parts.push("<strong>" + by["group"] + "</strong> group seat" + (by["group"] === 1 ? "" : "s") + ' &middot; <a href="' + (L.bookGroup || "book.html?e=group") + '">Book a group time</a>');
+    var o = $("mm-other"); if (o) { o.innerHTML = parts.join("<br>"); o.hidden = !parts.length; }
   }
   async function load(user) {
     show("in");
@@ -100,8 +109,7 @@
     var m = user.user_metadata || {};
     $("mm-name").textContent = m.full_name || m.name || user.email;
     $("mm-email").textContent = user.email;
-    var bal = await sb.from("family_balance").select("credits_left").eq("family_id", user.id).maybeSingle();
-    $("mm-credits").textContent = (bal.data && bal.data.credits_left) || 0;
+    await refreshBal(user);
     var list0 = await loadUpcoming(user);
     if (!syncStarted) { syncStarted = true; watchPending(user, list0); }
     var adm = await sb.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();

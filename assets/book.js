@@ -1,17 +1,18 @@
 // On-site booking page: embeds Cal.com inline so visitors stay on mathified.com.
 // ?e=assessment | session-30 | session-55 | member-session
 (function () {
-  var ALLOWED = { "assessment": 1, "session-30": 1, "session-55": 1, "member-session": 1, "group": 1 };
+  var ALLOWED = { "assessment": 1, "session-30": 1, "session-55": 1, "member-session": 1, "member-session-30": 1, "group": 1 };
   var e = new URLSearchParams(location.search).get("e") || "assessment";
   if (!ALLOWED[e]) e = "assessment";
   // 55-minute singles are bought on Stripe first (1 session), then booked as a plan/pack session.
   // Only reschedules of older paid 55-minute bookings still use this page.
-  if (e === "session-55" && !new URLSearchParams(location.search).get("reschedule")) { location.replace("single-sessions.html"); return; }
+  if ((e === "session-55" || e === "session-30") && !new URLSearchParams(location.search).get("reschedule")) { location.replace("single-sessions.html"); return; }
   var NOTE = {
     "assessment": "Free 15-minute assessment. We offer assessments every Friday, 4:30 to 6:00 PM Pacific.",
     "session-30": "30-minute tutoring session, $35. Paid securely when you book.",
     "session-55": "55-minute tutoring session, $55. Paid securely when you book.",
-    "group": "Group session for 2 to 4 students (minimum 2), 55 minutes, $30 per student. If only one student books, it becomes a private session at $55, or you can cancel. Online or in person. Pay online or in person, at the lesson.",
+    "group": "Group session for 2 to 4 students (minimum 2), 55 minutes. Uses one group seat per student. If only one student books, it becomes a private session at $55, or you can cancel.",
+    "member-session-30": "30-minute session: this uses one of your 30-minute sessions. No payment at booking.",
     "member-session": "Plan and pack members: this uses one of your included sessions. No payment at booking."
   };
   var qs = new URLSearchParams(location.search);
@@ -145,7 +146,7 @@
     // Paid sessions: Cal.com sends "booking successful" BEFORE the payment step, so leaving on it would
     // pull the family away before they can pay. For those, only the database check below sends them back,
     // and the database hears about the booking only after payment.
-    var needsPay = !resUid && (e === "session-30" || e === "session-55" || e === "group");  // group: Cal.com charges $30 per seat at booking (until pay-in-person is set up)
+    var needsPay = !resUid && (e === "session-30" || e === "session-55");  // only older Cal.com-paid events; everything new is prepaid on Stripe
     try {
       Cal("on", { action: "bookingSuccessfulV2", callback: needsPay ? paying : back });
       Cal("on", { action: "bookingSuccessful", callback: needsPay ? paying : back });
@@ -173,7 +174,9 @@
     "https://fijgmqeqgzhngewtsqhg.supabase.co",
     "sb_publishable_KZd7iG67eWt_nXC5EhZu1Q_M_N3wMdx"
   );
-  var gated = e === "member-session" && !resUid;
+  // Prepaid bookings use the matching kind of session: 55-minute, 30-minute or group seat.
+  var POOL = { "member-session": "55", "member-session-30": "30", "group": "group" };
+  var gated = !!POOL[e] && !resUid;
   box.innerHTML = '<p class="center">Loading...</p>';
   (async function () {
     var who = null;
@@ -190,10 +193,13 @@
       }
       if (gated) {
         // Member sessions use credits, so only families with credits left can book here.
-        var bal = await sb.from("family_balance").select("credits_left").eq("family_id", sess.user.id).maybeSingle();
+        var bal = await sb.from("family_pools").select("credits_left").eq("family_id", sess.user.id).eq("pool", POOL[e]).maybeSingle();
         var left = (bal.data && bal.data.credits_left) || 0;
         if (left <= 0) {
-          block('<h3>You have no sessions left</h3><p>Get a 5-session pack or a monthly plan to book more sessions, or book a single session below.</p><p><a class="btn btn-gold" href="plans.html">See plans and packs</a> <a class="btn btn-outline" href="single-sessions.html">Get a single session</a></p><p class="fine">Already paid? It can take a minute to show up. Refresh My Mathified, or email support@mathified.com.</p>');
+          var what = POOL[e] === "30" ? ["30-minute sessions", '<a class="btn btn-gold" href="single-sessions.html">Get 30 Minutes</a>']
+                   : POOL[e] === "group" ? ["group seats", '<a class="btn btn-gold" href="single-sessions.html">Get Group Seats</a>']
+                   : ["sessions", '<a class="btn btn-gold" href="plans.html">See monthly plans</a> <a class="btn btn-outline" href="single-sessions.html">Single sessions and the 5-pack</a>'];
+          block('<h3>You have no ' + what[0] + ' left</h3><p>Get more first, then pick your time here.</p><p>' + what[1] + '</p><p class="fine">Already paid? It can take a minute to show up. Refresh My Mathified, or email support@mathified.com.</p>');
           return;
         }
         box.innerHTML = "";
