@@ -127,6 +127,7 @@
         return;
       }
       if (note) note.innerHTML = "<strong>" + (resUid ? "Rescheduled." : "Booked.") + "</strong> Taking you back to My Mathified&hellip;";
+      window.scrollTo({ top: 0, behavior: "smooth" });
       if (window.MMProg && box) { box.style.minHeight = "0"; box.innerHTML = ""; var pg = MMProg.create(box, ["Time chosen", resUid ? "Reschedule confirmed by Cal.com" : "Booking confirmed by Cal.com", "Opening My Mathified"], {}); pg.set(2); }
       setTimeout(function () { location.href = "my-mathified.html"; }, 900);
     };

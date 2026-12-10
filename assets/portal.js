@@ -86,7 +86,16 @@
     show("in");
     try { localStorage.setItem("mm_email", user.email); } catch (e) {}
     var qs = new URLSearchParams(location.search), nx = qs.get("next"), L = window.MATHIFIED_LINKS || {};
-    if (nx && L[nx] && L[nx].indexOf("https://buy.stripe.com/") === 0) { location.replace(L[nx] + "?prefilled_email=" + encodeURIComponent(user.email)); return; }
+    if (nx && L[nx] && L[nx].indexOf("https://buy.stripe.com/") === 0) {
+      // Came from a plan or pack Buy button: show the step at the top, then go on to Stripe checkout.
+      var nb = $("mm-next");
+      if (nb) { nb.hidden = false; nb.innerHTML = ""; if (window.MMProg) { var pg = MMProg.create(nb, ["Signed in", "Opening secure checkout", "Pay on Stripe"], {}); pg.set(1); pg.note("Taking you to checkout now."); } }
+      $("mm-signed-in").hidden = true;
+      window.scrollTo({ top: 0 });
+      try { history.replaceState(null, "", "my-mathified.html"); } catch (e) {}
+      setTimeout(function () { location.replace(L[nx] + "?prefilled_email=" + encodeURIComponent(user.email)); }, 700);
+      return;
+    }
     if ($("mm-next")) $("mm-next").hidden = true;
     var m = user.user_metadata || {};
     $("mm-name").textContent = m.full_name || m.name || user.email;
