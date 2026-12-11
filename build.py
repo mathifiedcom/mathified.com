@@ -19,7 +19,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
     # Account link: gold-outlined "Create an account" button when signed out, plain "My Mathified" when signed in.
     # Signed out is the default; the inline script right after the header flips it before the page paints.
     cur = " aria-current=page" if fname == "my-mathified.html" else ""
-    nav += f'<li><a id="nav-acct" class="nav-acct" href="my-mathified.html"{cur}>Create an account</a></li>'
+    nav += f'<li><a id="nav-acct" class="nav-acct" href="my-mathified.html"{cur}>Create account or sign in</a></li>'
     nav += '<li><a class="btn btn-gold" style="padding:10px 18px" data-link="assessment" href="contact.html">Free Assessment</a></li>'
     full = f"{title} | {SITE}" if title != SITE else f"{SITE} | Online Math Tutoring K-12"
     robots = '\n<meta name="robots" content="noindex,nofollow">' if fname == "admin.html" else ""
@@ -36,7 +36,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=40">{robots}
+<link rel="stylesheet" href="assets/site.css?v=41">{robots}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -47,7 +47,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
   <nav class="main" aria-label="Main"><ul>{nav}</ul></nav>
 </div>
 <div class="lang-strip"><div class="wrap"><strong>Bilingual tutor: English and Spanish</strong><span class="sep"> &middot; </span><span class="es">Tutor&iacute;a de matem&aacute;ticas en ingl&eacute;s y espa&ntilde;ol</span></div></div></header>
-<script>window.mmNavAcct=function(on){{var a=document.getElementById("nav-acct");if(!a)return;a.textContent=on?"My Mathified":"Create an account";a.classList.toggle("nav-acct-in",!!on)}};try{{mmNavAcct(!!localStorage.getItem("sb-fijgmqeqgzhngewtsqhg-auth-token"))}}catch(e){{}}</script>
+<script>window.mmNavAcct=function(on){{var a=document.getElementById("nav-acct");if(!a)return;a.textContent=on?"My Mathified":"Create account or sign in";a.classList.toggle("nav-acct-in",!!on)}};try{{mmNavAcct(!!localStorage.getItem("sb-fijgmqeqgzhngewtsqhg-auth-token"))}}catch(e){{}}</script>
 <main id="main">
 {body}
 </main>
