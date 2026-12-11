@@ -11,6 +11,7 @@
     $("mm-signed-out").hidden = which !== "out";
     if ($("mm-sub")) $("mm-sub").textContent = which === "out" ? "Sign in to see your sessions left, add your students and book sessions." : "Your sessions, students and bookings in one place.";
     $("mm-signed-in").hidden = which !== "in";
+    if (window.mmNavAcct) mmNavAcct(which === "in");
   }
   function esc(t) { var d = document.createElement("div"); d.textContent = t || ""; return d.innerHTML; }
 
