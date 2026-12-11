@@ -297,7 +297,7 @@ async function times(body: any) {
   if (!POOL_OF[type]) return { result: "error", error: "Unknown session type" };
   const d = day(body.date ?? "");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return { result: "error", error: "Pick a date" };
-  const slots = await openSlots(await eventTypeId(type), d, d);
+  const slots = await openSlots(await eventTypeId(type), d, addDays(d, 1));
   return { result: "ok", times: (slots[d] ?? []).map((x) => x.hm) };
 }
 
