@@ -431,7 +431,7 @@ PAGES["book.html"] = ("Book a Session", page_head("Book a Session", "Pick a time
 </div></section>
 """, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/progress.js?v=2"></script>\n<script src="assets/book.js?v=30"></script>')
 
-PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compact"><div class="wrap center"><h1>Parent Portal</h1><p class="sub" id="mm-sub" style="margin:0 auto">Sign in to see your sessions left, add your students and book sessions.</p></div></section>
+PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compact"><div class="wrap center"><h1>My Mathified</h1><p class="sub" id="mm-sub" style="margin:0 auto">For parents and students. Sign in or create your account to book and manage sessions.</p></div></section>
 <section><div class="wrap" style="max-width:760px">
 <div id="mm-offline" class="card center signin-card" style="padding:18px 20px;border:2px solid var(--gold)" hidden><h3 style="margin:0 0 4px">Paying in person?</h3><p style="margin:0">Sign in, add your student and fill in your details. No payment now. Your sessions are added to your account as soon as your payment is received.</p></div>
 <div id="mm-next" class="card center signin-card" style="padding:18px 20px" hidden><h3 style="margin:0 0 4px">One quick step before checkout</h3><p style="margin:0">Sign in with Google first so your sessions land in your account. You go straight on to secure checkout after.</p></div>
@@ -439,8 +439,8 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
 <div id="mm-loading" class="card"><p>Loading&hellip;</p></div>
 
 <div id="mm-signed-out" class="card center signin-card" hidden>
-  <h2>Sign in with Google</h2>
-  <p class="signin-lead">Use the Google account you want us to email about sessions.</p>
+  <h2>Sign in or create your account</h2>
+  <p class="signin-lead">Parents and students both sign in with Google. Use the account you want us to email about sessions.</p>
   <div id="mm-google" style="display:flex;justify-content:center;margin:26px 0 8px"></div>
   <p class="small" style="margin:6px 0 0"><a href="#" id="mm-google-redirect" class="g-redirect">Google window not opening? Sign in here instead</a></p>
   <p class="signin-help">No Google account? <a href="https://accounts.google.com/signup" target="_blank" rel="noopener">Create one here</a>, then come back and sign in.</p>
@@ -509,7 +509,7 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
   </div>
 </div>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/progress.js?v=2"></script>\n<script src="assets/portal.js?v=33"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/progress.js?v=2"></script>\n<script src="assets/portal.js?v=34"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
 
 PAGES["admin.html"] = ("Admin", """
 <section style="padding-top:36px"><div class="wrap admin-wrap">
