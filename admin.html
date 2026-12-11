@@ -117,7 +117,7 @@
   </div>
   <div data-panel="promo" role="tabpanel" hidden>
   <div class="card"><h3>Promo codes</h3>
-    <p style="margin:0 0 6px"><strong>MATHLESSON</strong> (active): takes the price to $0 so the family pays you in person, at the lesson.</p>
+    <p style="margin:0 0 6px"><strong>MATHCASH</strong> (active): takes the price to $0 so the family pays you in person, at the lesson.</p>
     <ul class="small" style="margin:0 0 6px;padding-left:18px"><li>Works only on the 55-minute session, the 30-minute session and group seats. Never on the 5-pack or monthly plans.</li><li>Each use shows under Needs attention with the amount to collect.</li><li>Limited to 10 uses, then it stops. Only give it to families you know.</li></ul>
     <p class="small" id="ad-promo-uses" style="margin:0"></p></div>
     <p class="small" style="margin:10px 0 0">MATHTEST100 is an internal test code for Tyne. Do not give it out; it is removed before launch.</p>
@@ -142,6 +142,16 @@
   <label>Reason <input name="note" placeholder="e.g. Upgrade mid-month, make-up session"></label>
   <label>Expires (optional) <input name="expires" type="date"></label>
   <div class="btn-row"><button class="btn btn-navy" type="submit">Save</button><button class="btn btn-outline" type="button" id="adj-cancel">Cancel</button></div>
+</form></dialog>
+<dialog id="bk-dialog"><form id="bk-form" style="display:grid;gap:10px;min-width:min(420px,86vw)">
+  <h3 style="margin:0">Book sessions for a family</h3><p id="bk-who" class="small" style="margin:0"></p>
+  <label>Student <select name="student"></select></label>
+  <label>Session <select name="type"><option value="member-session">55 minutes</option><option value="member-session-30">30 minutes</option></select></label>
+  <label>First date <input name="date" type="date" required></label>
+  <label>Time (Pacific) <select name="time" required><option value="">Pick a date first</option></select></label>
+  <label>Repeat <select name="weeks"><option value="1">Just this date</option><option value="2">Every week, 2 weeks</option><option value="3">Every week, 3 weeks</option><option value="4">Every week, 4 weeks</option><option value="5">Every week, 5 weeks</option><option value="6">Every week, 6 weeks</option><option value="8">Every week, 8 weeks</option><option value="12">Every week, 12 weeks</option></select></label>
+  <p id="bk-plan" class="small" role="status" style="margin:0;min-height:1.2em"></p>
+  <div class="btn-row"><button class="btn btn-navy" type="submit" id="bk-go" disabled>Book</button><button class="btn btn-outline" type="button" id="bk-cancel">Close</button></div>
 </form></dialog>
 </div></section>
 
@@ -181,6 +191,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="assets/cal-month.js?v=3"></script>
-<script src="assets/admin.js?v=25"></script>
+<script src="assets/admin.js?v=26"></script>
 </body>
 </html>

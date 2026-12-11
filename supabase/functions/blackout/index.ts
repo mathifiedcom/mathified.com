@@ -13,9 +13,14 @@
 // POST {action:"add", from, to?, mode:"off"|"only"|"block", start?, end?}   -> {result:"ok", added:n, items}
 // POST {action:"remove", dates:["YYYY-MM-DD", ...]}   -> {result:"ok", items}
 // POST {action:"cancel", uid}   -> admin cancels a booking or one group seat (uid#email); session always returned
-// POST {action:"payments"}      -> recent Stripe purchases/refunds + MATHLESSON uses (read-only restricted key)
+// POST {action:"payments"}      -> recent Stripe purchases/refunds + MATHCASH uses (read-only restricted key)
 // POST {action:"holds"}   -> {result:"ok", holds:[{uid, title, start, created, name, email}]}   unpaid or unconfirmed future bookings that hold a slot
 // POST {action:"release", uid}   -> {result:"ok", how:"declined"|"cancelled", holds}   frees the slot (decline, else cancel)
+// POST {action:"times", type, date}   -> {result:"ok", times:["16:30",...]}   open Pacific start times that day (admin)
+// POST {action:"book_for", family_id, student_id?, type, date, time, weeks, dry?}
+//      admin books a family's sessions for them: the first date + Pacific time, then the same day and time each week.
+//      Booked in the family's name and email (so the session comes out of their balance); the student is a guest.
+//      dry:true only checks which weeks are open. Weeks that are taken are skipped and the next week is tried.
 
 import postgres from "npm:postgres@3.4.5";
 
@@ -257,11 +262,87 @@ async function payments() {
   out.sort((a, b) => b.at - a.at);
   let promo = null;
   try {
-    const pc = await stripeGet("promotion_codes?code=MATHLESSON&active=true&limit=1");
+    const pc = await stripeGet("promotion_codes?code=MATHCASH&active=true&limit=1");
     const p0 = pc.data?.[0];
     if (p0) promo = { code: p0.code, used: p0.times_redeemed, max: p0.max_redemptions };
   } catch (_) { /* promo read not allowed: fine */ }
   return { items: out.slice(0, 30), promo };
+}
+
+// ---- Grace books sessions for a family (hands-off parents) ----
+const POOL_OF: Record<string, string> = { "member-session": "55", "member-session-30": "30" };
+const pacificDay = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+async function eventTypeId(slug: string): Promise<number> {
+  const er = await fetch(`${API}/event-types`, { headers: { ...calHeaders, "cal-api-version": "2024-06-14" } });
+  const ej = await er.json();
+  const e = (ej.data ?? []).find((x: { slug?: string }) => x.slug === slug);
+  if (!e) throw new Error(`Cal.com event ${slug} not found`);
+  return e.id;
+}
+// Open slots between two Pacific dates: { "YYYY-MM-DD": [{hm:"16:30", iso:"...Z"}] }
+async function openSlots(id: number, from: string, to: string) {
+  const r = await fetch(`${API}/slots?eventTypeId=${id}&start=${from}&end=${to}&timeZone=America/Los_Angeles`, { headers: { ...calHeaders, "cal-api-version": "2024-09-04" } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.data) throw new Error(j?.error?.message ?? "Cal.com times unavailable");
+  const out: Record<string, { hm: string; iso: string }[]> = {};
+  for (const [d, v] of Object.entries(j.data)) {
+    out[d.slice(0, 10)] = (v as { start: string }[]).map((x) => ({ hm: String(x.start).slice(11, 16), iso: new Date(x.start).toISOString() }));
+  }
+  return out;
+}
+const addDays = (d: string, n: number) => new Date(Date.parse(d + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+
+async function times(body: any) {
+  const type = String(body.type ?? "member-session");
+  if (!POOL_OF[type]) return { result: "error", error: "Unknown session type" };
+  const d = day(body.date ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return { result: "error", error: "Pick a date" };
+  const slots = await openSlots(await eventTypeId(type), d, d);
+  return { result: "ok", times: (slots[d] ?? []).map((x) => x.hm) };
+}
+
+async function bookFor(body: any) {
+  const type = String(body.type ?? "member-session");
+  const pool = POOL_OF[type];
+  if (!pool) return { result: "error", error: "Unknown session type" };
+  const first = day(body.date ?? ""), time = String(body.time ?? "");
+  const weeks = Math.max(1, Math.min(26, Number(body.weeks) || 1));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(first) || !/^\d{2}:\d{2}$/.test(time)) return { result: "error", error: "Pick a first date and a time" };
+  if (first < pacificDay(new Date())) return { result: "error", error: "The first date is in the past" };
+  const [f] = await sql`select id, email, parent_name from public.families where id = ${body.family_id}`;
+  if (!f) return { result: "error", error: "Family not found" };
+  let stu: any = null;
+  if (body.student_id) [stu] = await sql`select name, google_email from public.students where id = ${body.student_id} and family_id = ${f.id}`;
+  const [bal] = await sql`select coalesce(sum(delta) filter (where expires_at is null or expires_at > now()), 0)::int as left
+    from public.credit_ledger where family_id = ${f.id} and pool = ${pool}`;
+  const left = bal?.left ?? 0;
+  const id = await eventTypeId(type);
+  // Look ahead far enough to skip a few taken weeks.
+  const slots = await openSlots(id, first, addDays(first, (weeks + 6) * 7));
+  const plan: { date: string; iso: string | null; ok: boolean }[] = [];
+  const skipped: string[] = [];
+  for (let w = 0; plan.filter((p) => p.ok).length < weeks && w < weeks + 6; w++) {
+    const d = addDays(first, w * 7);
+    const hit = (slots[d] ?? []).find((x) => x.hm === time);
+    if (hit) plan.push({ date: d, iso: hit.iso, ok: true }); else skipped.push(d);
+  }
+  const ok = plan.filter((p) => p.ok);
+  const info = { family: f.parent_name || f.email, student: stu?.name ?? null, credits_left: left, dates: ok.map((p) => p.date), skipped };
+  if (body.dry) return { result: "ok", ...info };
+  if (ok.length > left) return { result: "error", error: `Only ${left} session${left === 1 ? "" : "s"} left for this family. Add sessions with Adjust first, or book fewer weeks.`, ...info };
+  const famEmail = String(f.email).toLowerCase();
+  const guest = stu?.google_email && String(stu.google_email).toLowerCase() !== famEmail ? [String(stu.google_email).toLowerCase()] : [];
+  const booked: string[] = [], failed: { date: string; error: string }[] = [];
+  for (const p of ok) {
+    const r = await calBk("/bookings", { method: "POST", body: JSON.stringify({
+      start: p.iso, eventTypeId: id,
+      attendee: { name: f.parent_name || stu?.name || famEmail, email: famEmail, timeZone: "America/Los_Angeles", language: "en" },
+      guests: guest,
+      metadata: { booked_by: "grace_admin", student: stu?.name ?? "" },
+    }) });
+    if (r.ok) booked.push(p.date); else failed.push({ date: p.date, error: r.j?.error?.message ?? r.j?.message ?? `Cal.com error ${r.status}` });
+  }
+  return { result: "ok", ...info, booked, failed };
 }
 
 Deno.serve(async (req) => {
@@ -291,6 +372,8 @@ Deno.serve(async (req) => {
       const how = await release(uid);
       return json({ result: "ok", how, holds: await holds() });
     }
+    if (action === "times") return json(await times(body));
+    if (action === "book_for") return json(await bookFor(body));
     let all = await schedules();
 
     if (action === "list") return json({ result: "ok", items: items(all) });

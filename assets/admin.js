@@ -178,7 +178,8 @@
       }).join("<br>") || '<span class="small">No students yet</span>';
       return "<tr><td><strong>" + esc(f.parent_name || "") + "</strong><br><span class=\"small\">" + esc(f.email) +
         (f.phone ? "<br>" + esc(f.phone) : "") + "</span></td><td>" + kids + '</td><td class="num-cell">' + (data.bal[f.id] || 0) + extraPools(f.id) +
-        '</td><td><button class="btn-sm" data-adjust="' + f.id + '">Adjust</button></td></tr>';
+        '</td><td><button class="btn-sm" data-adjust="' + f.id + '">Adjust</button>' +
+        '<button class="btn-sm" data-bookfor="' + f.id + '" style="margin-top:6px">Book sessions</button></td></tr>';
     }).join("") : '<tr><td colspan="4">No families yet.</td></tr>';
 
     $("ad-ledger").innerHTML = data.ledger.map(function (l) {
@@ -286,6 +287,70 @@
     $("adj-dialog").showModal();
   });
   $("adj-cancel").addEventListener("click", function () { $("adj-dialog").close(); });
+
+  // ---- Book sessions for a family (Grace picks the date, time and how many weeks) ----
+  var bkF = $("bk-form"), bkFam = null, bkTimer = null;
+  function bkLeft() { var p = data.pools[bkFam] || {}; return bkF.type.value === "member-session-30" ? (p["30"] || 0) : (p["55"] || 0); }
+  function bkBody(dry) {
+    return { action: "book_for", dry: dry, family_id: bkFam, student_id: bkF.student.value || null, type: bkF.type.value,
+             date: bkF.date.value, time: bkF.time.value, weeks: parseInt(bkF.weeks.value, 10) };
+  }
+  var fmtD = function (d) { return new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); };
+  async function bkTimes() {
+    bkF.time.innerHTML = '<option value="">Loading times…</option>'; $("bk-go").disabled = true; $("bk-plan").textContent = "";
+    if (!bkF.date.value) { bkF.time.innerHTML = '<option value="">Pick a date first</option>'; return; }
+    var r = await sb.functions.invoke("blackout", { body: { action: "times", type: bkF.type.value, date: bkF.date.value } });
+    var t = (r.data && r.data.times) || [];
+    bkF.time.innerHTML = t.length ? '<option value="">Pick a time</option>' + t.map(function (x) {
+      var h = +x.slice(0, 2), m = x.slice(3); return '<option value="' + x + '">' + ((h % 12) || 12) + ":" + m + (h < 12 ? " AM" : " PM") + "</option>"; }).join("")
+      : '<option value="">No open times that day</option>';
+  }
+  async function bkPreview() {
+    $("bk-go").disabled = true;
+    if (!bkF.date.value || !bkF.time.value) { $("bk-plan").textContent = ""; return; }
+    $("bk-plan").textContent = "Checking the calendar…";
+    var r = await sb.functions.invoke("blackout", { body: bkBody(true) });
+    var d = r.data || {};
+    if (d.result !== "ok") { $("bk-plan").textContent = d.error || "Could not check the calendar."; return; }
+    var n = d.dates.length, left = d.credits_left;
+    $("bk-plan").innerHTML = "<strong>" + n + " session" + (n === 1 ? "" : "s") + ":</strong> " + d.dates.map(fmtD).join(", ") +
+      (d.skipped.length ? "<br>Taken or closed, skipped: " + d.skipped.map(fmtD).join(", ") : "") +
+      "<br>Sessions left for this family: " + left + (n > left ? ' <span class="flag">not enough, use Adjust first or book fewer weeks</span>' : "");
+    $("bk-go").disabled = !n || n > left;
+    $("bk-go").textContent = "Book " + n + " session" + (n === 1 ? "" : "s");
+  }
+  document.addEventListener("click", function (e) {
+    var id = e.target.getAttribute && e.target.getAttribute("data-bookfor");
+    if (!id) return;
+    bkFam = id; var f = data.fam[id];
+    bkF.reset(); $("bk-plan").textContent = ""; $("bk-go").disabled = true; $("bk-go").textContent = "Book";
+    var kids = data.students.filter(function (s) { return s.family_id === id; });
+    bkF.student.innerHTML = kids.length ? kids.map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + "</option>"; }).join("") : '<option value="">No student added yet</option>';
+    var p = data.pools[id] || {};
+    $("bk-who").textContent = (f.parent_name || f.email) + " · 55-minute sessions left: " + (p["55"] || 0) + " · 30-minute: " + (p["30"] || 0) +
+      ". Booked in their name, so confirmations go to them and each session comes out of their balance.";
+    bkF.date.min = new Date().toLocaleDateString("en-CA");
+    bkF.time.innerHTML = '<option value="">Pick a date first</option>';
+    $("bk-dialog").showModal();
+  });
+  bkF.date.addEventListener("change", bkTimes);
+  bkF.type.addEventListener("change", function () { bkTimes(); });
+  bkF.time.addEventListener("change", bkPreview);
+  bkF.weeks.addEventListener("change", bkPreview);
+  bkF.student.addEventListener("change", bkPreview);
+  $("bk-cancel").addEventListener("click", function () { $("bk-dialog").close(); });
+  bkF.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    $("bk-go").disabled = true; $("bk-plan").textContent = "Booking… this takes a few seconds per session.";
+    var r = await sb.functions.invoke("blackout", { body: bkBody(false) });
+    var d = r.data || {};
+    if (d.result !== "ok") { $("bk-plan").textContent = d.error || "Could not book."; $("bk-go").disabled = false; return; }
+    var msg = "Booked " + d.booked.length + ": " + d.booked.map(fmtD).join(", ") + ".";
+    if (d.failed.length) msg += " Not booked: " + d.failed.map(function (x) { return fmtD(x.date) + " (" + x.error + ")"; }).join("; ") + ".";
+    $("bk-plan").textContent = msg + " Confirmation emails go to the family. Balances update in a minute.";
+    $("ad-msg").textContent = msg;
+    setTimeout(load, 4000); setTimeout(load, 15000);
+  });
   $("adj-form").addEventListener("submit", async function (e) {
     e.preventDefault();
     var f = e.target, n = parseInt(f.delta.value, 10);
