@@ -348,6 +348,7 @@
     var msg = "Booked " + d.booked.length + ": " + d.booked.map(fmtD).join(", ") + ".";
     if (d.failed.length) msg += " Not booked: " + d.failed.map(function (x) { return fmtD(x.date) + " (" + x.error + ")"; }).join("; ") + ".";
     $("bk-plan").textContent = msg + " Confirmation emails go to the family. Balances update in a minute.";
+    $("bk-go").disabled = true; $("bk-go").textContent = "Booked";
     $("ad-msg").textContent = msg;
     setTimeout(load, 4000); setTimeout(load, 15000);
   });
