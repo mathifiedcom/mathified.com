@@ -20,7 +20,6 @@ def layout(fname, title, body, desc=DESC, scripts=""):
     # Signed out is the default; the inline script right after the header flips it before the page paints.
     cur = " aria-current=page" if fname == "my-mathified.html" else ""
     nav += f'<li><a id="nav-acct" class="nav-acct" href="my-mathified.html"{cur}>Create account or sign in</a></li>'
-    nav += '<li><a class="btn btn-gold" style="padding:10px 18px" data-link="assessment" href="contact.html">Free Assessment</a></li>'
     full = f"{title} | {SITE}" if title != SITE else f"{SITE} | Online Math Tutoring K-12"
     robots = '\n<meta name="robots" content="noindex,nofollow">' if fname == "admin.html" else ""
     return f"""<!doctype html>
@@ -36,7 +35,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=41">{robots}
+<link rel="stylesheet" href="assets/site.css?v=42">{robots}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
