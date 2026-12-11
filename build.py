@@ -614,6 +614,20 @@ PAGES["admin.html"] = ("Admin", """
   <label>Expires (optional) <input name="expires" type="date"></label>
   <div class="btn-row"><button class="btn btn-navy" type="submit">Save</button><button class="btn btn-outline" type="button" id="adj-cancel">Cancel</button></div>
 </form></dialog>
+<dialog id="msg-dialog"><form id="msg-form" style="display:grid;gap:10px;min-width:min(480px,88vw)">
+  <h3 style="margin:0" id="msg-title">Communicate</h3><p id="msg-who" class="small" style="margin:0"></p>
+  <label>Type <select name="kind"><option value="session_update">Session update (email to parent)</option><option value="email_parent">Email parent</option><option value="classroom_post">Post to student (Google Classroom)</option></select></label>
+  <div id="msg-boxes" style="display:grid;gap:8px">
+    <label>What we covered <textarea name="covered" rows="2" placeholder="e.g. Solving two-step equations"></textarea></label>
+    <label>One win <textarea name="win" rows="2" placeholder="e.g. Solved 5 in a row without help"></textarea></label>
+    <label>Practice before next time <textarea name="practice" rows="2" placeholder="e.g. Worksheet problems 1 to 10"></textarea></label>
+    <div class="btn-row"><button class="btn-sm" type="button" id="msg-draft">Make draft</button></div>
+  </div>
+  <label id="msg-subj-l">Subject <input name="subject"></label>
+  <label>Message <textarea name="body" rows="9" required></textarea></label>
+  <p id="msg-status" class="small" role="status" style="margin:0;min-height:1.2em"></p>
+  <div class="btn-row"><button class="btn btn-navy" type="submit" id="msg-send">Send</button><button class="btn btn-outline" type="button" id="msg-cancel">Close</button></div>
+</form></dialog>
 <dialog id="bk-dialog"><form id="bk-form" style="display:grid;gap:10px;min-width:min(420px,86vw)">
   <h3 style="margin:0">Book sessions for a family</h3><p id="bk-who" class="small" style="margin:0"></p>
   <label>Student <select name="student"></select></label>
@@ -625,7 +639,7 @@ PAGES["admin.html"] = ("Admin", """
   <div class="btn-row"><button class="btn btn-navy" type="submit" id="bk-go" disabled>Book</button><button class="btn btn-outline" type="button" id="bk-cancel">Close</button></div>
 </form></dialog>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/admin.js?v=27"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/admin.js?v=28"></script>')
 
 PAGES["404.html"] = ("Page Not Found", page_head("Page not found", "That page moved when we rebuilt the site.") +
     '<section><div class="wrap center"><div class="btn-row" style="justify-content:center"><a class="btn btn-navy" href="index.html">Go to Home</a><a class="btn btn-outline" href="plans.html">See Monthly Tutoring</a></div></div></section>')

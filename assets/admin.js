@@ -28,7 +28,7 @@
       sb.from("families").select("id,parent_name,email,phone,created_at").order("created_at", { ascending: false }),
       sb.from("students").select("id,family_id,name,grade,phone,google_email,classroom_status,classroom_error,meet_link,meeting_mode,schedule_note,work_state,work_turned_in_at").order("created_at"),
       sb.from("family_pools").select("family_id,pool,credits_left"),
-      sb.from("bookings").select("id,family_id,cal_uid,event_type,starts_at,status,attendee_email,note")
+      sb.from("bookings").select("id,family_id,cal_uid,event_type,starts_at,status,attendee_email,note,note_done_at")
         .gte("starts_at", past.toISOString()).lte("starts_at", soon.toISOString()).order("starts_at"),
       sb.from("credit_ledger").select("family_id,delta,kind,expires_at,note,created_at").order("created_at", { ascending: false }).limit(30),
       sb.from("pending_credits").select("email,delta,kind,expires_at,created_at").order("created_at", { ascending: false }),
@@ -93,10 +93,15 @@
     var fresh = data.families.filter(function (f) { return !data.pools[f.id] && now - new Date(f.created_at) < 90 * 864e5; });
     // Student turned in "Show me the math". Clears when Grace taps Return in Classroom.
     var uploaded = data.students.filter(function (s) { return s.work_state === "turned_in"; });
+    // Session ended (start + 1 hour), still booked or completed, no session update sent or skipped yet.
+    var notes = data.bookings.filter(function (b) {
+      return !b.note_done_at && (b.status === "booked" || b.status === "completed") && b.family_id &&
+        new Date(b.starts_at).getTime() + 3600e3 < now && data.students.some(function (s) { return s.family_id === b.family_id; });
+    });
 
     $("ad-tiles").innerHTML = [
       ["Families", data.families.length], ["Students", data.students.length],
-      ["Sessions next 7 days", week.length], ["Need attention", flagged.length + fresh.length + data.collect.length + uploaded.length],
+      ["Sessions next 7 days", week.length], ["Need attention", flagged.length + fresh.length + data.collect.length + uploaded.length + notes.length],
       ["Paid, not signed in", data.pending.length]
     ].map(function (t) {
       return '<div class="tile"><div class="tile-n">' + t[1] + '</div><div class="tile-l">' + t[0] + "</div></div>";
@@ -114,7 +119,13 @@
         "</td><td>" + (lk ? '<a href="' + esc(lk) + '" target="_blank" rel="noopener">Open it in Classroom</a>. ' : "") +
         "Tap Return there once you have looked it over to clear this.</td></tr>";
     }).join("");
-    $("ad-flags").innerHTML = (flagged.length || fresh.length || collectRows || upRows) ? upRows + collectRows + fresh.map(function (f) {
+    var noteRows = notes.map(function (b) {
+      var kid = data.students.find(function (s) { return s.family_id === b.family_id; });
+      return "<tr><td>" + when(b.starts_at) + "</td><td>Note needed</td><td>" + esc(kid ? kid.name : famName(b.family_id)) +
+        '</td><td>Send the session update. <button class="btn-sm" data-note="' + b.id + '" data-stu="' + (kid ? kid.id : "") + '">Write update</button> ' +
+        '<button class="btn-sm" data-skipnote="' + b.id + '">Skip</button></td></tr>';
+    }).join("");
+    $("ad-flags").innerHTML = (flagged.length || fresh.length || collectRows || upRows || noteRows) ? noteRows + upRows + collectRows + fresh.map(function (f) {
       return "<tr><td>Signed up " + esc(day(f.created_at)) + "</td><td>New family</td><td>" + esc(f.parent_name || f.email) +
         "</td><td>No sessions yet. Once they pay in person, add their sessions with Adjust on the Students tab.</td></tr>";
     }).join("") + flagged.map(function (b) {
@@ -173,7 +184,7 @@
             (addSel.length ? '<select data-addto="' + s.id + '"><option value="">Add to shared class…</option>' +
               addSel.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + "</option>"; }).join("") + "</select>" : "") +
             "</div>" : "") +
-          '<div class="btn-row" style="margin:0 0 8px"><button class="btn-sm" data-chmail="' + s.id + '">Change Google email</button>' +
+          '<div class="btn-row" style="margin:0 0 8px"><button class="btn-sm" data-msg="' + s.id + '"><strong>Communicate</strong></button><button class="btn-sm" data-chmail="' + s.id + '">Change Google email</button>' +
           '<button class="btn-sm" data-rmstu="' + s.id + '">Remove student</button></div>';
       }).join("<br>") || '<span class="small">No students yet</span>';
       return "<tr><td><strong>" + esc(f.parent_name || "") + "</strong><br><span class=\"small\">" + esc(f.email) +
@@ -287,6 +298,64 @@
     $("adj-dialog").showModal();
   });
   $("adj-cancel").addEventListener("click", function () { $("adj-dialog").close(); });
+
+  // ---- Communicate: session update / email parent / post to student (classroom function) ----
+  var mF = $("msg-form"), mStu = null, mBooking = null;
+  function mMode() {
+    var k = mF.kind.value;
+    $("msg-boxes").hidden = k !== "session_update";
+    $("msg-subj-l").hidden = k === "classroom_post";
+    $("msg-send").textContent = k === "classroom_post" ? "Post to Classroom" : "Send email";
+    var s = data.students.find(function (x) { return x.id === mStu; }) || {}, f = data.fam[s.family_id] || {};
+    $("msg-who").textContent = k === "classroom_post" ? "Posts in " + (s.name || "the student") + "'s private Google Classroom. Only the student sees it." :
+      "Emails " + (f.email || "the account holder") + " from grace@mathified.com" + (independent(s) ? " (independent student, one copy)." : ".");
+  }
+  function openMsg(stuId, bookingId) {
+    mStu = stuId; mBooking = bookingId || null;
+    var s = data.students.find(function (x) { return x.id === stuId; }) || {};
+    mF.reset(); $("msg-status").textContent = ""; $("msg-send").disabled = false;
+    $("msg-title").textContent = "Communicate: " + (s.name || "student");
+    mF.kind.value = "session_update"; mMode();
+    $("msg-dialog").showModal();
+  }
+  document.addEventListener("click", async function (e) {
+    var t = e.target.closest ? e.target.closest("[data-msg],[data-note],[data-skipnote]") : null;
+    if (!t) return;
+    if (t.hasAttribute("data-msg")) return openMsg(t.getAttribute("data-msg"), null);
+    if (t.hasAttribute("data-note")) {
+      if (!t.getAttribute("data-stu")) { $("ad-msg").textContent = "This family has no student yet."; return; }
+      return openMsg(t.getAttribute("data-stu"), t.getAttribute("data-note"));
+    }
+    if (!confirm("Skip the session update for this session? It will leave Needs attention.")) return;
+    var r = await sb.functions.invoke("classroom", { body: { action: "skip_note", booking_id: t.getAttribute("data-skipnote") } });
+    $("ad-msg").textContent = r.data && r.data.result === "ok" ? "Skipped." : "Could not skip.";
+    load();
+  });
+  mF.kind.addEventListener("change", mMode);
+  $("msg-cancel").addEventListener("click", function () { $("msg-dialog").close(); });
+  $("msg-draft").addEventListener("click", async function () {
+    $("msg-status").textContent = "Writing the draft…";
+    var r = await sb.functions.invoke("classroom", { body: { action: "draft_update", student_id: mStu, booking_id: mBooking,
+      covered: mF.covered.value, win: mF.win.value, practice: mF.practice.value } });
+    var d = r.data || {};
+    if (d.result !== "ok") { $("msg-status").textContent = d.error || "Could not make the draft."; return; }
+    mF.subject.value = d.subject; mF.body.value = d.body;
+    $("msg-status").textContent = "Draft ready. Change anything you like, then send.";
+  });
+  mF.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var k = mF.kind.value;
+    if (k === "session_update" && !mF.body.value.trim()) { $("msg-status").textContent = "Tap Make draft first, or type the message."; return; }
+    $("msg-send").disabled = true; $("msg-status").textContent = "Sending…";
+    var r = await sb.functions.invoke("classroom", { body: { action: "send_message", kind: k, student_id: mStu, booking_id: k === "session_update" ? mBooking : null,
+      subject: mF.subject.value, body: mF.body.value, covered: mF.covered.value, win: mF.win.value, practice: mF.practice.value } });
+    var d = r.data || {};
+    if (d.result !== "ok") { $("msg-status").textContent = d.error || "Could not send."; $("msg-send").disabled = false; return; }
+    $("msg-status").textContent = k === "classroom_post" ? "Posted to their Classroom." : "Sent to " + d.to.join(", ") + ".";
+    $("msg-send").textContent = "Sent";
+    $("ad-msg").textContent = $("msg-status").textContent;
+    load();
+  });
 
   // ---- Book sessions for a family (Grace picks the date, time and how many weeks) ----
   var bkF = $("bk-form"), bkFam = null, bkTimer = null;

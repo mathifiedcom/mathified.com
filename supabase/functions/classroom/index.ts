@@ -18,6 +18,11 @@
 //                                turn-in state; admin call also posts the assignment in any private class missing it.
 //   {action:"welcome", student_id, force}                    admin: (re)send the welcome email
 //   {action:"update_work_text"}                              admin: push WORK_TEXT to every posted assignment
+//   {action:"draft_update", student_id, covered, win, practice, booking_id?}  admin: session update draft {subject, body, polished}
+//   {action:"send_message", kind, student_id, subject?, body, booking_id?, covered?, win?, practice?}
+//        admin: kind session_update | email_parent -> email from grace@ to the account holder (one copy if independent);
+//               kind classroom_post -> announcement in the student's private Classroom. Logged in public.messages.
+//   {action:"skip_note", booking_id}                         admin: clear "Note needed" without sending
 //
 // 2026-12-10 (UAT Part 10): provision also posts the upload assignment and sends the welcome email once
 // (Gmail API as grace@, scope gmail.send). Room events are created with sendUpdates=none (no invite email).
@@ -46,6 +51,7 @@ const SCOPES = [
   "https://www.googleapis.com/auth/classroom.coursework.students",
 ];
 const GMAIL_SCOPES = ["https://www.googleapis.com/auth/gmail.send"];
+const ANNOUNCE_SCOPES = ["https://www.googleapis.com/auth/classroom.announcements"];
 // Optional, separate token: only works once this scope is added to domain-wide delegation.
 const MEET_SCOPES = ["https://www.googleapis.com/auth/meetings.space.settings"];
 const CORS = {
@@ -286,6 +292,101 @@ async function sendWelcome(studentId: string, force = false) {
   return { result: "ok", to };
 }
 
+// ---------- Grace's messages: session updates, quick emails, Classroom posts ----------
+async function gmailSend(to: string[], subject: string, text: string, html: string) {
+  const bnd = "mm" + crypto.randomUUID().replace(/-/g, "");
+  const raw = [`From: Grace at Mathified <${TEACHER}>`, `To: ${to.join(", ")}`,
+    `Subject: =?UTF-8?B?${b64(subject)}?=`, "MIME-Version: 1.0",
+    `Content-Type: multipart/alternative; boundary="${bnd}"`, "",
+    `--${bnd}`, "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "", b64(text),
+    `--${bnd}`, "Content-Type: text/html; charset=UTF-8", "Content-Transfer-Encoding: base64", "", b64(html),
+    `--${bnd}--`, ""].join("\r\n");
+  const r = await g("POST", "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+    { raw: b64(raw).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") }, GMAIL_SCOPES);
+  if (!r.ok) throw new Error("Email: " + errMsg(r));
+}
+const toHtml = (t: string) => `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1d2733;max-width:560px">` +
+  t.trim().split(/\n{2,}/).map((p) => "<p>" + h(p).replace(/\n/g, "<br>") + "</p>").join("") + "</div>";
+
+async function who(studentId: string) {
+  const [s] = await sql`select s.*, f.email as fam_email, f.parent_name from public.students s
+    join public.families f on f.id = s.family_id where s.id = ${studentId}`;
+  if (!s) return null;
+  const fam = String(s.fam_email ?? "").trim().toLowerCase(), stu = String(s.google_email ?? "").trim().toLowerCase();
+  return { s, fam, independent: !!stu && stu === fam, sn: first(s.name) || "your student", pn: first(s.parent_name) };
+}
+
+async function draftUpdate(b: any) {
+  const w = await who(b.student_id);
+  if (!w) return { result: "no_student" };
+  const covered = String(b.covered ?? "").trim(), win = String(b.win ?? "").trim(), practice = String(b.practice ?? "").trim();
+  if (!covered && !win && !practice) return { result: "error", error: "Fill in at least one box." };
+  let when = "today";
+  if (b.booking_id) {
+    const [bk] = await sql`select starts_at from public.bookings where id = ${b.booking_id}`;
+    if (bk) when = "on " + new Date(bk.starts_at).toLocaleDateString("en-US", { timeZone: TZ, weekday: "long", month: "long", day: "numeric" });
+  }
+  const hi = w.independent || !w.pn ? `Hi ${w.sn},` : `Hi ${w.pn},`;
+  const whose = w.independent ? "our session" : `${w.sn}'s session`;
+  const subject = w.independent ? `Session update from Grace` : `Session update for ${w.sn}`;
+  const parts = [hi, `Here's a quick update on ${whose} ${when}.`];
+  if (covered) parts.push(`What we covered: ${covered}`);
+  if (win) parts.push(`A win: ${win}`);
+  if (practice) parts.push(`Practice before next time: ${practice}`);
+  parts.push("Reply to this email any time with questions.", "Grace\nMathified.com");
+  let body = parts.join("\n\n"), polished = false;
+  const key = Deno.env.get("ANTHROPIC_API_KEY");
+  if (key) {
+    try {
+      const r = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+        body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 600, messages: [{ role: "user", content:
+          "You polish short tutoring session updates from a math tutor named Grace. Rewrite the draft below into a warm, clear, " +
+          "short email (under 140 words). Use ONLY the facts in the draft; add nothing new. Keep the greeting, keep the sign-off " +
+          "'Grace' then 'Mathified.com' on its own line, plain text, no headings, no em dashes, no emoji. Reply with the email body only.\n\n" + body }] }),
+      });
+      const j = await r.json();
+      const t = j?.content?.[0]?.text;
+      if (r.ok && t && t.length > 40) { body = t.trim(); polished = true; }
+    } catch (e) { console.warn("polish", (e as Error).message); }
+  }
+  return { result: "ok", subject, body, polished, to: [w.fam] };
+}
+
+async function sendMessage(b: any, user: { id: string }) {
+  const kind = String(b.kind ?? "");
+  if (!["session_update", "email_parent", "classroom_post"].includes(kind)) return { result: "error", error: "Unknown message type" };
+  const w = await who(b.student_id);
+  if (!w) return { result: "no_student" };
+  const body = String(b.body ?? "").trim();
+  if (!body) return { result: "error", error: "The message is empty." };
+  let to: string[] = [];
+  const subject = String(b.subject ?? "").trim() || (kind === "session_update" ? `Session update for ${w.sn}` : "A note from Grace at Mathified");
+  if (kind === "classroom_post") {
+    const [c] = await sql`select c.course_id from public.classes c join public.class_members m on m.class_id = c.id
+      where m.student_id = ${w.s.id} and c.kind = 'private' limit 1`;
+    if (!c) return { result: "error", error: "This student has no Classroom yet. Use Set up class + room first." };
+    const r = await g("POST", `https://classroom.googleapis.com/v1/courses/${c.course_id}/announcements`,
+      { text: body, state: "PUBLISHED" }, ANNOUNCE_SCOPES);
+    if (!r.ok) {
+      const m = errMsg(r);
+      return { result: "error", error: /unauthorized_client|scope|PERMISSION|access_denied|Google auth/i.test(m)
+        ? "Classroom posting needs one more Google permission (classroom.announcements) in the Admin console." : "Classroom: " + m };
+    }
+    to = ["classroom:" + String(w.s.google_email ?? "")];
+  } else {
+    if (!w.fam) return { result: "error", error: "This family has no email on file." };
+    to = [w.fam];
+    await gmailSend(to, subject, body, toHtml(body));
+  }
+  await sql`insert into public.messages (family_id, student_id, booking_id, kind, covered, win, practice, subject, body, sent_to, created_by)
+    values (${w.s.family_id}, ${w.s.id}, ${b.booking_id ?? null}, ${kind}, ${b.covered ?? null}, ${b.win ?? null}, ${b.practice ?? null},
+            ${kind === "classroom_post" ? null : subject}, ${body}, ${to}, ${user.id})`;
+  if (kind === "session_update" && b.booking_id) await sql`update public.bookings set note_done_at = now() where id = ${b.booking_id}`;
+  return { result: "ok", to };
+}
+
 // ---------- request handling ----------
 async function whoIs(req: Request): Promise<{ id: string; admin: boolean } | null> {
   const auth = req.headers.get("authorization");
@@ -464,6 +565,12 @@ Deno.serve(async (req) => {
     }
     if (b.action === "refresh") return reply(await refresh());
     if (b.action === "welcome") return reply(await sendWelcome(b.student_id, !!b.force));
+    if (b.action === "draft_update") return reply(await draftUpdate(b));
+    if (b.action === "send_message") return reply(await sendMessage(b, user));
+    if (b.action === "skip_note") {
+      await sql`update public.bookings set note_done_at = now() where id = ${b.booking_id}`;
+      return reply({ result: "ok" });
+    }
     if (b.action === "update_work_text") { // rewrite the instructions on every posted "Show me the math"
       const cs = await sql`select course_id, start_work_id from public.classes where start_work_id is not null`;
       let ok = 0; const errs: string[] = [];
