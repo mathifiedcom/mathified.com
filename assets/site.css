@@ -289,5 +289,5 @@ nav.main a{white-space:nowrap}
 /* Nav account link: gold-outlined "Create an account" when signed out, plain "My Mathified" when signed in (2026-12-10) */
 nav.main a.nav-acct{border:2px solid var(--gold);background:var(--gold-soft);color:var(--navy);padding:8px 16px;border-radius:999px;font-weight:700}
 nav.main a.nav-acct:hover,nav.main a.nav-acct[aria-current=page]{background:#fff;text-decoration:none}
-nav.main a.nav-acct.nav-acct-in{border:0;background:none;padding:0;border-radius:0;font-weight:600}
+nav.main a.nav-acct.nav-acct-in{border:0;background:none;padding:0;border-radius:0;font-weight:600;color:var(--ink)}
 nav.main a.nav-acct.nav-acct-in:hover,nav.main a.nav-acct.nav-acct-in[aria-current=page]{text-decoration:underline;text-underline-offset:6px}
