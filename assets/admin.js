@@ -302,20 +302,21 @@
   // ---- Communicate: session update / email parent / post to student (classroom function) ----
   var mF = $("msg-form"), mStu = null, mBooking = null;
   function mMode() {
-    var k = mF.kind.value;
+    var k = mF.kind.value, to = mF.to.value;
     $("msg-boxes").hidden = k !== "session_update";
-    $("msg-subj-l").hidden = k === "classroom_post";
-    $("msg-send").textContent = k === "classroom_post" ? "Post to Classroom" : "Send email";
+    $("msg-subj-l").hidden = to === "student";
+    $("msg-send").textContent = to === "student" ? "Post to Classroom" : to === "both" ? "Send to both" : "Send email";
     var s = data.students.find(function (x) { return x.id === mStu; }) || {}, f = data.fam[s.family_id] || {};
-    $("msg-who").textContent = k === "classroom_post" ? "Posts in " + (s.name || "the student") + "'s private Google Classroom. Only the student sees it." :
-      "Emails " + (f.email || "the account holder") + " from grace@mathified.com" + (independent(s) ? " (independent student, one copy)." : ".");
+    var em = "emails " + (f.email || "the account holder") + " from grace@mathified.com", cl = "posts in " + (s.name || "the student") + "'s private Google Classroom (only the student sees it)";
+    var t = to === "student" ? cl : to === "both" ? em + ", and " + cl : em;
+    $("msg-who").textContent = t.charAt(0).toUpperCase() + t.slice(1) + "." + (independent(s) && to !== "student" ? " Independent student: one email." : "");
   }
   function openMsg(stuId, bookingId) {
     mStu = stuId; mBooking = bookingId || null;
     var s = data.students.find(function (x) { return x.id === stuId; }) || {};
     mF.reset(); $("msg-status").textContent = ""; $("msg-send").disabled = false;
     $("msg-title").textContent = "Communicate: " + (s.name || "student");
-    mF.kind.value = "session_update"; mMode();
+    mF.kind.value = "session_update"; mF.to.value = "parent"; mMode();
     $("msg-dialog").showModal();
   }
   document.addEventListener("click", async function (e) {
@@ -332,10 +333,11 @@
     load();
   });
   mF.kind.addEventListener("change", mMode);
+  mF.to.addEventListener("change", mMode);
   $("msg-cancel").addEventListener("click", function () { $("msg-dialog").close(); });
   $("msg-draft").addEventListener("click", async function () {
     $("msg-status").textContent = "Writing the draft…";
-    var r = await sb.functions.invoke("classroom", { body: { action: "draft_update", student_id: mStu, booking_id: mBooking,
+    var r = await sb.functions.invoke("classroom", { body: { action: "draft_update", student_id: mStu, booking_id: mBooking, to: mF.to.value,
       covered: mF.covered.value, win: mF.win.value, practice: mF.practice.value } });
     var d = r.data || {};
     if (d.result !== "ok") { $("msg-status").textContent = d.error || "Could not make the draft."; return; }
@@ -347,11 +349,11 @@
     var k = mF.kind.value;
     if (k === "session_update" && !mF.body.value.trim()) { $("msg-status").textContent = "Tap Make draft first, or type the message."; return; }
     $("msg-send").disabled = true; $("msg-status").textContent = "Sending…";
-    var r = await sb.functions.invoke("classroom", { body: { action: "send_message", kind: k, student_id: mStu, booking_id: k === "session_update" ? mBooking : null,
+    var r = await sb.functions.invoke("classroom", { body: { action: "send_message", kind: k, to: mF.to.value, student_id: mStu, booking_id: k === "session_update" ? mBooking : null,
       subject: mF.subject.value, body: mF.body.value, covered: mF.covered.value, win: mF.win.value, practice: mF.practice.value } });
     var d = r.data || {};
     if (d.result !== "ok") { $("msg-status").textContent = d.error || "Could not send."; $("msg-send").disabled = false; return; }
-    $("msg-status").textContent = k === "classroom_post" ? "Posted to their Classroom." : "Sent to " + d.to.join(", ") + ".";
+    $("msg-status").textContent = "Sent to " + d.to.join(" and ") + "." + (d.errors && d.errors.length ? " Not sent: " + d.errors.join(" ") : "");
     $("msg-send").textContent = "Sent";
     $("ad-msg").textContent = $("msg-status").textContent;
     load();

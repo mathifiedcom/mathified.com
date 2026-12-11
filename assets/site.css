@@ -298,3 +298,10 @@ nav.main a.nav-acct.nav-acct-in:hover,nav.main a.nav-acct.nav-acct-in[aria-curre
 .social a{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:9px;background:rgba(255,255,255,.12);color:#fff;transition:background .15s,color .15s,transform .15s}
 .social a:hover{background:var(--gold);color:var(--navy);transform:translateY(-2px)}
 .social svg{width:19px;height:19px;fill:currentColor}
+
+/* Admin Communicate window: wide on desktop, full width on phones (2026-12-11) */
+dialog#msg-dialog{max-width:760px;width:94%}
+#msg-form label{display:grid;gap:4px}
+#msg-form input,#msg-form select,#msg-form textarea{width:100%;box-sizing:border-box}
+#msg-form .msg-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){dialog#msg-dialog{padding:18px}#msg-form .msg-row{grid-template-columns:1fr}}

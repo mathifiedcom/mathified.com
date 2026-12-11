@@ -19,9 +19,9 @@
 //   {action:"welcome", student_id, force}                    admin: (re)send the welcome email
 //   {action:"update_work_text"}                              admin: push WORK_TEXT to every posted assignment
 //   {action:"draft_update", student_id, covered, win, practice, booking_id?}  admin: session update draft {subject, body, polished}
-//   {action:"send_message", kind, student_id, subject?, body, booking_id?, covered?, win?, practice?}
-//        admin: kind session_update | email_parent -> email from grace@ to the account holder (one copy if independent);
-//               kind classroom_post -> announcement in the student's private Classroom. Logged in public.messages.
+//   {action:"send_message", kind, to, student_id, subject?, body, booking_id?, covered?, win?, practice?}
+//        admin: kind session_update | message; to parent (email from grace@ to the account holder) | student
+//               (announcement in their private Classroom) | both. Independent student: one email. Logged in public.messages.
 //   {action:"skip_note", booking_id}                         admin: clear "Note needed" without sending
 //
 // 2026-12-10 (UAT Part 10): provision also posts the upload assignment and sends the welcome email once
@@ -326,8 +326,10 @@ async function draftUpdate(b: any) {
     const [bk] = await sql`select starts_at from public.bookings where id = ${b.booking_id}`;
     if (bk) when = "on " + new Date(bk.starts_at).toLocaleDateString("en-US", { timeZone: TZ, weekday: "long", month: "long", day: "numeric" });
   }
-  const hi = w.independent || !w.pn ? `Hi ${w.sn},` : `Hi ${w.pn},`;
-  const whose = w.independent ? "our session" : `${w.sn}'s session`;
+  const dest = String(b.to ?? "parent");
+  const toStudent = w.independent || dest === "student";
+  const hi = toStudent || !w.pn ? `Hi ${w.sn},` : dest === "both" ? `Hi ${w.pn} and ${w.sn},` : `Hi ${w.pn},`;
+  const whose = toStudent || dest === "both" ? "our session" : `${w.sn}'s session`;
   const subject = w.independent ? `Session update from Grace` : `Session update for ${w.sn}`;
   const parts = [hi, `Here's a quick update on ${whose} ${when}.`];
   if (covered) parts.push(`What we covered: ${covered}`);
@@ -355,36 +357,51 @@ async function draftUpdate(b: any) {
 }
 
 async function sendMessage(b: any, user: { id: string }) {
-  const kind = String(b.kind ?? "");
-  if (!["session_update", "email_parent", "classroom_post"].includes(kind)) return { result: "error", error: "Unknown message type" };
+  // kind: session_update | message (older callers: email_parent = message to parent, classroom_post = message to student)
+  // to: parent (email from grace@) | student (post in their private Classroom) | both
+  let kind = String(b.kind ?? ""), dest = String(b.to ?? "");
+  if (kind === "email_parent") { kind = "message"; dest = dest || "parent"; }
+  if (kind === "classroom_post") { kind = "message"; dest = dest || "student"; }
+  if (!["session_update", "message"].includes(kind)) return { result: "error", error: "Unknown message type" };
+  if (!["parent", "student", "both"].includes(dest)) dest = "parent";
   const w = await who(b.student_id);
   if (!w) return { result: "no_student" };
   const body = String(b.body ?? "").trim();
   if (!body) return { result: "error", error: "The message is empty." };
-  let to: string[] = [];
   const subject = String(b.subject ?? "").trim() || (kind === "session_update" ? `Session update for ${w.sn}` : "A note from Grace at Mathified");
-  if (kind === "classroom_post") {
+  const sent: string[] = [], errors: string[] = [];
+  const log = async (k: string, to: string[], subj: string | null) => {
+    await sql`insert into public.messages (family_id, student_id, booking_id, kind, covered, win, practice, subject, body, sent_to, created_by)
+      values (${w.s.family_id}, ${w.s.id}, ${b.booking_id ?? null}, ${k}, ${b.covered ?? null}, ${b.win ?? null}, ${b.practice ?? null},
+              ${subj}, ${body}, ${to}, ${user.id})`;
+  };
+  if (dest === "parent" || dest === "both") {
+    if (!w.fam) errors.push("This family has no email on file.");
+    else {
+      try {
+        await gmailSend([w.fam], subject, body, toHtml(body));
+        await log(kind === "session_update" ? "session_update" : "email_parent", [w.fam], subject);
+        sent.push(w.fam);
+      } catch (e) { errors.push((e as Error).message); }
+    }
+  }
+  if (dest === "student" || dest === "both") {
     const [c] = await sql`select c.course_id from public.classes c join public.class_members m on m.class_id = c.id
       where m.student_id = ${w.s.id} and c.kind = 'private' limit 1`;
-    if (!c) return { result: "error", error: "This student has no Classroom yet. Use Set up class + room first." };
-    const r = await g("POST", `https://classroom.googleapis.com/v1/courses/${c.course_id}/announcements`,
-      { text: body, state: "PUBLISHED" }, ANNOUNCE_SCOPES);
-    if (!r.ok) {
-      const m = errMsg(r);
-      return { result: "error", error: /unauthorized_client|scope|PERMISSION|access_denied|Google auth/i.test(m)
-        ? "Classroom posting needs one more Google permission (classroom.announcements) in the Admin console." : "Classroom: " + m };
+    if (!c) errors.push("This student has no Classroom yet. Use Set up class + room first.");
+    else {
+      const r = await g("POST", `https://classroom.googleapis.com/v1/courses/${c.course_id}/announcements`,
+        { text: body, state: "PUBLISHED" }, ANNOUNCE_SCOPES);
+      if (r.ok) {
+        const tag = "classroom:" + String(w.s.google_email ?? "");
+        await log(kind === "session_update" ? "session_update" : "classroom_post", [tag], null);
+        sent.push(`${w.sn}'s Google Classroom`);
+      } else errors.push("Classroom: " + errMsg(r));
     }
-    to = ["classroom:" + String(w.s.google_email ?? "")];
-  } else {
-    if (!w.fam) return { result: "error", error: "This family has no email on file." };
-    to = [w.fam];
-    await gmailSend(to, subject, body, toHtml(body));
   }
-  await sql`insert into public.messages (family_id, student_id, booking_id, kind, covered, win, practice, subject, body, sent_to, created_by)
-    values (${w.s.family_id}, ${w.s.id}, ${b.booking_id ?? null}, ${kind}, ${b.covered ?? null}, ${b.win ?? null}, ${b.practice ?? null},
-            ${kind === "classroom_post" ? null : subject}, ${body}, ${to}, ${user.id})`;
+  if (!sent.length) return { result: "error", error: errors.join(" ") || "Nothing was sent." };
   if (kind === "session_update" && b.booking_id) await sql`update public.bookings set note_done_at = now() where id = ${b.booking_id}`;
-  return { result: "ok", to };
+  return { result: "ok", to: sent, errors };
 }
 
 // ---------- request handling ----------

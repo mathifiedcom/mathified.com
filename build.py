@@ -35,7 +35,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=44">{robots}
+<link rel="stylesheet" href="assets/site.css?v=45">{robots}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -614,9 +614,10 @@ PAGES["admin.html"] = ("Admin", """
   <label>Expires (optional) <input name="expires" type="date"></label>
   <div class="btn-row"><button class="btn btn-navy" type="submit">Save</button><button class="btn btn-outline" type="button" id="adj-cancel">Cancel</button></div>
 </form></dialog>
-<dialog id="msg-dialog"><form id="msg-form" style="display:grid;gap:10px;min-width:min(480px,88vw)">
+<dialog id="msg-dialog"><form id="msg-form" style="display:grid;gap:10px">
   <h3 style="margin:0" id="msg-title">Communicate</h3><p id="msg-who" class="small" style="margin:0"></p>
-  <label>Type <select name="kind"><option value="session_update">Session update (email to parent)</option><option value="email_parent">Email parent</option><option value="classroom_post">Post to student (Google Classroom)</option></select></label>
+  <div class="msg-row"><label>Type <select name="kind"><option value="session_update">Session update</option><option value="message">Message</option></select></label>
+  <label>Send to <select name="to"><option value="parent">Parent (email)</option><option value="student">Student (Google Classroom)</option><option value="both">Both</option></select></label></div>
   <div id="msg-boxes" style="display:grid;gap:8px">
     <label>What we covered <textarea name="covered" rows="2" placeholder="e.g. Solving two-step equations"></textarea></label>
     <label>One win <textarea name="win" rows="2" placeholder="e.g. Solved 5 in a row without help"></textarea></label>
@@ -639,7 +640,7 @@ PAGES["admin.html"] = ("Admin", """
   <div class="btn-row"><button class="btn btn-navy" type="submit" id="bk-go" disabled>Book</button><button class="btn btn-outline" type="button" id="bk-cancel">Close</button></div>
 </form></dialog>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/admin.js?v=28"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/admin.js?v=29"></script>')
 
 PAGES["404.html"] = ("Page Not Found", page_head("Page not found", "That page moved when we rebuilt the site.") +
     '<section><div class="wrap center"><div class="btn-row" style="justify-content:center"><a class="btn btn-navy" href="index.html">Go to Home</a><a class="btn btn-outline" href="plans.html">See Monthly Tutoring</a></div></div></section>')
