@@ -11,7 +11,7 @@
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=46">
+<link rel="stylesheet" href="assets/site.css?v=47">
 <meta name="robots" content="noindex,nofollow">
 </head>
 <body>
@@ -138,9 +138,9 @@
 
 <dialog id="adj-dialog"><form id="adj-form" style="display:grid;gap:12px">
   <h3 style="margin:0">Adjust sessions</h3><p id="adj-who" class="small" style="margin:0"></p>
-  <label>Add or remove (e.g. 2 or -1) <input name="delta" type="number" step="1" required></label>
+  <div class="dlg-row"><label>Add or remove (e.g. 2 or -1) <input name="delta" type="number" step="1" required></label>
+  <label>Expires (optional) <input name="expires" type="date"></label></div>
   <label>Reason <input name="note" placeholder="e.g. Upgrade mid-month, make-up session"></label>
-  <label>Expires (optional) <input name="expires" type="date"></label>
   <div class="btn-row"><button class="btn btn-navy" type="submit">Save</button><button class="btn btn-outline" type="button" id="adj-cancel">Cancel</button></div>
 </form></dialog>
 <dialog id="msg-dialog"><form id="msg-form" style="display:grid;gap:10px">
@@ -158,12 +158,12 @@
   <p id="msg-status" class="small" role="status" style="margin:0;min-height:1.2em"></p>
   <div class="btn-row"><button class="btn btn-navy" type="submit" id="msg-send">Send</button><button class="btn btn-outline" type="button" id="msg-cancel">Close</button></div>
 </form></dialog>
-<dialog id="bk-dialog"><form id="bk-form" style="display:grid;gap:10px;min-width:min(420px,86vw)">
+<dialog id="bk-dialog"><form id="bk-form" style="display:grid;gap:12px">
   <h3 style="margin:0">Book sessions for a family</h3><p id="bk-who" class="small" style="margin:0"></p>
-  <label>Student <select name="student"></select></label>
-  <label>Session <select name="type"><option value="member-session">55 minutes</option><option value="member-session-30">30 minutes</option></select></label>
-  <label>First date <input name="date" type="date" required></label>
-  <label>Time (Pacific) <select name="time" required><option value="">Pick a date first</option></select></label>
+  <div class="dlg-row"><label>Student <select name="student"></select></label>
+  <label>Session <select name="type"><option value="member-session">55 minutes</option><option value="member-session-30">30 minutes</option></select></label></div>
+  <div class="dlg-row"><label>First date <input name="date" type="date" required></label>
+  <label>Time (Pacific) <select name="time" required><option value="">Pick a date first</option></select></label></div>
   <label>Repeat <select name="weeks"><option value="1">Just this date</option><option value="2">Every week, 2 weeks</option><option value="3">Every week, 3 weeks</option><option value="4">Every week, 4 weeks</option><option value="5">Every week, 5 weeks</option><option value="6">Every week, 6 weeks</option><option value="8">Every week, 8 weeks</option><option value="12">Every week, 12 weeks</option></select></label>
   <p id="bk-plan" class="small" role="status" style="margin:0;min-height:1.2em"></p>
   <div class="btn-row"><button class="btn btn-navy" type="submit" id="bk-go" disabled>Book</button><button class="btn btn-outline" type="button" id="bk-cancel">Close</button></div>
