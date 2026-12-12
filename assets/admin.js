@@ -364,11 +364,20 @@
   // ---- Book sessions for a family (Grace picks the date, time and how many weeks) ----
   var bkF = $("bk-form"), bkFam = null, bkTimer = null;
   function bkLeft() { var p = data.pools[bkFam] || {}; return bkF.type.value === "member-session-30" ? (p["30"] || 0) : (p["55"] || 0); }
+  function bkOvr() { return !!(bkF.override && bkF.override.checked); }
   function bkBody(dry) {
     return { action: "book_for", dry: dry, family_id: bkFam, student_id: bkF.student.value || null, type: bkF.type.value,
-             date: bkF.date.value, time: bkF.time.value, weeks: parseInt(bkF.weeks.value, 10) };
+             date: bkF.date.value, time: bkF.time.value, weeks: parseInt(bkF.weeks.value, 10), override: bkOvr() };
   }
   var fmtD = function (d) { return new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); };
+  // Normal mode: a <select> of times Cal.com already has open. Override mode: a plain time box, any time at all.
+  function bkTimeField(mode) {
+    var cur = bkF.time ? bkF.time.value : "";
+    var html = mode === "override"
+      ? '<input name="time" type="time" required value="' + esc(cur) + '">'
+      : '<select name="time" required><option value="">Pick a date first</option></select>';
+    $("bk-time-l").innerHTML = "Time (Pacific) " + html;
+  }
   async function bkTimes() {
     bkF.time.innerHTML = '<option value="">Loading times…</option>'; $("bk-go").disabled = true; $("bk-plan").textContent = "";
     if (!bkF.date.value) { bkF.time.innerHTML = '<option value="">Pick a date first</option>'; return; }
@@ -387,34 +396,45 @@
     if (d.result !== "ok") { $("bk-plan").textContent = d.error || "Could not check the calendar."; return; }
     var n = d.dates.length, left = d.credits_left;
     $("bk-plan").innerHTML = "<strong>" + n + " session" + (n === 1 ? "" : "s") + ":</strong> " + d.dates.map(fmtD).join(", ") +
-      (d.skipped.length ? "<br>Taken or closed, skipped: " + d.skipped.map(fmtD).join(", ") : "") +
+      (d.skipped && d.skipped.length ? "<br>Taken or closed, skipped: " + d.skipped.map(fmtD).join(", ") : "") +
+      (d.override ? "<br><span class=\"flag\">Outside normal hours: Cal.com will be forced open just for this booking, then closed right back up.</span>" : "") +
       "<br>Sessions left for this family: " + left + (n > left ? ' <span class="flag">not enough, use Adjust first or book fewer weeks</span>' : "");
     $("bk-go").disabled = !n || n > left;
-    $("bk-go").textContent = "Book " + n + " session" + (n === 1 ? "" : "s");
+    $("bk-go").textContent = (d.override ? "Force open and book " : "Book ") + n + " session" + (n === 1 ? "" : "s");
   }
   document.addEventListener("click", function (e) {
     var id = e.target.getAttribute && e.target.getAttribute("data-bookfor");
     if (!id) return;
     bkFam = id; var f = data.fam[id];
     bkF.reset(); $("bk-plan").textContent = ""; $("bk-go").disabled = true; $("bk-go").textContent = "Book";
+    $("bk-ovr-note").hidden = true;
     var kids = data.students.filter(function (s) { return s.family_id === id; });
     bkF.student.innerHTML = kids.length ? kids.map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + "</option>"; }).join("") : '<option value="">No student added yet</option>';
     var p = data.pools[id] || {};
     $("bk-who").textContent = (f.parent_name || f.email) + " · 55-minute sessions left: " + (p["55"] || 0) + " · 30-minute: " + (p["30"] || 0) +
       ". Booked in their name, so confirmations go to them and each session comes out of their balance.";
     bkF.date.min = new Date().toLocaleDateString("en-CA");
-    bkF.time.innerHTML = '<option value="">Pick a date first</option>';
+    bkTimeField("normal");
     $("bk-dialog").showModal();
   });
-  bkF.date.addEventListener("change", bkTimes);
-  bkF.type.addEventListener("change", function () { bkTimes(); });
-  bkF.time.addEventListener("change", bkPreview);
+  function bkDateOrTypeChanged() { if (bkOvr()) bkPreview(); else bkTimes(); }
+  bkF.date.addEventListener("change", bkDateOrTypeChanged);
+  bkF.type.addEventListener("change", bkDateOrTypeChanged);
+  document.addEventListener("change", function (e) {
+    if (e.target !== bkF.time) return;
+    bkPreview();
+  });
   bkF.weeks.addEventListener("change", bkPreview);
   bkF.student.addEventListener("change", bkPreview);
+  if (bkF.override) bkF.override.addEventListener("change", function () {
+    $("bk-ovr-note").hidden = !bkOvr();
+    bkTimeField(bkOvr() ? "override" : "normal");
+    if (!bkOvr()) bkTimes(); else bkPreview();
+  });
   $("bk-cancel").addEventListener("click", function () { $("bk-dialog").close(); });
   bkF.addEventListener("submit", async function (e) {
     e.preventDefault();
-    $("bk-go").disabled = true; $("bk-plan").textContent = "Booking… this takes a few seconds per session.";
+    $("bk-go").disabled = true; $("bk-plan").textContent = bkOvr() ? "Forcing the day open and booking… this takes a few seconds per session." : "Booking… this takes a few seconds per session.";
     var r = await sb.functions.invoke("blackout", { body: bkBody(false) });
     var d = r.data || {};
     if (d.result !== "ok") { $("bk-plan").textContent = d.error || "Could not book."; $("bk-go").disabled = false; return; }

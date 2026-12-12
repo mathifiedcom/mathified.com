@@ -640,13 +640,15 @@ PAGES["admin.html"] = ("Admin", """
   <div class="dlg-row"><label>Student <select name="student"></select></label>
   <label>Session <select name="type"><option value="member-session">55 minutes</option><option value="member-session-30">30 minutes</option></select></label></div>
   <div class="dlg-row"><label>First date <input name="date" type="date" required></label>
-  <label>Time (Pacific) <select name="time" required><option value="">Pick a date first</option></select></label></div>
+  <label id="bk-time-l">Time (Pacific) <select name="time" required><option value="">Pick a date first</option></select></label></div>
+  <label><input name="override" type="checkbox"> Book outside normal hours (a day off, a greyed-out date, or short notice)</label>
+  <p id="bk-ovr-note" class="small" style="margin:0;background:var(--gold-soft);border-radius:8px;padding:8px 10px" hidden>Cal.com opens just this one time, books it, then closes it right back up. Nobody else ever sees it open. The family still gets the normal Cal.com confirmation and reminder emails, and can reschedule or cancel it like any other session.</p>
   <label>Repeat <select name="weeks"><option value="1">Just this date</option><option value="2">Every week, 2 weeks</option><option value="3">Every week, 3 weeks</option><option value="4">Every week, 4 weeks</option><option value="5">Every week, 5 weeks</option><option value="6">Every week, 6 weeks</option><option value="8">Every week, 8 weeks</option><option value="12">Every week, 12 weeks</option></select></label>
   <p id="bk-plan" class="small" role="status" style="margin:0;min-height:1.2em"></p>
   <div class="btn-row"><button class="btn btn-navy" type="submit" id="bk-go" disabled>Book</button><button class="btn btn-outline" type="button" id="bk-cancel">Close</button></div>
 </form></dialog>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/admin.js?v=30"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/admin.js?v=31"></script>')
 
 PAGES["404.html"] = ("Page Not Found", page_head("Page not found", "That page moved when we rebuilt the site.") +
     '<section><div class="wrap center"><div class="btn-row" style="justify-content:center"><a class="btn btn-navy" href="index.html">Go to Home</a><a class="btn btn-outline" href="plans.html">See Monthly Tutoring</a></div></div></section>')

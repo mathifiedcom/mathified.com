@@ -17,10 +17,14 @@
 // POST {action:"holds"}   -> {result:"ok", holds:[{uid, title, start, created, name, email}]}   unpaid or unconfirmed future bookings that hold a slot
 // POST {action:"release", uid}   -> {result:"ok", how:"declined"|"cancelled", holds}   frees the slot (decline, else cancel)
 // POST {action:"times", type, date}   -> {result:"ok", times:["16:30",...]}   open Pacific start times that day (admin)
-// POST {action:"book_for", family_id, student_id?, type, date, time, weeks, dry?}
+// POST {action:"book_for", family_id, student_id?, type, date, time, weeks, dry?, override?}
 //      admin books a family's sessions for them: the first date + Pacific time, then the same day and time each week.
 //      Booked in the family's name and email (so the session comes out of their balance); the student is a guest.
 //      dry:true only checks which weeks are open. Weeks that are taken are skipped and the next week is tried.
+//      override:true (Grace types an exact time instead of picking from the list) books it even if it is outside
+//      normal hours, a day off, or very soon: it opens just that one slot on Cal.com and lifts the event's
+//      minimum-notice rule just long enough to book it, then restores everything exactly as it was. No skip-ahead:
+//      every requested week is forced open (so "weeks" > 1 with override books every one of them, nothing skipped).
 
 import postgres from "npm:postgres@3.4.5";
 
@@ -292,6 +296,90 @@ async function openSlots(id: number, from: string, to: string) {
 }
 const addDays = (d: string, n: number) => new Date(Date.parse(d + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
 
+// ---- Override booking: force one date/slot open on Cal.com just long enough to book it, then put it back ----
+const EVENT_DURATION: Record<string, number> = { "member-session": 55, "member-session-30": 30 };
+
+// Opens `date` to [startTime,endTime] on every schedule, runs fn(), then restores every schedule's
+// overrides for that date exactly as they were before (even if fn throws).
+async function withTemporaryOpen<T>(date: string, startTime: string, endTime: string, fn: () => Promise<T>): Promise<T> {
+  const all = await schedules();
+  const saved = all.map((s) => ({ id: s.id, rest: (s.overrides ?? []).filter((o) => day(o.date) !== date) }));
+  for (const s of saved) await setOverrides(s.id, [...s.rest, { date, startTime, endTime }]);
+  try {
+    return await fn();
+  } finally {
+    for (const s of saved) await setOverrides(s.id, s.rest);
+  }
+}
+
+// Reads the event type's minimum-notice rule and lifts it to 0 for the duration of fn(), then restores the
+// original value. Done unconditionally (not just when it looks like it would block) because the /slots
+// endpoint itself hides any slot the rule would block, before we ever see a start time to compare against.
+const evHeaders = { ...calHeaders, "cal-api-version": "2024-06-14" };
+async function withNoticeLifted<T>(id: number, fn: () => Promise<T>): Promise<T> {
+  const g = await fetch(`${API}/event-types/${id}`, { headers: evHeaders });
+  const gj = await g.json().catch(() => ({}));
+  if (!g.ok) throw new Error(gj?.error?.message ?? gj?.message ?? `Cal.com event type error ${g.status}`);
+  const notice = Number((gj?.data ?? gj)?.minimumBookingNotice ?? 0);
+  if (!notice) return await fn();
+  const patch = await fetch(`${API}/event-types/${id}`, { method: "PATCH", headers: evHeaders, body: JSON.stringify({ minimumBookingNotice: 0 }) });
+  if (!patch.ok) { const pj = await patch.json().catch(() => ({})); throw new Error(pj?.error?.message ?? pj?.message ?? "Could not lift the minimum-notice rule on Cal.com."); }
+  try {
+    return await fn();
+  } finally {
+    await fetch(`${API}/event-types/${id}`, { method: "PATCH", headers: evHeaders, body: JSON.stringify({ minimumBookingNotice: notice }) });
+  }
+}
+
+async function bookForOverride(body: any) {
+  const type = String(body.type ?? "member-session");
+  const pool = POOL_OF[type];
+  const dur = EVENT_DURATION[type];
+  if (!pool || !dur) return { result: "error", error: "Unknown session type" };
+  const first = day(body.date ?? ""), time = String(body.time ?? "");
+  const weeks = Math.max(1, Math.min(26, Number(body.weeks) || 1));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(first) || !/^\d{2}:\d{2}$/.test(time)) return { result: "error", error: "Pick a date and a time" };
+  const [f] = await sql`select id, email, parent_name from public.families where id = ${body.family_id}`;
+  if (!f) return { result: "error", error: "Family not found" };
+  let stu: any = null;
+  if (body.student_id) [stu] = await sql`select name, google_email from public.students where id = ${body.student_id} and family_id = ${f.id}`;
+  const [bal] = await sql`select coalesce(sum(delta) filter (where expires_at is null or expires_at > now()), 0)::int as left
+    from public.credit_ledger where family_id = ${f.id} and pool = ${pool}`;
+  const left = bal?.left ?? 0;
+  const dates = Array.from({ length: weeks }, (_, w) => addDays(first, w * 7));
+  const info = { family: f.parent_name || f.email, student: stu?.name ?? null, credits_left: left, dates, override: true };
+  if (body.dry) return { result: "ok", ...info };
+  if (dates.length > left) return { result: "error", error: `Only ${left} session${left === 1 ? "" : "s"} left for this family. Add sessions with Adjust first, or book fewer weeks.`, ...info };
+  const id = await eventTypeId(type);
+  const famEmail = String(f.email).toLowerCase();
+  const guest = stu?.google_email && String(stu.google_email).toLowerCase() !== famEmail ? [String(stu.google_email).toLowerCase()] : [];
+  // The override window is anchored to start exactly at `time`, so Cal.com's slot grid (which steps off the
+  // window's start) begins with a slot at that exact minute, whatever the event's slotInterval is. The window
+  // runs a little past the event's own length as a cushion for buffer time either side.
+  const winStart = time;
+  const winEnd = hhmm(Math.min(23 * 60 + 59, mins(time) + dur + 30));
+  const booked: string[] = [], failed: { date: string; error: string }[] = [];
+  for (const d of dates) {
+    try {
+      await withTemporaryOpen(d, winStart, winEnd, () => withNoticeLifted(id, async () => {
+        const slots = await openSlots(id, d, addDays(d, 1));
+        const hit = (slots[d] ?? []).find((x) => x.hm === time);
+        if (!hit) throw new Error(`Cal.com didn't offer ${time} even after forcing the day open. It may need a buffer gap before/after another booking that day.`);
+        const r = await calBk("/bookings", { method: "POST", body: JSON.stringify({
+          start: hit.iso, eventTypeId: id,
+          attendee: { name: f.parent_name || stu?.name || famEmail, email: famEmail, timeZone: "America/Los_Angeles", language: "en" },
+          guests: guest,
+          metadata: { booked_by: "grace_admin_override", student: stu?.name ?? "" },
+        }) });
+        if (r.ok) booked.push(d); else failed.push({ date: d, error: r.j?.error?.message ?? r.j?.message ?? `Cal.com error ${r.status}` });
+      }));
+    } catch (e) {
+      failed.push({ date: d, error: String((e as Error).message ?? e) });
+    }
+  }
+  return { result: "ok", ...info, booked, failed };
+}
+
 async function times(body: any) {
   const type = String(body.type ?? "member-session");
   if (!POOL_OF[type]) return { result: "error", error: "Unknown session type" };
@@ -373,7 +461,7 @@ Deno.serve(async (req) => {
       return json({ result: "ok", how, holds: await holds() });
     }
     if (action === "times") return json(await times(body));
-    if (action === "book_for") return json(await bookFor(body));
+    if (action === "book_for") return json(body.override ? await bookForOverride(body) : await bookFor(body));
     let all = await schedules();
 
     if (action === "list") return json({ result: "ok", items: items(all) });
