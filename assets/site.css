@@ -305,3 +305,9 @@ dialog#msg-dialog{max-width:760px;width:94%}
 #msg-form input,#msg-form select,#msg-form textarea{width:100%;box-sizing:border-box}
 #msg-form .msg-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:560px){dialog#msg-dialog{padding:18px}#msg-form .msg-row{grid-template-columns:1fr}}
+
+.gacct-callout{background:#e6f4f2;border:2px solid var(--teal);border-radius:12px;padding:16px 18px;margin:4px 0 14px}
+.gacct-q{font-family:Poppins,system-ui,sans-serif;font-weight:700;color:var(--navy);font-size:1.1rem;margin:0 0 4px}
+.gacct-btn{display:inline-block;font-size:1.05rem;padding:12px 20px;font-weight:700}
+.parent-email-note{background:var(--gold-soft);border-left:4px solid var(--gold);padding:10px 12px;border-radius:6px;font-size:.92rem;margin:6px 0 10px}
+.flag-grey{background:#eceef1;color:#4a5260;border:1px solid #c9ced6}

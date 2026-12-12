@@ -252,13 +252,26 @@
   renderGoogle();
   $("mm-signout").addEventListener("click", async function () { await sb.auth.signOut(); try { localStorage.removeItem("mm_email"); } catch (e) {} show("out"); });
   var selfBox = $("mm-self");
+  // Parent-email note: shows when a parent types their own Google email for a student (allowed).
+  var meEmail = "";
+  function addHints() {
+    var f = $("mm-add"); if (!f) return;
+    var self = !!(selfBox && selfBox.checked);
+    var em = (f.google_email.value || "").trim().toLowerCase();
+    if ($("mm-gacct")) $("mm-gacct").hidden = self;
+    if ($("mm-parent-note")) $("mm-parent-note").hidden = self || !em || !meEmail || em !== meEmail;
+  }
+  if ($("mm-add")) $("mm-add").google_email.addEventListener("input", addHints);
+  sb.auth.getUser().then(function (r) { var u = r.data && r.data.user; meEmail = u && u.email ? u.email.toLowerCase() : ""; addHints(); });
   if (selfBox) selfBox.addEventListener("change", async function () {
     var f = $("mm-add"), u = (await sb.auth.getUser()).data.user, pf = $("mm-profile");
+    meEmail = (u.email || "").toLowerCase();
     if (selfBox.checked) {
       f.name.value = (pf && pf.name.value.trim()) || (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || "";
       f.google_email.value = u.email;
       f.phone.value = (pf && pf.phone.value.trim()) || "";
     } else { f.name.value = ""; f.google_email.value = ""; f.phone.value = ""; }
+    addHints();
   });
   $("mm-add").addEventListener("submit", async function (e) {
     e.preventDefault();
@@ -266,11 +279,12 @@
     var r = await sb.from("students").insert({
       family_id: u.id, name: f.name.value.trim(), grade: f.grade.value.trim() || null,
       phone: f.phone.value.trim() || null,
-      google_email: f.google_email.value.trim() || null
+      google_email: f.google_email.value.trim() || null,
+      is_self: !!(selfBox && selfBox.checked)
     });
     if (r.error) say("\u26a0\ufe0f Could not save: " + r.error.message, "err");
     else say("\u2705 Student added." + (f.google_email.value.trim() ? " If you have a plan or pack, their Google Classroom invite, private session room and welcome email are being set up now." : ""), "ok");
-    if (!r.error) { addOpen = false; f.reset(); load(u); }
+    if (!r.error) { addOpen = false; f.reset(); addHints(); load(u); }
   });
 
   var manage = $("mm-manage");
@@ -289,7 +303,7 @@
   });
   $("mm-profile-edit").addEventListener("click", function (e) { e.preventDefault(); $("mm-profile-view").hidden = true; $("mm-profile").hidden = false; });
   $("mm-add-toggle").addEventListener("click", function () { addOpen = true; addView(1); $("mm-add").scrollIntoView({ block: "nearest", behavior: "smooth" }); });
-  $("mm-add-cancel").addEventListener("click", function () { addOpen = false; $("mm-add").reset(); addView(1); });
+  $("mm-add-cancel").addEventListener("click", function () { addOpen = false; $("mm-add").reset(); addHints(); addView(1); });
   var prof = $("mm-profile");
   if (prof) prof.addEventListener("submit", async function (e) {
     e.preventDefault();

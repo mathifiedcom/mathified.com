@@ -26,7 +26,7 @@
     var now = new Date(), past = new Date(now - 14 * 864e5), soon = new Date(+now + 75 * 864e5);
     var r = await Promise.all([
       sb.from("families").select("id,parent_name,email,phone,created_at").order("created_at", { ascending: false }),
-      sb.from("students").select("id,family_id,name,grade,phone,google_email,classroom_status,classroom_error,meet_link,meeting_mode,schedule_note,work_state,work_turned_in_at").order("created_at"),
+      sb.from("students").select("id,family_id,name,grade,phone,google_email,is_self,classroom_status,classroom_error,meet_link,meeting_mode,schedule_note,work_state,work_turned_in_at").order("created_at"),
       sb.from("family_pools").select("family_id,pool,credits_left"),
       sb.from("bookings").select("id,family_id,cal_uid,event_type,starts_at,status,attendee_email,note,note_done_at")
         .gte("starts_at", past.toISOString()).lte("starts_at", soon.toISOString()).order("starts_at"),
@@ -57,7 +57,9 @@
     }
   }
   var statusAsked = false;
-  function independent(s) { var f = data.fam[s.family_id]; return !!(f && s.google_email && f.email && s.google_email.toLowerCase() === f.email.toLowerCase()); }
+  function independent(s) { return !!s.is_self; }
+  function sameInbox(s) { var f = data.fam[s.family_id]; return !!(f && s.google_email && f.email && s.google_email.toLowerCase() === f.email.toLowerCase()); }
+  function parentEmail(s) { return !s.is_self && sameInbox(s); }
   function workLink(s) {
     var m = data.members.find(function (x) { var c = data.classes.find(function (y) { return y.id === x.class_id; }); return x.student_id === s.id && c && c.kind === "private"; });
     var c = m && data.classes.find(function (y) { return y.id === m.class_id; });
@@ -115,7 +117,7 @@
     var upRows = uploaded.map(function (s) {
       var lk = workLink(s);
       return "<tr><td>" + esc(day(s.work_turned_in_at)) + "</td><td>Work uploaded</td><td>" + esc(s.name) +
-        (independent(s) ? ' <span class="flag flag-ok">Independent</span>' : " (" + esc(famName(s.family_id)) + ")") +
+        (independent(s) ? ' <span class="flag flag-ok">Independent</span>' : " (" + esc(famName(s.family_id)) + ")" + (parentEmail(s) ? ' <span class="flag flag-grey">Parent email</span>' : "")) +
         "</td><td>" + (lk ? '<a href="' + esc(lk) + '" target="_blank" rel="noopener">Open it in Classroom</a>. ' : "") +
         "Tap Return there once you have looked it over to clear this.</td></tr>";
     }).join("");
@@ -169,7 +171,7 @@
         }).join(", ");
         var addSel = data.classes.filter(function (c) { return c.kind === "shared" && !mine.some(function (m) { return m.class_id === c.id; }); });
         return '<label class="small"><input type="checkbox" data-pick="' + s.id + '"' + (s.google_email ? "" : " disabled") + "> </label>" +
-          esc(s.name) + (s.grade ? " (gr " + esc(s.grade) + ")" : "") + (independent(s) ? ' <span class="flag flag-ok" title="Pays for themselves: account email and student email are the same">Independent</span>' : "") +
+          esc(s.name) + (s.grade ? " (gr " + esc(s.grade) + ")" : "") + (independent(s) ? ' <span class="flag flag-ok" title="Signed up for themselves (This student is me)">Independent</span>' : "") + (parentEmail(s) ? ' <span class="flag flag-grey" title="Student uses the parent\'s Google account: everything goes to one inbox">Parent email</span>' : "") +
           (s.work_state === "turned_in" ? ' <span class="flag">work uploaded</span>' : s.work_state === "returned" ? ' <span class="small">work reviewed</span>' : "") + (s.phone ? ' <span class="small">' + esc(s.phone) + "</span>" : "") +
           (s.google_email ? "" : ' <span class="flag">no Google email</span>') +
           (s.classroom_status === "error" ? ' <span class="flag" title="' + esc(s.classroom_error) + '">class error</span>' : "") +
@@ -309,7 +311,7 @@
     var s = data.students.find(function (x) { return x.id === mStu; }) || {}, f = data.fam[s.family_id] || {};
     var em = "emails " + (f.email || "the account holder") + " from grace@mathified.com", cl = "posts in " + (s.name || "the student") + "'s private Google Classroom (only the student sees it)";
     var t = to === "student" ? cl : to === "both" ? em + ", and " + cl : em;
-    $("msg-who").textContent = t.charAt(0).toUpperCase() + t.slice(1) + "." + (independent(s) && to !== "student" ? " Independent student: one email." : "");
+    $("msg-who").textContent = t.charAt(0).toUpperCase() + t.slice(1) + "." + (sameInbox(s) && to !== "student" ? " Same inbox for parent and student: one email." : "");
   }
   function openMsg(stuId, bookingId) {
     mStu = stuId; mBooking = bookingId || null;

@@ -35,7 +35,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=45">{robots}
+<link rel="stylesheet" href="assets/site.css?v=46">{robots}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -122,7 +122,7 @@ def plan_cards():
         out.append(f"""<div class="{cls}">{badge}
 <h3>{name}</h3>
 <p class="price">${price}<small> / month</small></p>
-<p class="per">{hrs} hours per month</p>
+<p class="per">{hrs} sessions per month</p>
 <p>{blurb}</p>
 <ul class="checks">{lis}</ul>
 <p class="fine">Subscription renews automatically each month. Cancel anytime.</p>
@@ -295,12 +295,12 @@ FAQ = [
  ("What ages and grade levels does Mathified support?", "<p>Grades K-12. Sessions are tailored to each student's current math level, classwork, and goals.</p>"),
  ("How does the 15-minute free assessment work?", "<p>We offer free assessments every Friday, 4:30 to 6:00 PM Pacific. You meet your tutor live for a quick diagnostic. We review:</p><ul><li>Current math classwork</li><li>Areas of strength</li><li>Any challenges</li><li>Your goals for support</li></ul>"),
  ("Do I get to choose my tutor?", "<p>Right now every student works with Grace, our lead math educator. As we add tutors, we will pair each student by grade level, schedule, and teaching style.</p>"),
- ("How do monthly subscriptions work?", "<p>Each subscription includes a set number of tutoring hours per month. Each hour is one 55-minute session. Hours reset monthly. 30-minute sessions are available separately as single sessions.</p>"),
+ ("How do monthly subscriptions work?", "<p>Each subscription includes a set number of tutoring sessions per month. Each session is one full 55-minute meeting and can't be split into shorter pieces. Sessions reset monthly. 30-minute sessions are available separately as single sessions.</p>"),
  ("How do I schedule sessions?", "<p>After signing up you get access to the booking calendar and can choose any available time slot that fits your schedule.</p>"),
  ("What platform do sessions use?", "<p>All tutoring runs through Google Classroom. Each student gets their own Google Classroom, and live sessions use Google Meet inside it. You open your session from the Join my session button on My Mathified, or from the link in your booking confirmation.</p>"),
  ("Is homework support included?", "<p>Yes. Students can bring homework, test prep, class assignments, and skill-building questions to any session.</p>"),
  ("Can I cancel or reschedule a session?", "<p>Yes. You may cancel or reschedule up to 24 hours before the session start time. Cancellations with less than 24 hours' notice count as a used session.</p>"),
- ("Do unused tutoring hours roll over?", "<p>Not at this time. Hours renew on your monthly billing date.</p>"),
+ ("Do unused sessions roll over?", "<p>Not at this time. Sessions renew on your monthly billing date.</p>"),
  ("Can I change my subscription plan later?", "<p>Yes. Upgrade or downgrade anytime through your account or by contacting support.</p>"),
  ("Do you offer sibling discounts?", "<p>Yes. Additional students receive discounted monthly subscriptions. <a href=\"contact.html\">Contact us</a> for details.</p>"),
  ("Can I book a single session instead of a subscription?", "<p>Yes. Single 30-minute and 55-minute sessions, group sessions (2 to 4 students) and a 5-session pack are available without a subscription. Pay online, then pick your time. See <a href=\"single-sessions.html\">single sessions</a>.</p>"),
@@ -329,7 +329,7 @@ PAGES["terms.html"] = ("Terms of Service", page_head("Terms of Service") + """
 <p>By accessing or using our services, you confirm that you are at least 18 years old, or that a parent or guardian has given permission for you to use the services and make purchases.</p>
 <h2>2. Tutoring Services</h2>
 <p>Mathified provides:</p>
-<ul><li>1-on-1 online tutoring sessions</li><li>Multi-session packs</li><li>Free 15-minute assessments</li><li>Monthly subscription plans with a set number of tutoring hours</li><li>Single-session bookings</li></ul>
+<ul><li>1-on-1 online tutoring sessions</li><li>Multi-session packs</li><li>Free 15-minute assessments</li><li>Monthly subscription plans with a set number of tutoring sessions</li><li>Single-session bookings</li></ul>
 <p>Tutoring results may vary depending on student engagement, attendance, and participation.</p>
 <h2>3. Payments &amp; Subscriptions</h2>
 <h3>3.1 Subscription Billing</h3>
@@ -346,9 +346,9 @@ PAGES["terms.html"] = ("Terms of Service", page_head("Terms of Service") + """
 <p>Sessions may be canceled or rescheduled up to 24 hours before the session start time, subject to tutor availability. Sessions canceled with less than 24 hours' notice are non-refundable and count as used.</p>
 <h3>4.3 Missed Sessions / No-Shows</h3>
 <p>If a student misses a session or arrives more than 10 minutes late, the session may be considered completed. Missed sessions are not refundable and do not roll over.</p>
-<h2>5. Monthly Hours</h2>
-<p>Each subscription plan includes a fixed number of tutoring hours per month.</p>
-<ul><li>Hours do not roll over to the next month</li><li>Hours reset on the billing date</li><li>Each plan hour is one 55-minute session. 30-minute sessions are sold only as single sessions and are not part of any plan.</li></ul>
+<h2>5. Monthly Sessions</h2>
+<p>Each subscription plan includes a fixed number of tutoring sessions per month.</p>
+<ul><li>Sessions do not roll over to the next month</li><li>Sessions reset on the billing date</li><li>Each session is one full 55-minute meeting and can't be split into shorter pieces. 30-minute sessions are sold only as single sessions and are not part of any plan.</li></ul>
 <h2>6. Technology Requirements</h2>
 <p>Students are responsible for having a stable internet connection, a working camera and microphone, access to Google Classroom and Google Meet, and any schoolwork or materials needed for the session. Mathified is not responsible for technical issues on the customer's side.</p>
 <h2>7. Student Safety &amp; Conduct</h2>
@@ -370,7 +370,7 @@ PAGES["refund.html"] = ("Refund Policy", page_head("Refund &amp; Cancellation Po
 <p>Cancellations must be made at least 24 hours before the scheduled session for a full refund. Sessions canceled with less than 24 hours' notice are non-refundable.</p>
 <p>If a tutor must cancel for any reason, you will receive either a full refund or the session rescheduled at no cost.</p>
 <h2>Monthly Subscription Plans</h2>
-<p>Payments already processed are non-refundable. Your subscription remains active until the end of the current billing cycle. Subscriptions can be canceled any time, but unused tutoring hours do not roll over to the next month.</p>
+<p>Payments already processed are non-refundable. Your subscription remains active until the end of the current billing cycle. Subscriptions can be canceled any time, but unused sessions do not roll over to the next month.</p>
 <h2>Missed Sessions / No-Shows</h2>
 <p>If your student does not attend a scheduled session and no notice is given, the session is counted as used.</p>
 <h2>Technical Issues</h2>
@@ -487,8 +487,14 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
         <label>Student phone (optional) <input name="phone" type="tel" placeholder="(555) 555-5555"></label>
       </div>
       <div class="warn-note" role="note"><strong><span class="warn-icon" aria-hidden="true">\u26a0\ufe0f</span>Use a personal Google account, not a school account.</strong> Accounts issued by your child\u2019s school are managed by the school, which blocks outside invitations, so we can\u2019t set up Google Classroom or the session room for them. A Gmail address works, or any Google account you created yourself.</div>
+      <div class="gacct-callout" id="mm-gacct">
+        <p class="gacct-q">Does your student have their own Google account?</p>
+        <p class="small" style="margin:0 0 10px">They need one for Google Classroom and their session room. It's free and takes about 2 minutes.</p>
+        <a class="btn btn-gold gacct-btn" href="https://accounts.google.com/signup" target="_blank" rel="noopener">Create a free Google account for your student</a>
+        <p class="small" style="margin:10px 0 0">Under 13? Create a parent-managed account through <a href="https://families.google/familylink/" target="_blank" rel="noopener">Google Family Link</a>.</p>
+      </div>
       <label>Student's personal Google email (for Google Classroom) <input name="google_email" type="email" placeholder="student@gmail.com"></label>
-      <p class="small">No Google account? <a href="https://accounts.google.com/signup" target="_blank" rel="noopener">Create one</a>. Students under 13 need a parent-managed account through <a href="https://families.google/familylink/" target="_blank" rel="noopener">Google Family Link</a>.</p>
+      <p class="parent-email-note" id="mm-parent-note" hidden>That's your own Google email. That's OK: your student will join Google Classroom with your Google account, and every message comes to your inbox, one copy each.</p>
       <div class="mm-save"><button class="btn btn-navy btn-sm2" type="submit">Add Student</button> <button class="btn btn-outline btn-sm2" type="button" id="mm-add-cancel">Cancel</button></div>
     </form>
   </div>
@@ -508,7 +514,7 @@ PAGES["my-mathified.html"] = ("My Mathified", """<section class="page-head compa
   </div>
 </div>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/progress.js?v=2"></script>\n<script src="assets/portal.js?v=34"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/progress.js?v=2"></script>\n<script src="assets/portal.js?v=35"></script>\n<script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById(\"mm-paid\");if(pd)pd.hidden=false}</script>')
 
 PAGES["admin.html"] = ("Admin", """
 <section style="padding-top:36px"><div class="wrap admin-wrap">
@@ -524,7 +530,7 @@ PAGES["admin.html"] = ("Admin", """
 <div id="ad-main" hidden>
   <div class="ad-bar"><h1 style="margin:0;font-size:2rem">Admin</h1>
     <div class="btn-row"><span class="small" id="ad-me" style="align-self:center"></span>
-      <a class="btn-sm" href="https://claude.ai/artifact/EGk65x3zVNYtxr3rUFFPd8#fees" target="_blank" rel="noopener" style="text-decoration:none">Handbook</a>
+      <a class="btn-sm" href="https://claude.ai/artifact/EGk65x3zVNYtxr3rUFFPd8" target="_blank" rel="noopener" style="text-decoration:none">Handbook</a>
       <button class="btn-sm" id="ad-refresh" type="button">Refresh</button>
       <button class="btn-sm" id="ad-signout" type="button">Sign out</button></div></div>
   <p id="ad-msg" class="small" role="status"></p>
@@ -640,7 +646,7 @@ PAGES["admin.html"] = ("Admin", """
   <div class="btn-row"><button class="btn btn-navy" type="submit" id="bk-go" disabled>Book</button><button class="btn btn-outline" type="button" id="bk-cancel">Close</button></div>
 </form></dialog>
 </div></section>
-""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/admin.js?v=29"></script>')
+""", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://accounts.google.com/gsi/client" async></script>\n<script src="assets/cal-month.js?v=3"></script>\n<script src="assets/admin.js?v=30"></script>')
 
 PAGES["404.html"] = ("Page Not Found", page_head("Page not found", "That page moved when we rebuilt the site.") +
     '<section><div class="wrap center"><div class="btn-row" style="justify-content:center"><a class="btn btn-navy" href="index.html">Go to Home</a><a class="btn btn-outline" href="plans.html">See Monthly Tutoring</a></div></div></section>')

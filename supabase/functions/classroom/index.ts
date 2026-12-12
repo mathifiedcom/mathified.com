@@ -21,7 +21,7 @@
 //   {action:"draft_update", student_id, covered, win, practice, booking_id?}  admin: session update draft {subject, body, polished}
 //   {action:"send_message", kind, to, student_id, subject?, body, booking_id?, covered?, win?, practice?}
 //        admin: kind session_update | message; to parent (email from grace@ to the account holder) | student
-//               (announcement in their private Classroom) | both. Independent student: one email. Logged in public.messages.
+//               (announcement in their private Classroom) | both. Independent (is_self) or parent-email student: one email. Logged in public.messages.
 //   {action:"skip_note", booking_id}                         admin: clear "Note needed" without sending
 //
 // 2026-12-10 (UAT Part 10): provision also posts the upload assignment and sends the welcome email once
@@ -257,10 +257,14 @@ async function sendWelcome(studentId: string, force = false) {
   const famEmail = String(s.fam_email ?? "").trim().toLowerCase();
   const to = [...new Set([famEmail, stuEmail].filter(Boolean))];
   if (!to.length) return { result: "no_email" };
-  const independent = !!stuEmail && stuEmail === famEmail;
+  // Independent = the account holder ticked "This student is me" (is_self). A parent may also use their
+  // own Google email for the student: then it is parent wording, one inbox, one copy.
+  const independent = !!s.is_self;
+  const sharedInbox = !independent && !!stuEmail && stuEmail === famEmail;
   const sn = first(s.name) || "there", pn = first(s.parent_name);
   const hi = independent || !pn ? `Hi ${sn},` : `Hi ${pn} and ${sn},`;
   const join = independent ? "Check your email for an invite from Google Classroom and tap Join."
+    : sharedInbox ? `Check your email for an invite from Google Classroom and tap Join. ${sn} uses your Google account for Classroom and the session room.`
     : `${sn}, check your email for an invite from Google Classroom and tap Join.`;
   const MM = "https://mathified.com/my-mathified.html";
   const text = [hi, "", `Thanks for signing up with Mathified. I'm Grace, and I'll be ${independent ? "your" : sn + "'s"} tutor.`, "",
@@ -313,7 +317,7 @@ async function who(studentId: string) {
     join public.families f on f.id = s.family_id where s.id = ${studentId}`;
   if (!s) return null;
   const fam = String(s.fam_email ?? "").trim().toLowerCase(), stu = String(s.google_email ?? "").trim().toLowerCase();
-  return { s, fam, independent: !!stu && stu === fam, sn: first(s.name) || "your student", pn: first(s.parent_name) };
+  return { s, fam, independent: !!s.is_self, sharedInbox: !s.is_self && !!stu && stu === fam, sn: first(s.name) || "your student", pn: first(s.parent_name) };
 }
 
 async function draftUpdate(b: any) {

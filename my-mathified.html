@@ -11,7 +11,7 @@
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=45">
+<link rel="stylesheet" href="assets/site.css?v=46">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -95,8 +95,14 @@
         <label>Student phone (optional) <input name="phone" type="tel" placeholder="(555) 555-5555"></label>
       </div>
       <div class="warn-note" role="note"><strong><span class="warn-icon" aria-hidden="true">⚠️</span>Use a personal Google account, not a school account.</strong> Accounts issued by your child’s school are managed by the school, which blocks outside invitations, so we can’t set up Google Classroom or the session room for them. A Gmail address works, or any Google account you created yourself.</div>
+      <div class="gacct-callout" id="mm-gacct">
+        <p class="gacct-q">Does your student have their own Google account?</p>
+        <p class="small" style="margin:0 0 10px">They need one for Google Classroom and their session room. It's free and takes about 2 minutes.</p>
+        <a class="btn btn-gold gacct-btn" href="https://accounts.google.com/signup" target="_blank" rel="noopener">Create a free Google account for your student</a>
+        <p class="small" style="margin:10px 0 0">Under 13? Create a parent-managed account through <a href="https://families.google/familylink/" target="_blank" rel="noopener">Google Family Link</a>.</p>
+      </div>
       <label>Student's personal Google email (for Google Classroom) <input name="google_email" type="email" placeholder="student@gmail.com"></label>
-      <p class="small">No Google account? <a href="https://accounts.google.com/signup" target="_blank" rel="noopener">Create one</a>. Students under 13 need a parent-managed account through <a href="https://families.google/familylink/" target="_blank" rel="noopener">Google Family Link</a>.</p>
+      <p class="parent-email-note" id="mm-parent-note" hidden>That's your own Google email. That's OK: your student will join Google Classroom with your Google account, and every message comes to your inbox, one copy each.</p>
       <div class="mm-save"><button class="btn btn-navy btn-sm2" type="submit">Add Student</button> <button class="btn btn-outline btn-sm2" type="button" id="mm-add-cancel">Cancel</button></div>
     </form>
   </div>
@@ -154,7 +160,7 @@
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="assets/cal-month.js?v=3"></script>
 <script src="assets/progress.js?v=2"></script>
-<script src="assets/portal.js?v=34"></script>
+<script src="assets/portal.js?v=35"></script>
 <script>if(/[?&]paid=1/.test(location.search)){var pd=document.getElementById("mm-paid");if(pd)pd.hidden=false}</script>
 </body>
 </html>
