@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Push test from the Mathified Claude account, 2026-12-12 (reverted next commit).
 """Builds the Mathified.com static site.
 Edit page content below, then run:  python3 build.py
 Output: one .html file per page in this folder (served by GitHub Pages).
