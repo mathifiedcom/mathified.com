@@ -663,7 +663,13 @@ if __name__ == "__main__":
     for fname, page in PAGES.items():
         title, body = page[0], page[1]
         scripts = page[2] if len(page) > 2 else ""
-        (ROOT / fname).write_text(layout(fname, title, body, scripts=scripts), encoding="utf-8")
+        html = layout(fname, title, body, scripts=scripts)
+        if fname == "404.html":
+            # GitHub serves this page at whatever bad address was typed (e.g. /cart/add), so links and
+            # styles must resolve from the site root. <base> would send the skip link to Home, so it focuses main instead.
+            html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<base href="/">', 1)
+            html = html.replace('href="#main"', 'href="#main" onclick="var m=document.getElementById(\'main\');m.tabIndex=-1;m.focus();return false"', 1)
+        (ROOT / fname).write_text(html, encoding="utf-8")
         print("built", fname)
 
 # Old Shopify URLs -> new pages (keeps Google results and bookmarks working after cutover)
