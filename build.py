@@ -8,10 +8,14 @@ import pathlib
 ROOT = pathlib.Path(__file__).parent
 LOGO = (ROOT / "assets" / "logo-mark.svg").read_text().replace('<svg ', '<svg class="logo-svg" ', 1)
 SITE = "Mathified"
+BASE = "https://mathified.com/"
 DESC = "Personalized one-on-one online K-12 math tutoring with experienced teachers. Free 15-minute math assessment."
 
 NAV = [("index.html", "Home"), ("plans.html", "Monthly Tutoring"), ("single-sessions.html", "Single Sessions"), ("how-it-works.html", "How It Works"),
        ("about.html", "About"), ("faq.html", "FAQ"), ("contact.html", "Contact"), ("my-mathified.html", "My Mathified")]
+
+def page_url(fname):
+    return BASE + ("" if fname == "index.html" else fname)
 
 def layout(fname, title, body, desc=DESC, scripts=""):
     nav = "".join(
@@ -22,6 +26,8 @@ def layout(fname, title, body, desc=DESC, scripts=""):
     nav += f'<li><a id="nav-acct" class="nav-acct" href="my-mathified.html"{cur}>Create account or sign in</a></li>'
     full = f"{title} | {SITE}" if title != SITE else f"{SITE} | Online Math Tutoring K-12"
     robots = '\n<meta name="robots" content="noindex,nofollow">' if fname == "admin.html" else ""
+    # Canonical = the one address Google should index (drops index.html and ?next= / ?e= variations).
+    canon = "" if fname in ("admin.html", "404.html") else f'\n<link rel="canonical" href="{page_url(fname)}">'
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -35,7 +41,7 @@ def layout(fname, title, body, desc=DESC, scripts=""):
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=47">{robots}
+<link rel="stylesheet" href="assets/site.css?v=47">{canon}{robots}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -665,6 +671,7 @@ REDIRECTS = {
     "pages/about-us": "about.html", "pages/how-it-works": "how-it-works.html",
     "pages/contact": "contact.html", "pages/faq": "faq.html",
     "pages/data-deletion-policy": "data-deletion.html",
+    "pages/tutoring-plans": "plans.html", "pages/data-sharing-opt-out": "privacy.html",
     "policies/privacy-policy": "privacy.html", "policies/terms-of-service": "terms.html",
     "policies/refund-policy": "refund.html",
     "collections": "plans.html", "collections/all": "plans.html",
@@ -689,3 +696,12 @@ if __name__ == "__main__":
             f'<link rel="canonical" href="{up}{new}"><meta http-equiv="refresh" content="0; url={up}{new}">'
             f'<a href="{up}{new}">This page moved.</a>', encoding="utf-8")
     print("redirects", len(REDIRECTS))
+
+# sitemap.xml: public pages only (submitted in Google Search Console)
+NOT_IN_SITEMAP = {"admin.html", "404.html", "my-mathified.html"}
+if __name__ == "__main__":
+    urls = [page_url(f) for f in PAGES if f not in NOT_IN_SITEMAP]
+    (ROOT / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
+    print("sitemap", len(urls))
